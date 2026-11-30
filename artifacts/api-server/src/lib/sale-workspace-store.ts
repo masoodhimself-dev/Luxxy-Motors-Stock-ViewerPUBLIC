@@ -157,7 +157,8 @@ export class PostgresSaleWorkspaceStore {
     if(!validId(options.enquiryId)||!validId(options.reservationId))throw new SaleWorkspaceError('Choose a valid linked customer enquiry.',400);
     // SQL narrows the search and selects bounded sets of possible attention items.
     // The shared sale rules determine attention before the visible page is counted.
-    const query = `SELECT state - 'documentArchives' - 'requests' - 'providerPayments' - 'documents' - 'events' - 'emailDeliveries' - 'payments' - 'corrections' - 'team' - 'handoffTasks' - 'invoiceVehicleReview' AS state,
+    // Remove the excluded keys in one pass to avoid copying large sale records for every key.
+    const query = `SELECT state - ARRAY['documentArchives', 'requests', 'providerPayments', 'documents', 'events', 'emailDeliveries', 'payments', 'corrections', 'team', 'handoffTasks', 'invoiceVehicleReview']::text[] AS state,
       id AS list_id, updated_at::text AS list_updated_at,
       state#>>'{team,ownerId}' AS list_owner_id,
       state#>>'{team,ownerName}' AS list_owner_name,
