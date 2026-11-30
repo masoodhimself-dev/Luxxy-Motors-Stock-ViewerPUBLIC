@@ -157,8 +157,9 @@ export class PostgresSaleWorkspaceStore {
     if(!validId(options.enquiryId)||!validId(options.reservationId))throw new SaleWorkspaceError('Choose a valid linked customer enquiry.',400);
     // SQL narrows the search and selects bounded sets of possible attention items.
     // The shared sale rules determine attention before the visible page is counted.
-    // Remove the excluded keys in one pass to avoid copying large sale records for every key.
-    const query = `SELECT state - ARRAY['documentArchives', 'requests', 'providerPayments', 'documents', 'events', 'emailDeliveries', 'payments', 'corrections', 'team', 'handoffTasks', 'invoiceVehicleReview']::text[] AS state,
+    // Strip PDF archives once before the list reads fields from the stored JSON.
+    // OFFSET 0 keeps PostgreSQL from inlining that projection into every field lookup.
+    const query = `SELECT state - ARRAY['requests', 'providerPayments', 'documents', 'events', 'emailDeliveries', 'payments', 'corrections', 'team', 'handoffTasks', 'invoiceVehicleReview']::text[] AS state,
       id AS list_id, updated_at::text AS list_updated_at,
       state#>>'{team,ownerId}' AS list_owner_id,
       state#>>'{team,ownerName}' AS list_owner_name,
@@ -170,8 +171,17 @@ export class PostgresSaleWorkspaceStore {
       coalesce((SELECT jsonb_agg(jsonb_build_object('id',d->'id','type',d->'type','invoiceKind',d->'invoiceKind')) FROM jsonb_array_elements(CASE WHEN jsonb_typeof(state->'documents')='array' THEN state->'documents' ELSE '[]'::jsonb END) d WHERE d->>'type' IN ('invoice','receipt')),'[]'::jsonb) AS list_document_facts,
       coalesce((SELECT jsonb_agg(jsonb_build_object('documentId',e->'documentId','status',e->'status')) FROM jsonb_array_elements(CASE WHEN jsonb_typeof(state->'emailDeliveries')='array' THEN state->'emailDeliveries' ELSE '[]'::jsonb END) e WHERE e->>'status'='sent'),'[]'::jsonb) AS list_sent_documents,
       coalesce((SELECT jsonb_agg(jsonb_build_object('documentId',e->'documentId','type',e->'type')) FROM jsonb_array_elements(CASE WHEN jsonb_typeof(state->'events')='array' THEN state->'events' ELSE '[]'::jsonb END) e WHERE e->>'type'='deposit-confirmation-shared'),'[]'::jsonb) AS list_shared_deposits,
-      CASE WHEN jsonb_typeof(state->'payments')='array' AND (state->'documents' IS NULL OR jsonb_typeof(state->'documents')='array') THEN CASE WHEN jsonb_array_length(coalesce(state->'documents','[]'::jsonb))=0 AND jsonb_array_length(state->'payments')=0 THEN jsonb_build_object('requests',state->'requests','documentArchives',state->'documentArchives','providerPayments',state->'providerPayments','events',state->'events','documents',state->'documents','payments',state->'payments','emailDeliveries',state->'emailDeliveries') END END AS deletion_evidence
-      FROM sale_workspace
+      CASE WHEN jsonb_typeof(state->'payments')='array' AND (state->'documents' IS NULL OR jsonb_typeof(state->'documents')='array') THEN CASE WHEN jsonb_array_length(coalesce(state->'documents','[]'::jsonb))=0 AND jsonb_array_length(state->'payments')=0 THEN jsonb_build_object('requests',state->'requests','documentArchives',list_document_archives,'providerPayments',state->'providerPayments','events',state->'events','documents',state->'documents','payments',state->'payments','emailDeliveries',state->'emailDeliveries') END END AS deletion_evidence
+      FROM (SELECT id, dealer_id, reference, updated_at, state AS stored_state FROM sale_workspace) AS sale_source
+      CROSS JOIN LATERAL (
+        SELECT stored_state - 'documentArchives' AS state,
+          CASE WHEN jsonb_typeof(stored_state->'payments')='array'
+            AND coalesce(jsonb_typeof(stored_state->'documents'),'array')='array'
+          THEN CASE WHEN jsonb_array_length(stored_state->'payments')=0
+            AND coalesce(jsonb_array_length(stored_state->'documents'),0)=0
+          THEN stored_state->'documentArchives' END END AS list_document_archives
+        OFFSET 0
+      ) AS list_source
       CROSS JOIN LATERAL (SELECT
         (coalesce(state#>>'{lifecycle,status}','') IN ('released','returned')
           OR coalesce(state#>>'{returnReplacement,direction}','')='returned'
