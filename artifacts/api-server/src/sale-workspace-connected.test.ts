@@ -23,6 +23,23 @@ function fixture(reservationTerms = 'TEST APPROVED RESERVATION') {
     if (q.startsWith('SELECT stage FROM leads')) return { rows: [{ stage: 'reserved' }] };
     if (q.startsWith('SELECT l.vehicle_id,')) return { rows: [{ vehicle_id: vehicleId, kind: 'online_stripe_reservation', reservation_status: vehicle.audit_metadata.onlineStripeReservationId ? 'awaiting_payment' : 'reserved' }] };
     if (q.startsWith('SELECT id FROM leads')) return { rows: [] };
+    if (q.startsWith("SELECT state - 'documentArchives'")) {
+      const state = records.get(p[1]);
+      if (!state) return { rows: [] };
+      const { documentArchives, ...detail } = clone(state);
+      return { rows: [{ state: detail }] };
+    }
+    if (q.startsWith("SELECT state->'documents'")) {
+      const state = records.get(p[1]);
+      return { rows: state ? [{ documents: clone(state.documents), archive: state.documentArchives?.[p[2]] }] : [] };
+    }
+    if (q.startsWith("SELECT state->>'id'") && q.includes('sourceReservationId')) {
+      return { rows: [...records.values()].filter(s => s.draft.sourceReservationId === p[1]).map(s => ({ id: s.id })) };
+    }
+    if (q.startsWith("SELECT jsonb_build_object('id', sale.id")) {
+      return { rows: [...records.values()].filter(s => s.draft.sourceEnquiryId === p[1]).map(({ id, lifecycle, completedAt, draft, payments }) =>
+        ({ state: clone({ id, lifecycle, completedAt, draft, payments }) })) };
+    }
     if (q.startsWith('SELECT state -')) return {rows:[...records.values()].map(state=>({state:clone(state),list_ledger_known:true,list_payment_entries:state.payments,list_has_correction_notes:!!state.corrections?.length,list_has_invoice:state.documents.some(document=>document.type==='invoice')}))};
     if (q.startsWith('SELECT state') && q.includes('FROM sale_workspace')) {
       let list = [...records.values()];

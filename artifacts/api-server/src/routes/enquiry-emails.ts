@@ -160,7 +160,7 @@ async function requireSaleCustomerUpdate(
   const changed = () => new EmailError("The sale changed. Reopen it and review the customer update before sharing.", 409);
   const query = executorQuery(executor);
   const current = (await query(
-    "SELECT state,revision FROM sale_workspace WHERE dealer_id=$1 AND id=$2::uuid" + (lock ? " FOR SHARE" : ""),
+    "SELECT state - 'documentArchives' AS state,revision FROM sale_workspace WHERE dealer_id=$1 AND id=$2::uuid" + (lock ? " FOR SHARE" : ""),
     [currentDealerId(), binding.saleId],
   )).rows[0];
   const sale = current?.state as SaleWorkspaceRecord | undefined;

@@ -204,7 +204,7 @@ export async function getDeliveryEvidenceReview(
 ) {
   const state = (
     await client.query(
-      "SELECT state FROM sale_workspace WHERE dealer_id=$1 AND id=$2",
+      "SELECT state - 'documentArchives' AS state FROM sale_workspace WHERE dealer_id=$1 AND id=$2",
       [input.dealerId, input.saleId],
     )
   ).rows[0]?.state;
@@ -330,7 +330,7 @@ export class PostgresDeliveryEvidence {
   ): Promise<{ state: Row; snapshot: DeliverySnapshot } | null> {
     const row = (
       await client.query(
-        `SELECT state FROM sale_workspace WHERE dealer_id=$1 AND id=$2 ${lock ? "FOR SHARE" : ""}`,
+        `SELECT state - 'documentArchives' AS state FROM sale_workspace WHERE dealer_id=$1 AND id=$2 ${lock ? "FOR SHARE" : ""}`,
         [currentDealerId(), saleId],
       )
     ).rows[0];

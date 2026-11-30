@@ -39,7 +39,7 @@ function parseCached(value: AiResult | undefined | null, financialKey: string, s
 /** Read-only to the sale: neither a check nor its failure changes revision, payments, documents or stock. */
 export async function runSaleCalculationCheck(id: string, input: Record<string, unknown>, actor: string, options: { database?: SaleWorkspaceDatabase; fetcher?: typeof fetch; configured?: () => boolean } = {}): Promise<SaleCalculationCheckResult> {
   const dealer = currentDealerId(), database = options.database ?? pool;
-  const sale = (await database.query('SELECT state FROM sale_workspace WHERE dealer_id=$1 AND id=$2::uuid', [dealer, id])).rows[0]?.state as SaleWorkspaceRecord | undefined;
+  const sale = (await database.query("SELECT state - 'documentArchives' AS state FROM sale_workspace WHERE dealer_id=$1 AND id=$2::uuid", [dealer, id])).rows[0]?.state as SaleWorkspaceRecord | undefined;
   if (!sale) throw new SaleWorkspaceError('Sale not found.', 404);
   if (!Number.isSafeInteger(input.expectedRevision) || input.expectedRevision !== sale.revision) throw new SaleWorkspaceError('The sale changed. Reload it before previewing.', 409);
   const snapshot = saleCalculationSnapshot(sale, input.figures), financialKey = hash(snapshot);

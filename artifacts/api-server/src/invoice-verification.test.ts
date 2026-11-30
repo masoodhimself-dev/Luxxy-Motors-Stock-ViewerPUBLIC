@@ -44,11 +44,12 @@ test('newer same-kind invoice is identified without changing the original financ
 test('verification reads the tenant-scoped saved row and never loads private dealer integrations',async()=>{
   const {sale,document,token}=issued();
   const queries:unknown[][]=[];
-  const database={query:async(sql:string,params:any[]=[])=>{queries.push([sql,...params]);return {rows:params[0]==='dealer-a'&&params[1]===sale.id?[{state:sale}]:[]};},connect:async()=>{throw new Error('Verification must not open a write transaction');}};
+  const database={query:async(sql:string,params:any[]=[])=>{queries.push([sql,...params]);return {rows:params[0]==='dealer-a'&&params[1]===sale.id?[{documents:sale.documents}]:[]};},connect:async()=>{throw new Error('Verification must not open a write transaction');}};
   const assets=async()=>{throw new Error('Verification must not read integrations');};
   const a=new PostgresSaleWorkspaceStore('dealer-a',assets,database),b=new PostgresSaleWorkspaceStore('dealer-b',assets,database);
   assert.equal((await a.verifyInvoice(sale.id,document!.id,token)).verified,true);
   await assert.rejects(b.verifyInvoice(sale.id,document!.id,token),/could not be verified/);
+  assert.ok(queries.every(q=>String(q[0]).includes("SELECT state->'documents' AS documents")));
   assert.ok(queries.every(q=>String(q[0]).includes('dealer_id = $1 AND id = $2')));
 });
 test('the production SPA and API preserve private invoice and viewing response headers',async()=>{

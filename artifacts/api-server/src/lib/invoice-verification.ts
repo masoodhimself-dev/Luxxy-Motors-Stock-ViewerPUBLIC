@@ -12,7 +12,7 @@ export function attachInvoiceVerification(document: SaleWorkspaceDocument, saleI
 }
 
 /** Minimal, explicit proof. This does not return the customer, PDF or the staff sale record. */
-export function invoiceVerificationView(record: SaleWorkspaceRecord | undefined, documentId: string, token: string) {
+export function invoiceVerificationView(record: Pick<SaleWorkspaceRecord, 'documents'> | undefined, documentId: string, token: string) {
   const unavailable = () => new SaleWorkspaceError('This invoice could not be verified. Check the QR code or contact the dealership.', 404);
   if (!/^[a-f0-9]{64}$/.test(token)) throw unavailable();
   const doc = record?.documents.find(d => d.id === documentId && d.type === 'invoice');

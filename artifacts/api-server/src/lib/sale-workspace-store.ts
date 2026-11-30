@@ -259,7 +259,7 @@ export class PostgresSaleWorkspaceStore {
     return {sales,hasMore:selected.length>50};
   }
   async get(id: string, options: { includeStockActionBlock?: boolean } = {}): Promise<SaleWorkspaceRecord> {
-    const result = await this.database.query('SELECT state FROM sale_workspace WHERE dealer_id = $1 AND id = $2::uuid', [this.dealerId, id]);
+    const result = await this.database.query("SELECT state - 'documentArchives' AS state FROM sale_workspace WHERE dealer_id = $1 AND id = $2::uuid", [this.dealerId, id]);
     if (!result.rows[0]) throw new SaleWorkspaceError('Sale not found.', 404);
     const sale = result.rows[0].state as SaleWorkspaceRecord;
     const reviewContext = (sale.finalReview?.status === 'passed' || sale.finalReview?.status === 'overridden') ? await readSaleReviewContext(this.database,this.dealerId,sale) : undefined;
@@ -271,7 +271,7 @@ export class PostgresSaleWorkspaceStore {
     return summary;
   }
   async checkInvoiceVehicle(id: string, expectedRevision: unknown, actorId: string, dvla = lookupDvlaVehicle) {
-    const { rows } = await this.database.query('SELECT state FROM sale_workspace WHERE dealer_id=$1 AND id=$2::uuid',[this.dealerId,id]);
+    const { rows } = await this.database.query("SELECT state - 'documentArchives' AS state FROM sale_workspace WHERE dealer_id=$1 AND id=$2::uuid",[this.dealerId,id]);
     const sale = rows[0]?.state as SaleWorkspaceRecord | undefined;
     if (!sale) throw new SaleWorkspaceError('Sale not found.',404);
     requireSaleInvoiceVehicleReviewTarget(sale,expectedRevision);
@@ -381,8 +381,9 @@ export class PostgresSaleWorkspaceStore {
     finally { client.release(); }
   }
   async verifyInvoice(saleId: string, documentId: string, token: string) {
-    const result = await this.database.query('SELECT state FROM sale_workspace WHERE dealer_id = $1 AND id = $2::uuid', [this.dealerId, saleId]);
-    return invoiceVerificationView(result.rows[0]?.state, documentId, token);
+    const result = await this.database.query("SELECT state->'documents' AS documents FROM sale_workspace WHERE dealer_id = $1 AND id = $2::uuid", [this.dealerId, saleId]);
+    const record = result.rows[0];
+    return invoiceVerificationView(record ? { documents: record.documents } : undefined, documentId, token);
   }
   /** Merge inside an existing transaction; callers must not acquire another connection. */
   async finishEmailOnClient(id: string, requestId: string, command: Extract<SaleWorkspaceCommand, { action: 'email-status' }>, actor: string, client: SaleWorkspaceReadClient) {
@@ -412,11 +413,15 @@ export class PostgresSaleWorkspaceStore {
     finally { client.release(); }
   }
   async pdf(id: string, documentId: string) {
-    const result = await this.database.query('SELECT state FROM sale_workspace WHERE dealer_id = $1 AND id = $2::uuid', [this.dealerId, id]);
-    const record = result.rows[0]?.state as SaleWorkspaceRecord | undefined;
-    const document = record?.documents.find(d => d.id === documentId);
+    const result = await this.database.query(`SELECT state->'documents' AS documents, state->'documentArchives'->($3::text) AS archive
+      FROM sale_workspace WHERE dealer_id = $1 AND id = $2::uuid`, [this.dealerId, id, documentId]);
+    const row = result.rows[0] as {
+      documents: SaleWorkspaceRecord['documents'];
+      archive: NonNullable<SaleWorkspaceRecord['documentArchives']>[string] | null;
+    } | undefined;
+    const document = row?.documents.find(d => d.id === documentId);
     if (!document) throw new SaleWorkspaceError('Document not found.', 404);
-    return { document, archive: record?.documentArchives?.[documentId] ?? archiveSaleDocument(document) };
+    return { document, archive: row?.archive ?? archiveSaleDocument(document) };
   }
   private async source(draft: SaleWorkspaceDraft, client: SaleWorkspaceReadClient, currentId?: string) {
     const valid = (value: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
@@ -425,7 +430,11 @@ export class PostgresSaleWorkspaceStore {
       const result = await client.query('SELECT vehicle_id, appointment_at, appointment_status, appointment_cancelled_at FROM enquiries WHERE dealer_id = $1 AND id = $2::uuid', [this.dealerId, draft.sourceEnquiryId]);
       const e = result.rows[0];
       if (!e || e.vehicle_id && e.vehicle_id !== draft.vehicleId) throw new SaleWorkspaceError('The enquiry belongs to another vehicle or could not be found.', 409);
-      const duplicate = await client.query("SELECT state FROM sale_workspace WHERE dealer_id = $1 AND state#>>'{draft,sourceEnquiryId}' = $2", [this.dealerId, draft.sourceEnquiryId]);
+      const duplicate = await client.query(`SELECT jsonb_build_object('id', sale.id, 'lifecycle', sale.lifecycle, 'completedAt', sale."completedAt",
+        'draft', sale.draft, 'payments', sale.payments) AS state
+        FROM sale_workspace sw CROSS JOIN LATERAL jsonb_to_record(sw.state)
+          AS sale(id text, lifecycle jsonb, "completedAt" text, draft jsonb, payments jsonb)
+        WHERE sw.dealer_id = $1 AND sw.state#>>'{draft,sourceEnquiryId}' = $2`, [this.dealerId, draft.sourceEnquiryId]);
       // Keep every historical sale, but let a customer return after a released
       // reservation once its ledger is clear. A provider can later change a
       // refund's status, so re-check the stored ledger under the dealer lock
@@ -445,8 +454,8 @@ export class PostgresSaleWorkspaceStore {
       const reservation = result.rows[0];
       if (!reservation || reservation.vehicle_id !== draft.vehicleId) throw new SaleWorkspaceError('The reservation belongs to another vehicle or could not be found.', 409);
       if (reservation.kind === 'online_stripe_reservation' && reservation.reservation_status === 'awaiting_payment') throw new SaleWorkspaceError(checkoutInProgress, 409);
-      const duplicate = await client.query("SELECT state FROM sale_workspace WHERE dealer_id = $1 AND state#>>'{draft,sourceReservationId}' = $2", [this.dealerId, draft.sourceReservationId]);
-      if (duplicate.rows.some(row => row.state.id !== currentId)) throw new SaleWorkspaceError('A sale already exists for this reservation. Open its saved sale file.', 409);
+      const duplicate = await client.query("SELECT state->>'id' AS id FROM sale_workspace WHERE dealer_id = $1 AND state#>>'{draft,sourceReservationId}' = $2", [this.dealerId, draft.sourceReservationId]);
+      if (duplicate.rows.some(row => row.id !== currentId)) throw new SaleWorkspaceError('A sale already exists for this reservation. Open its saved sale file.', 409);
     }
   }
   private async stock(record: SaleWorkspaceRecord, status: 'reserved' | 'sold' | 'released', client: SaleWorkspaceReadClient, actor: string, previous?: SaleWorkspaceRecord) {

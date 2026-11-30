@@ -60,7 +60,7 @@ export class SoldVehicleFollowUpError extends Error {
 async function saleContext(client: Client, dealerId: string, saleId: string) {
   const row = (
     await client.query(
-      `SELECT s.state, v.inventory_status, v.audit_metadata,
+      `SELECT jsonb_build_object('draft', s.state->'draft') AS state, v.inventory_status, v.audit_metadata,
     coalesce(v.website_title_override,v.title,'Vehicle') AS vehicle_title,
     coalesce(nullif(v.plate,''),nullif(v.vrm,''),v.registration) AS registration,
     coalesce(nullif(v.website_hero_image_override,''),v.source_hero_image) AS image_url
@@ -76,7 +76,7 @@ async function saleContext(client: Client, dealerId: string, saleId: string) {
 async function groupsForSale(
   client: Client,
   dealerId: string,
-  record: SaleWorkspaceRecord,
+  record: Pick<SaleWorkspaceRecord, 'draft'>,
   now: number,
 ) {
   const entries = (
@@ -278,7 +278,7 @@ export async function readSoldVehicleFollowUp(
 ) {
   client ??= await database();
   const context = await saleContext(client, dealerId, saleId),
-    record = context.state as SaleWorkspaceRecord,
+    record = context.state as Pick<SaleWorkspaceRecord, 'draft'>,
     now = Date.now();
   const sold =
     context.inventory_status === "sold" &&

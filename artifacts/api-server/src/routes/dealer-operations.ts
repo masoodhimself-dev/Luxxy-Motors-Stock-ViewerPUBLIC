@@ -3,10 +3,9 @@ import { currentDealerId, currentTenant } from "../lib/tenant-context";
 import { Router, type Request, type Response } from 'express';
 import { clerkClient } from '@clerk/express';
 import { pool } from '@workspace/db';
-import type { SaleWorkspaceRecord } from '@workspace/vehicle-meta';
 import { requirePermission, requireStaff } from '../middlewares/staff-auth';
 import { isStaffRole } from '../lib/staff-permissions';
-import { paymentLedgerCsv } from '../lib/dealer-operations';
+import { paymentLedgerCsv, type PaymentLedgerSale } from '../lib/dealer-operations';
 import { sharedStaffPortalForDealer, sharedStaffPortalForHost } from '../lib/shared-staff-portal';
 const router = Router();
 const dealerId = () => currentDealerId();
@@ -19,8 +18,15 @@ function fail(req: Request, res: Response, error: unknown) {
   res.status(missing ? 503 : 500).json({ error: missing ? 'Dealer operations requires the prepared database migrations on this deployment.' : 'Dealer operations could not be loaded or saved.' });
 }
 async function sales() {
-  const result = await pool.query('SELECT state FROM sale_workspace WHERE dealer_id=$1 ORDER BY updated_at DESC', [dealerId()]);
-  return result.rows.map(row => row.state) as SaleWorkspaceRecord[];
+  const result = await pool.query<PaymentLedgerSale>(`SELECT sale.reference, sale.draft, sale.payments,
+    ARRAY(SELECT jsonb_build_object('id', document->'id', 'number', document->'number')
+      FROM jsonb_array_elements(sale.documents) WITH ORDINALITY AS item(document, position)
+      ORDER BY position) AS documents
+    FROM sale_workspace sw
+    CROSS JOIN LATERAL jsonb_to_record(sw.state)
+      AS sale(reference text, draft jsonb, payments jsonb, documents jsonb)
+    WHERE sw.dealer_id=$1 ORDER BY sw.updated_at DESC`, [dealerId()]);
+  return result.rows;
 }
 function exportDate(value: unknown): string | undefined {
   if (value === undefined) return;

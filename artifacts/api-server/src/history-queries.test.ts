@@ -63,6 +63,32 @@ test("large sales and relationship chat reads exclude archive/retry/token bulk i
   t.diagnostic(JSON.stringify({ sales: { records: 100, beforeDatabaseBytes: bytes(oldRows), afterDatabaseBytes: transferred }, chat: { records: 100, beforeDatabaseBytes: bytes(state), afterDatabaseBytes: chatBytes } }));
 });
 
+test('sale details omit archived PDFs and a download reads only its selected archive', async () => {
+  const id = randomUUID();
+  const archive = { content: 'SELECTED-ARCHIVE', sha256: 'fixture' };
+  const state = {
+    id, reference: 'ARCHIVE-READ', revision: 1,
+    draft: { customer: 'Fictional buyer' },
+    documents: [{ id: 'selected', title: 'Selected document' }, { id: 'other', title: 'Other document' }],
+    payments: [], events: [],
+    documentArchives: { selected: archive, other: { content: 'OTHER-ARCHIVE'.repeat(10000), sha256: 'fixture' } },
+  };
+  await db.insert(saleWorkspaceTable).values({ id, dealerId: dealer, reference: state.reference, revision: 1, state });
+  let databaseResponse = '';
+  const database = { async query(query: string, parameters: unknown[]) {
+    const result = await engine.query(query, parameters);
+    databaseResponse = JSON.stringify(result.rows);
+    return result;
+  } };
+  const store = new PostgresSaleWorkspaceStore(dealer, async () => { throw new Error('Unexpected asset lookup'); }, database as never);
+
+  assert.equal((await store.get(id)).documents.length, 2);
+  assert.doesNotMatch(databaseResponse, /SELECTED-ARCHIVE|OTHER-ARCHIVE/);
+  assert.deepEqual(await store.pdf(id, 'selected'), { document: state.documents[0], archive });
+  assert.doesNotMatch(databaseResponse, /OTHER-ARCHIVE/);
+  await assert.rejects(() => store.pdf(id, 'missing'), /Document not found/);
+});
+
 test('sale list totals include confirmed refunds and pending payments without exposing ledger details or handover address', async () => {
   const id=randomUUID();
   const state={id,dealerId:dealer,reference:'SUMMARY-BALANCE',revision:0,createdAt:'2026-10-27T10:00:00Z',updatedAt:'2026-10-27T10:00:00Z',draft:{customer:'Summary Buyer',vehicle:'Summary Car',price:'6000',fulfilment:{method:'delivery',scheduledDate:'2026-10-30',timeWindow:'14:00 to 16:00',address:'PRIVATE-DELIVERY-ADDRESS',stage:'booked'}},payments:[{status:'confirmed',amountPence:50000,signedAmountPence:50000,reference:'PRIVATE-REFERENCE'},{status:'confirmed',amountPence:10000,signedAmountPence:-10000},{status:'pending',amountPence:20000,signedAmountPence:20000}],documents:[],events:[],corrections:[{description:'PRIVATE-CORRECTION-NOTE'}]};

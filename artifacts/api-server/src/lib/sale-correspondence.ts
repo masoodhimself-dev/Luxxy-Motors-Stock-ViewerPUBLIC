@@ -136,7 +136,7 @@ async function readCorrespondenceSale(
     ]);
   const record = (
     await query(
-      "SELECT state FROM sale_workspace WHERE dealer_id=$1 AND id=$2::uuid" +
+      "SELECT state - 'documentArchives' AS state FROM sale_workspace WHERE dealer_id=$1 AND id=$2::uuid" +
         (lock ? " FOR UPDATE" : ""),
       [currentDealerId(), saleId],
     )
