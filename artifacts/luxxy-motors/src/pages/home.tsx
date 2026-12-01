@@ -1,3 +1,4 @@
+import { AbazaPageTitle } from '@/components/website-templates/abaza-assets';
 import { AiCarFinder } from '@/components/ai-car-finder';
 import { DealershipHomepage } from '@/components/multi-choice-homepage';
 import { GrandTouringStockPage } from '@/components/website-templates/grand-touring-stock';
@@ -439,6 +440,7 @@ export default function Home({ browseStock = false }: { browseStock?: boolean })
     setLocation('/stock' + (query.size ? '?' + query.toString() : ''));
   }} />;
 
+  if (isLoading && browseStock && stockTemplate === 'abaza') return <><AbazaPageTitle kind="stock" title="Used cars"/><p className="az-editorial" role="status">Loading our stock…</p></>;
   if (isLoading && browseStock && stockTemplate !== null && stockTemplate !== 'grand-touring')
     return (
       <div data-stock-template={stockTemplate ?? undefined} data-stock-view={stockTemplate ? stockView : undefined} data-stock-mode={stockTemplate ? selectedStockView === null ? 'default' : 'override' : undefined} data-stock-composition={stockTemplate ?? undefined} className={cn("luxxy-shell stock-refined stock-redesign stock-sidebar-layout min-h-screen", stockTemplate && `template-stock-page template-stock--${stockTemplate}`)} aria-label="Loading stock" aria-busy="true">
@@ -504,8 +506,7 @@ export default function Home({ browseStock = false }: { browseStock?: boolean })
   </Collapsible>;
 
   if (browseStock && stockTemplate === 'abaza') return <AbazaStock cars={publicCars} results={filteredCars} filters={stockSearch.filters} onChange={stockSearch.onChange} clear={stockSearch.clear} location={[dealerConfig.address?.city,dealerConfig.address?.region].filter(Boolean).join(', ')} dealer={dealerConfig.identity.name} error={error} retry={retryStock} view={selectedStockView || 'compact'} setView={setStockView} compare={car=>({selected:comparison.selectedIds.includes(car.id),disabled:comparison.selectedIds.length>=MAX_COMPARISON_CARS && !comparison.selectedIds.includes(car.id),toggle:()=>comparison.toggle(car.id)})}>
-    {!error && <CarComparisonTray cars={comparison.comparedCars} onRemove={comparison.toggle} onClear={comparison.clear} onCompare={()=>{comparisonShare.reset();comparison.setOpen(true);}}/>}
-    <CarComparison cars={comparison.comparedCars} open={comparison.open && comparison.comparedCars.length>=2 && !error} onOpenChange={comparison.setOpen} onShare={ids=>void comparisonShare.share(ids)} shareStatus={comparisonShare.shareStatus} copyLink={comparisonShare.copyLink} returnSource="stock"/>
+    {comparison.selectedIds.length>0 && <nav className="az-compare-bar" aria-label="Car comparison selection"><span>{comparison.selectedIds.length} selected</span><Link href="/compare" className="az-primary">Compare vehicles</Link></nav>}
   </AbazaStock>;
   const FullTemplateStock = modernShowroom ? ModernShowroomStockPage : stockTemplate === null ? GraphiteStockPage : GrandTouringStockPage;
   if (browseStock && (stockTemplate === null || stockTemplate === 'grand-touring')) return <FullTemplateStock

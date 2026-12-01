@@ -1,0 +1,34 @@
+/* design-tokens.css — written by src/build.py from src/siteconf.py. Edit the colours there, not here.
+   Values below are the original abazamotors.com theme (Spidersnet), measured from the live CSS and computed styles. */
+.az-site {
+  /* colours */
+  --color-primary: #d91b25;        /* buttons, active nav item, price bars, red underline under headings */
+  --color-header-bg: #ffffff;    /* logo header */
+  --color-nav-bg: #17191c;          /* menu bar, mobile drawer, footer */
+  --color-dark: #2c2e31;              /* search panel / form bands */
+  --color-text: #303030;              /* body copy */
+  --color-light-grey: #e2e4e7;   /* breadcrumb bar, info tabs */
+  --color-mid-grey: #4a4b4b;
+  --color-off-white: #f8f8f8;
+  --color-white: #ffffff;
+  --color-black: #000000;
+  --color-whatsapp: #25d366;
+  --color-facebook: #1877f2;
+  /* typography */
+  --font-body: 'Sora', sans-serif;       /* everything (weights 400 + 700) */
+  --font-cookie: 'Open Sans', sans-serif;/* cookie-consent dialog only */
+  --font-size-root: 18px;                /* html font-size; Foundation rem base (0.8333rem = 15px) */
+  --font-size-body: 18px;
+  --font-size-nav: 14px;                 /* uppercase menu items */
+  --font-size-h1: 36px;                  /* home welcome h1; page-title h1 in the banner */
+  /* layout */
+  --container-max: 1440px;               /* .l-header__inner, .l-footer__inner */
+  --gutter: 15px;                        /* 0.8333rem column padding */
+  --header-height-desktop: 148px;        /* logo header, 30px padding top+bottom, >= 48em */
+  --header-height-mobile: 120px;         /* 15px padding top+bottom, < 48em */
+  --nav-height-desktop: 60px;            /* menu bar >= 75em */
+  --nav-height-mobile: 50px;             /* title bar with hamburger < 75em */
+  --logo-width: 119px;                   /* logo natural size, never scaled */
+  --logo-height: 88px;
+  /* breakpoints (Foundation 6): small < 48em (768px) | medium 48em | large 75em (1200px) | xlarge 90em (1440px) */
+}

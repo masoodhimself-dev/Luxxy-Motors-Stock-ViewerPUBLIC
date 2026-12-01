@@ -1,0 +1,818 @@
+@import "./abaza-source-tokens.css";
+@import "./abaza-archive-form.css";
+
+.az-site {
+  min-height: 100dvh;
+  background: white;
+  color: var(--color-text);
+  font: 400 18px/1.55 var(--font-body);
+}
+.az-site main {
+  min-width: 0;
+}
+.az-site :focus-visible {
+  outline: 3px solid #4289c4;
+  outline-offset: 3px;
+}
+.az-skip {
+  position: fixed;
+  top: -80px;
+  left: 12px;
+  z-index: 100;
+  padding: 10px 18px;
+  color: white;
+  background: #17191c;
+}
+.az-skip:focus {
+  top: 8px;
+}
+.az-boot {
+  min-height: 55vh;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 20px;
+  font-family: Sora, sans-serif;
+}
+.az-boot img {
+  width: 185px;
+}
+.az-chat {
+  display: none;
+}
+.az-site .az-primary,
+.az-site .az-front-tiles .az-primary {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  padding: 10px 21px;
+  border: 0;
+  border-radius: 0;
+  background: var(--color-primary);
+  color: white;
+  text-decoration: none;
+  font:
+    700 14px/1.4 Sora,
+    sans-serif;
+  text-transform: uppercase;
+}
+.az-site .az-primary:hover,
+.az-site .az-front-tiles a:hover .az-primary {
+  background: #b5141e;
+  text-decoration: none;
+}
+.az-site button:disabled {
+  cursor: default;
+  opacity: 0.62;
+}
+.az-site .az-heading {
+  margin: 0 0 24px;
+  font:
+    700 clamp(24px, 2.55vw, 36px)/1.2 Sora,
+    sans-serif;
+  color: inherit;
+  text-transform: uppercase;
+}
+.az-site .az-heading::after {
+  content: "";
+  display: block;
+  width: 60px;
+  height: 3px;
+  margin: 12px auto 0;
+  background: var(--color-primary);
+}
+.az-front .abaza-cover-link,
+.az-front .abaza-cover-link img {
+  display: block;
+  width: 100%;
+}
+.az-site .az-front .abaza-cover-link img {
+  aspect-ratio: 1920/825;
+  object-fit: cover;
+  height: auto;
+}
+.az-site .az-search,
+.az-manufacturers {
+  padding: 36px 15px;
+  background: var(--color-nav-bg);
+  color: white;
+  text-align: center;
+}
+.az-site .az-search {
+  background: var(--color-dark);
+}
+.az-search h2 button,
+.az-manufacturers h2 button {
+  display: none;
+}
+.az-front-search {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 15px;
+  max-width: 1410px;
+  margin: auto;
+}
+.az-front-search label span {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.az-front-search select,
+.az-editorial .az-vehicle-select select {
+  width: 100%;
+  height: 48px;
+  padding: 0 12px;
+  color: #303030;
+  background: white;
+  font-size: 16px;
+}
+.az-front-search > button,
+.az-front-search > p {
+  grid-column: 1/-1;
+  justify-self: center;
+}
+.az-front-search > button {
+  min-width: 145px;
+}
+.az-front-welcome,
+.az-front-promo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.az-welcome-shot {
+  background: #e9e8e7 url("/brand/abaza/photos/welcome.webp") center/cover
+    no-repeat;
+  min-height: clamp(450px, 41vw, 720px);
+}
+.az-front-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(30px, 4.6vw, 90px);
+  text-align: center;
+}
+.az-front-copy p + p {
+  margin-top: 18px;
+}
+.az-front-copy a,
+.az-editorial a:not(.az-button),
+.az-notice a {
+  color: #ad131c;
+  text-decoration: underline;
+}
+.az-front-promo {
+  background: var(--color-dark);
+  color: white;
+}
+.az-front-promo > div {
+  padding: clamp(32px, 4.5vw, 75px);
+  align-self: center;
+}
+.az-front-promo h2,
+.az-site .az-front-tiles h2 {
+  margin: 0 0 12px;
+  color: white;
+  font:
+    700 clamp(23px, 2vw, 32px)/1.2 Sora,
+    sans-serif;
+  text-transform: uppercase;
+}
+.az-front-promo p {
+  margin: 0 0 22px;
+}
+.az-front-promo img {
+  width: 100%;
+  height: 100%;
+  max-height: 480px;
+  object-fit: cover;
+}
+.az-manufacturers .az-ribbon,
+.az-featured .az-ribbon {
+  max-width: 1410px;
+  margin: auto;
+}
+.az-ribbon ul {
+  display: flex;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  gap: 12px;
+  overflow: auto;
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+}
+.az-ribbon li {
+  flex: 0 0 calc((100% - 36px) / 4);
+  scroll-snap-align: start;
+  min-width: 0;
+}
+.az-ribbon-makes li {
+  flex-basis: calc((100% - 108px) / 10);
+}
+.az-ribbon-makes a {
+  display: grid;
+  place-items: center;
+  gap: 6px;
+  font-size: 14px;
+}
+.az-ribbon-makes img {
+  width: 66px;
+  height: 60px;
+  object-fit: contain;
+}
+.az-ribbon-arrows {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 14px;
+}
+.az-ribbon-arrows button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  background: #393b3e;
+  color: white;
+}
+.az-ribbon-arrows svg,
+.az-form-band .az-heading svg,
+.az-chat svg {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+}
+.az-site .az-front-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+}
+.az-site .az-front-tiles > a {
+  flex: 1 0 50%;
+  min-height: clamp(200px, 26vw, 460px);
+  text-align: center;
+}
+.az-site .az-front-tiles > a:last-child:nth-child(odd) {
+  flex-basis: 100%;
+}
+.az-site .az-front-tiles > a::before {
+  background: #10121672;
+}
+.az-site .az-front-tiles a > div {
+  padding: 22px;
+}
+.az-site .az-front-tiles .az-primary {
+  margin: auto;
+}
+.az-featured,
+.az-front-reviews {
+  padding: 40px 15px;
+  text-align: center;
+}
+.az-front-reviews blockquote {
+  max-width: 760px;
+  margin: 1em auto;
+}
+.az-feature-photo {
+  position: relative;
+  aspect-ratio: 4/3;
+  background: #e2e4e7;
+}
+.az-feature-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.az-feature-photo strong,
+.az-saved-grid strong {
+  display: block;
+  background: var(--color-primary);
+  color: white;
+  padding: 5px 14px;
+  font-weight: 700;
+}
+.az-feature-photo strong {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+.az-feature-photo small {
+  display: block;
+  font-size: 11px;
+}
+.az-featured li > a {
+  display: block;
+  height: 100%;
+  background: var(--color-dark);
+  color: white;
+  text-align: left;
+}
+.az-site .az-featured h3 {
+  padding: 14px 16px;
+  color: white;
+  font:
+    700 16px/1.35 Sora,
+    sans-serif;
+  margin: 0;
+}
+.az-notice {
+  padding: 24px;
+  text-align: center;
+}
+.az-site .az-footer-makes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 22px;
+  padding: 18px;
+  border-top: 1px solid #444;
+  font-size: 14px;
+}
+.az-editorial {
+  max-width: 960px;
+  margin: auto;
+  padding: 38px 18px;
+  text-align: center;
+}
+.az-editorial h3,
+.az-form-band h3 {
+  font-size: 21px;
+  font-weight: 700;
+  margin: 20px 0 8px;
+}
+.az-editorial p {
+  margin: 12px 0;
+}
+.az-site .az-form-band {
+  color: white;
+  padding: 40px 0;
+  background: var(--color-dark);
+}
+.az-form-band .az-heading {
+  text-align: center;
+}
+.az-form-band p {
+  color: inherit;
+  margin-block: 10px;
+}
+.az-form-band a:not(.az-primary) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.az-site .az-form-band label,
+.az-add-compare {
+  display: block;
+  min-width: 0;
+  font:
+    600 15px/1.5 Sora,
+    sans-serif;
+}
+.az-site
+  .az-form-band
+  :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea),
+.az-add-compare select {
+  display: block;
+  width: 100%;
+  margin: 6px 0 12px;
+  padding: 10px 12px;
+  min-height: 46px;
+  border: 1px solid #b8b9bb;
+  color: #242527;
+  background: white;
+  border-radius: 0;
+  font:
+    400 16px/1.4 Sora,
+    sans-serif;
+}
+.az-form-band textarea {
+  resize: vertical;
+}
+.az-site .az-form-band :is(input, textarea)::placeholder {
+  color: #626467;
+  opacity: 1;
+}
+.az-message-form fieldset {
+  border: 0;
+  padding: 0;
+  display: grid;
+  gap: 0 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.az-form-wide {
+  grid-column: 1/-1;
+}
+.az-form-band .az-test-note {
+  color: #e4e6e8;
+  font-size: 14px;
+}
+.az-form-band
+  :is(
+    .part-exchange-form,
+    .part-exchange-form fieldset,
+    .booking-panel,
+    .booking-selected-car,
+    .viewing-panel
+  ),
+.az-form-band [class*="bg-card"] {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  color: white;
+}
+.az-form-band
+  :is(
+    .text-muted-foreground,
+    .text-foreground,
+    .text-primary,
+    .text-card-foreground,
+    .text-primary-foreground
+  ) {
+  color: inherit;
+}
+.az-form-band
+  :is(.border-border, .bg-muted, .bg-background, .bg-secondary):not(
+    input,
+    textarea,
+    select
+  ) {
+  background: transparent;
+  color: white;
+  border-color: #75777a;
+  border-radius: 0;
+}
+.az-site
+  .az-form-band
+  :is(
+    button[type="submit"],
+    button[data-testid^="button-continue"],
+    button[data-testid*="review"],
+    .bg-primary
+  ) {
+  padding: 10px 20px;
+  background: var(--color-primary);
+  color: white;
+  border-radius: 0;
+  font-weight: 700;
+}
+.az-site
+  .az-form-band
+  :is(button[aria-pressed="true"], [data-state="checked"]) {
+  background: #b51821;
+  color: white;
+}
+.az-vehicle-select {
+  margin: 12px 0;
+}
+.az-editorial .az-vehicle-select {
+  display: block;
+  max-width: 650px;
+  margin: 18px auto 0;
+  text-align: left;
+}
+.az-editorial .az-vehicle-select select {
+  display: block;
+  border: 1px solid #999;
+  margin-top: 6px;
+}
+.az-book-car {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 14px 0 22px;
+  padding-block: 12px;
+  border-block: 1px solid #6c6e70;
+}
+.az-book-photo {
+  width: 120px;
+  aspect-ratio: 4/3;
+  object-fit: cover;
+}
+.az-book-car button {
+  text-decoration: underline;
+}
+.az-times {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 20px;
+}
+.az-times button {
+  min-width: 72px;
+  min-height: 43px;
+  padding: 6px 12px;
+  border: 1px solid #b5b6b7;
+}
+.az-site dialog.az-filter-panel {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(760px, calc(100% - 30px));
+  max-height: 85dvh;
+  overflow: auto;
+  background: white;
+  color: #303030;
+  padding: 24px;
+  border: 0;
+}
+.az-filter-panel::backdrop {
+  background: #141618ad;
+}
+.az-filter-panel h2 {
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.az-detail-breadcrumb {
+  background: var(--color-light-grey);
+  padding: 10px max(15px, calc((100vw - 1410px) / 2));
+  font-size: 14px;
+}
+.az-detail-actions,
+.az-detail-actions > div {
+  display: flex;
+  align-items: center;
+  gap: 8px 15px;
+  flex-wrap: wrap;
+}
+.az-detail-actions {
+  border-block: 1px solid #d2d4d5;
+  padding: 12px 0;
+  justify-content: flex-start;
+  font-size: 14px;
+}
+.az-detail-actions > div {
+  margin-left: auto;
+}
+.az-detail-actions > div a,
+.az-detail-actions > div button,
+.az-record-more summary {
+  text-decoration: underline;
+}
+.az-detail-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 0;
+}
+.az-detail-heading h1 {
+  color: #303030;
+  font:
+    700 clamp(20px, 2vw, 30px)/1.2 Sora,
+    sans-serif;
+  text-transform: uppercase;
+}
+.az-site .az-detail-heading .vehicle-price-block {
+  flex-shrink: 0;
+  margin: 0;
+  padding: 0;
+}
+.az-site .az-detail-heading .luxxy-price {
+  font-weight: 700;
+  color: var(--color-primary);
+}
+.az-record-more {
+  border-block: 1px solid #d2d4d5;
+  margin: 20px 0;
+  padding: 14px 0;
+}
+.az-record-more summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.az-detail .az-record-panel > section {
+  color: #303030;
+}
+.az-site .az-collection {
+  padding-block: 35px;
+}
+.az-collection > p,
+.az-collection > label {
+  margin-bottom: 18px;
+}
+.az-collection > a.az-primary {
+  margin: 15px 12px 0 0;
+}
+.az-add-compare {
+  max-width: 640px;
+}
+.az-differences input {
+  accent-color: var(--color-primary);
+}
+.az-compare-scroll {
+  overflow-x: auto;
+  max-width: 100%;
+}
+.az-compare-scroll table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 15px;
+  text-align: left;
+}
+.az-compare-scroll :is(td, th) {
+  border: 1px solid #d2d4d5;
+  padding: 10px;
+  min-width: 110px;
+}
+.az-compare-scroll th img {
+  display: block;
+  width: 155px;
+  aspect-ratio: 4/3;
+  object-fit: cover;
+  margin-bottom: 8px;
+}
+.az-compare-scroll th button {
+  display: block;
+  text-decoration: underline;
+  color: #ad131c;
+}
+.az-compare-scroll tbody tr:nth-child(odd) {
+  background: #f3f4f5;
+}
+.az-saved-grid {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+}
+.az-saved-grid article {
+  border-bottom: 1px solid #bbb;
+  padding-bottom: 12px;
+}
+.az-saved-grid article > a > img {
+  width: 100%;
+  aspect-ratio: 4/3;
+  object-fit: cover;
+}
+.az-saved-grid article h2 {
+  font-weight: 700;
+  margin: 12px 0;
+}
+@media (min-width: 768px) and (max-width: 1199px) {
+  .az-site .az-mast-top {
+    height: 148px;
+  }
+  .az-ribbon-makes li {
+    flex-basis: calc((100% - 60px) / 6);
+  }
+}
+@media (max-width: 767px) {
+  .az-site {
+    font-size: 16px;
+  }
+  .az-site .az-search,
+  .az-manufacturers {
+    padding: 0 15px;
+  }
+  .az-site :is(.az-search, .az-manufacturers) .az-heading {
+    margin: 0;
+  }
+  .az-site :is(.az-search, .az-manufacturers) .az-heading::after,
+  .az-site :is(.az-search, .az-manufacturers) h2 > span {
+    display: none;
+  }
+  .az-site :is(.az-search, .az-manufacturers) h2 button {
+    display: block;
+    width: 100%;
+    padding: 14px 0;
+    text-transform: uppercase;
+  }
+  .az-site :is(.az-search, .az-manufacturers) h2 i {
+    font-style: normal;
+  }
+  .az-front-search {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    padding-bottom: 18px;
+  }
+  .az-front-search[data-expanded="false"],
+  #az-make-list[data-expanded="false"] {
+    display: none;
+  }
+  #az-make-list {
+    padding-bottom: 16px;
+  }
+  .az-ribbon-makes li {
+    flex-basis: calc((100% - 24px) / 3);
+  }
+  .az-front-welcome,
+  .az-front-promo {
+    grid-template-columns: 1fr;
+  }
+  .az-welcome-shot {
+    min-height: 0;
+    aspect-ratio: 1.35;
+  }
+  .az-front-copy,
+  .az-front-promo > div {
+    padding: 30px 18px;
+  }
+  .az-site .az-front-tiles > a,
+  .az-site .az-front-tiles > a:nth-child(n + 4) {
+    flex-basis: 100%;
+    min-height: 185px;
+  }
+  .az-ribbon-cars ul {
+    flex-direction: column;
+    max-height: 320px;
+    scroll-snap-type: y mandatory;
+  }
+  .az-ribbon-cars li {
+    flex: 0 0 auto;
+  }
+  .az-site .az-ribbon-cars li > a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-align: left;
+    background: var(--color-dark);
+  }
+  .az-feature-photo {
+    flex: 0 0 38%;
+    max-width: 150px;
+  }
+  .az-feature-photo strong {
+    font-size: 13px;
+    padding: 2px 6px;
+  }
+  .az-featured h3 {
+    margin: 0;
+    padding: 6px;
+    font-size: 14px;
+  }
+  .az-message-form fieldset {
+    grid-template-columns: 1fr;
+  }
+  .az-detail-actions > div {
+    margin-left: 0;
+  }
+  .az-detail-heading {
+    flex-wrap: wrap;
+  }
+  .az-site .az-chat {
+    position: fixed;
+    right: 12px;
+    bottom: 12px;
+    z-index: 20;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #168343;
+    color: white;
+  }
+  .az-chat svg {
+    width: 26px;
+    height: 26px;
+  }
+}
+
+.az-site.customer-site .az-mast .az-nav :is(a, button),
+.az-site.customer-site .az-mast .az-menu-trigger {
+  color: white;
+  font-family: Sora, sans-serif;
+}
+.az-site.customer-site .az-mast {
+  background: white;
+}
+.az-site.customer-site #az-footer {
+  background: var(--color-nav-bg);
+  color: white;
+}
+.az-site.customer-site #az-footer [data-today="true"] {
+  background: var(--color-primary);
+  color: white;
+}
+.az-site.customer-site #az-footer :is(a, p, dt, dd, h2) {
+  color: white;
+}
+.az-site .az-contact-page address a {
+  display: inline-block;
+  color: #ad131c;
+  text-decoration: underline;
+}
+.az-site.customer-site
+  .az-form-band
+  :is(p, label, legend, h3, h4, .field-label, .text-muted-foreground) {
+  color: #fff;
+}
+.az-site.customer-site .az-form-band .text-destructive {
+  color: #ffbaba;
+}
+.az-site .az-form-band .az-heading .abaza-symbol {
+  font-size: 0.9em;
+}
+.az-site.customer-site .az-featured h3 {
+  color: #fff;
+}
+
+.az-location-map { position:relative; margin:0; }
+.az-location-map > a { display:block; }
+.az-location-map img { width:100%; height:clamp(235px,32vw,460px); object-fit:cover; }
+.az-location-map figcaption { position:absolute; bottom:0; right:0; background:#fffe; color:#303030; padding:2px 6px; font-size:11px; }
+.az-location-map figcaption a { text-decoration:underline; }

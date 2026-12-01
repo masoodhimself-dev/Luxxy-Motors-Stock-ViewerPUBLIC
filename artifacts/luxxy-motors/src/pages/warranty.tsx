@@ -1,3 +1,4 @@
+import { AbazaFormBand } from '@/components/website-templates/abaza-form-band';
 import { EnquiryForm } from '@/components/enquiry-form';
 import { AbazaPageTitle, useAbazaDesign } from '@/components/website-templates/abaza-assets';
 import { customerDefaultCopy, websiteText } from "@/lib/website-content";
@@ -52,6 +53,9 @@ export default function Warranty() {
     description: `Ask ${settings.identity.name} about warranty options for your chosen vehicle, policy terms and how to get help.`,
   });
 
+  if(abaza) return <div data-abaza-page="warranty"><AbazaPageTitle kind="warranty" title={title}/>{settingsLoading?<p className="az-notice" role="status">Loading warranty details…</p>:!settings.warranty?.enabled||settingsError?<p className="az-notice">Contact the showroom for warranty information. <Link href="/contact">Contact us</Link></p>:<>
+    <section className="az-editorial"><h2 className="az-heading">Vehicle warranty</h2><p>{warrantySummary(settings)}</p><h3>Cover for your car</h3><p>Ask us to confirm the policy for the vehicle you’re interested in, including the term, claim limits, exclusions and any excess.</p><h3>Help with an existing warranty</h3><p>Have your registration and policy documents ready when you <Link href={publicEnquiriesEnabled?warrantyHelp:'/contact'}>contact us about a claim</Link>.</p></section>
+    {publicEnquiriesEnabled&&<AbazaFormBand title="Warranty enquiry"><label className="az-vehicle-select">Which car are you asking about?<select id="warranty-vehicle" value={vehicle?.id||''} disabled={stockLoading||Boolean(stockError)} onChange={e=>setVehicleId(e.target.value)}><option value="">No particular vehicle</option>{stock?.cars.map(c=><option key={c.id} value={c.id}>{c.year} {vehicleDisplayTitle(c)}</option>)}</select></label>{unavailableVehicle&&<p role="status">That car is no longer listed. Please describe it in your message.</p>}<EnquiryForm key={vehicleId} embedded vehicle={vehicle} initialMessage="Could you tell me what warranty is included and what it covers?"/></AbazaFormBand>}</>}</div>;
   const policyDetails = <details open={abaza || isModernShowroom(settings.presentation) || undefined} className="warranty-policy-checklist border-y border-border py-3">
             <summary className="flex min-h-12 cursor-pointer items-center justify-between gap-4 text-sm font-semibold">{websiteText(settings, 'warrantyDetailsHeading')}<span aria-hidden="true">+</span></summary>
             <p className="pb-4 text-sm leading-6 text-muted-foreground">{websiteText(settings, 'warrantyDetailsIntroduction')}</p>

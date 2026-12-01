@@ -32,7 +32,7 @@ it('opens Abaza with dealership photography, a stock search and cash prices', ()
   expect(screen.getByRole('img', { name: 'Harbour Motors' })).toHaveAttribute('src', '/harbour.jpg');
   expect(container.querySelector('.abaza-services a[href="/warranty"] img')).toHaveAttribute('src', '/brand/abaza/photos/seats.webp');
   expect(screen.getByRole('form', { name: 'Search used cars' })).toBeInTheDocument();
-  expect(container.querySelector('.mh-featured')).toHaveTextContent('£');
+  expect(container.querySelector('.az-featured')).toHaveTextContent('£');
   expect(container.textContent).not.toMatch(/finance|monthly payments|representative APR/i);
 });
 

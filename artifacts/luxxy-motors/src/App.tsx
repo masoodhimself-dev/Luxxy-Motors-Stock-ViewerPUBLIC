@@ -1,4 +1,5 @@
 import AbazaDelivery from '@/pages/abaza-delivery';
+import { AbazaCompare } from '@/components/website-templates/abaza-selection';
 import { DemoNotice } from '@/components/demo-notice';
 import RetiredSalesPage from '@/pages/retired-sales';
 import { lazy, Suspense } from "react";
@@ -142,6 +143,7 @@ function Router() {
           <Route path="/portal/leads/:id" component={Portal} />
           <Route path="/enquire" component={Enquire} />
           <Route path="/contact" component={Contact} />
+          <Route path="/compare" component={AbazaCompare} />
           <Route path="/delivery" component={AbazaDelivery} />
             <Route path="/warranty" component={Warranty} />
           <Route path="/viewing/:token" component={Viewing} />

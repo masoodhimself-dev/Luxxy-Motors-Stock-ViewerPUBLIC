@@ -1,3 +1,4 @@
+import { AbazaSaved } from '@/components/website-templates/abaza-selection';
 import { readSavedSnapshots, savedPriceReduction } from '@/lib/saved-car-snapshots';
 import { formatPrice } from '@/lib/utils';
 import { ShowroomPhoto } from '@/components/showroom-photo';
@@ -48,6 +49,7 @@ export default function Saved() {
       ? shownIds.filter((id) => !stock.cars.some((car) => car.id === id && !['sold', 'archived', 'hidden'].includes(String(car.inventoryStatus))))
       : [];
 
+  if(settings.presentation?.websiteTemplate === 'abaza') return <><AbazaSaved cars={cars} loading={isLoading} error={error} shared={Boolean(sharedIds)} unavailable={unavailableIds.length} share={!sharedIds && cars.length ? ()=>void share(cars.map(car=>car.id)):undefined}/>{shareStatus && <p role="status" className="az-notice">{shareStatus}</p>}{copyLink && <p className="az-notice"><a href={copyLink}>Open the shared list</a></p>}</>;
   if (isLoading && shownIds.length > 0) {
     return (
       <div

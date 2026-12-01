@@ -1,4 +1,5 @@
 import AbazaDelivery from '@/pages/abaza-delivery';
+import { AbazaCompare } from '@/components/website-templates/abaza-selection';
 import { captureInvitationToken } from '@/lib/account-invitation-token';
 import { captureStockAlertToken } from '@/lib/stock-alert-token';
 import { setBaseUrl } from '@workspace/api-client-react';
@@ -95,8 +96,9 @@ createRoot(document.getElementById('root')!).render(
                   <Route path="/stock-alerts/:action" component={StockAlertAction} />
                   <Route path="/enquire" component={Enquire} />
                   <Route path="/contact" component={Contact} />
+                  <Route path="/compare" component={AbazaCompare} />
                   <Route path="/delivery" component={AbazaDelivery} />
-            <Route path="/warranty" component={Warranty} />
+                  <Route path="/warranty" component={Warranty} />
                   <Route path="/verify-invoice/*?" component={InvoiceVerification}/>
                   <Route path="/viewing/:token" component={Viewing} />
                   <Route path="/test-drive-declaration/:token" component={TestDriveDeclaration}/>

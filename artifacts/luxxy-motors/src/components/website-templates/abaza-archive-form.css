@@ -1,0 +1,78 @@
+/* Form layout from the supplied Abaza theme, scoped to this storefront. */
+
+
+.az-site .l-form {
+  max-width: 1440px;
+  margin-right: auto;
+  margin-left: auto;
+}
+.az-site .l-form::before, .az-site .l-form::after {
+  display: table;
+  content: " ";
+}
+.az-site .l-form::after {
+  clear: both;
+}
+.az-site .l-form__outer {
+  background: #262626;
+  margin-top: 30px;
+}
+.az-site .l-form .l-node-page--full__form {
+  float: left;
+  width: 100%;
+  padding-right: 15px;
+  padding-left: 15px;
+}
+.az-site .l-form .l-node-page--full__form, .az-site .l-form .l-node-page--full__form:last-child:not(:first-child) {
+  float: left;
+  clear: none;
+}
+.az-site .l-form .l-node-page--full__form:last-child:not(:first-child) {
+  float: right;
+}
+@media screen and (min-width: 48em) {
+  .az-site .l-form .l-node-page--full__form {
+    float: left;
+    width: 75%;
+    padding-right: 15px;
+    padding-left: 15px;
+  }
+  .az-site .l-form .l-node-page--full__form, .az-site .l-form .l-node-page--full__form:last-child:not(:first-child) {
+    float: left;
+    clear: none;
+  }
+  .az-site .l-form .l-node-page--full__form:last-child:not(:first-child) {
+    float: right;
+  }
+  .az-site .l-form .l-node-page--full__form {
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .az-site .l-form .l-node-page--full__form, .az-site .l-form .l-node-page--full__form:last-child:not(:first-child) {
+    float: none;
+    clear: both;
+  }
+}
+@media screen and (min-width: 75em) {
+  .az-site .l-form .l-node-page--full__form {
+    float: left;
+    width: 50%;
+    padding-right: 15px;
+    padding-left: 15px;
+  }
+  .az-site .l-form .l-node-page--full__form, .az-site .l-form .l-node-page--full__form:last-child:not(:first-child) {
+    float: left;
+    clear: none;
+  }
+  .az-site .l-form .l-node-page--full__form:last-child:not(:first-child) {
+    float: right;
+  }
+  .az-site .l-form .l-node-page--full__form {
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .az-site .l-form .l-node-page--full__form, .az-site .l-form .l-node-page--full__form:last-child:not(:first-child) {
+    float: none;
+    clear: both;
+  }
+}

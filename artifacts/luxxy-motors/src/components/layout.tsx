@@ -1,3 +1,6 @@
+import { AbazaFooter, AbazaHeader } from '@/components/website-templates/abaza-chrome';
+import { AbazaSymbol } from '@/components/website-templates/abaza-assets';
+import '@/components/website-templates/abaza-finish.css';
 import { AbazaDesign } from '@/components/website-templates/abaza-assets';
 import { isVehiclePagePath } from '@workspace/vehicle-meta';
 import { useStock } from '@/lib/stock-context';
@@ -236,6 +239,18 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
   // Wait for this tenant's first real settings on every customer route. A
   // background error must not replace already loaded dealership details.
+  const standaloneAbaza = import.meta.env.VITE_ABAZA_TEST_SITE === 'true';
+  if (isCustomerWebsite && !hasLoadedSettings && standaloneAbaza) return <main className="az-boot" aria-busy={!settingsError}>
+    <img src="/brand/multi-choice-motors/multi-choice-wordmark.svg" alt="Multi Choice Motors" />
+    <p role="status">{settingsError ? 'The showroom could not load.' : 'Opening the showroom…'}</p>{settingsError && <button onClick={()=>window.location.reload()}>Try again</button>}
+  </main>;
+  if (isCustomerWebsite && websiteTemplate === 'abaza' && hasLoadedSettings) return <AbazaDesign.Provider value>
+    <div id="top" data-website-template="abaza" data-dealer-brand={isMultiChoiceBrand?'multi-choice':undefined} className="az-site customer-site website-template--abaza" style={brandStyle}>
+      <a className="az-skip" href="#main-content">Skip to content</a>
+      <AbazaHeader settings={dealerConfig} headerRef={headerRef} logo={isMultiChoiceBrand?'/brand/multi-choice-motors/multi-choice-wordmark.svg':dealerConfig.identity.logoAsset} book={testDriveHref} enquiries={publicEnquiriesEnabled} saved={savedCount}/>
+      <main id="main-content" tabIndex={-1}>{children}</main><AbazaFooter settings={dealerConfig}/>
+      {whatsAppHref && <a className="az-chat" href={whatsAppHref} aria-label="Message us on WhatsApp"><AbazaSymbol name="whatsapp"/></a>}
+    </div></AbazaDesign.Provider>;
   if (isCustomerWebsite && !hasLoadedSettings && (settingsLoading || settingsError)) return <div style={brandStyle} data-default-website-design={graphiteWebsite ? 'graphite' : undefined} className={`luxxy-shell customer-site dealer-site-theme multi-home-shell min-h-[100dvh]${graphiteWebsite ? graphiteThemeClass : ' showroom-navy-site'}`}>
     <header ref={headerRef} data-site-header className={graphiteWebsite ? 'gr-header' : 'multi-home-header'}><div className={graphiteWebsite ? 'gr-container gr-header__inner' : 'multi-home-header__inner'}><a href="#main-content" className={graphiteWebsite ? 'gr-header__brand' : 'multi-home-header__brand'} aria-label="Skip to website content">{isMultiChoiceBrand ? <img src={graphiteWebsite ? '/brand/graphite/brand-wordmark.svg' : '/brand/multi-choice-motors/multi-choice-wordmark.svg'} alt="Multi-Choice Motors" width={graphiteWebsite ? 250 : 205} height={graphiteWebsite ? 52.8 : 43} /> : <span>Car showroom</span>}</a></div></header>
     <main id="main-content" className={`multi-home-loading${graphiteWebsite ? ' gr-container' : ''}`} aria-busy={settingsLoading || undefined}>

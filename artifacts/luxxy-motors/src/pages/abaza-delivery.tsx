@@ -1,3 +1,5 @@
+import { EnquiryForm } from '@/components/enquiry-form';
+import { AbazaFormBand } from '@/components/website-templates/abaza-form-band';
 import NotFound from "./not-found";
 import { Link } from "wouter";
 import { AbazaPageTitle } from "@/components/website-templates/abaza-assets";
@@ -46,7 +48,7 @@ export default function AbazaDelivery() {
         >
           Ask about delivery
         </Link>
-      </section>
+      </section>{publicEnquiriesEnabled && <AbazaFormBand title="Delivery enquiry"><EnquiryForm embedded initialMessage="Could you confirm delivery availability for my postcode?"/></AbazaFormBand>}
     </div>
   );
 }

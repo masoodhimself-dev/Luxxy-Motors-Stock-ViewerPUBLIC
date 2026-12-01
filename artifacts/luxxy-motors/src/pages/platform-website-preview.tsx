@@ -1,3 +1,4 @@
+import NotFound from '@/pages/not-found';
 import AbazaDelivery from '@/pages/abaza-delivery';
 import { lazy, Suspense, useState, type MouseEvent } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -18,6 +19,7 @@ const CarDetail = lazy(() => import('@/pages/car-detail'));
 const Enquire = lazy(() => import('@/pages/enquire'));
 const Contact = lazy(() => import('@/pages/contact'));
 const Warranty = lazy(() => import('@/pages/warranty'));
+const Compare = lazy(()=>import('@/components/website-templates/abaza-selection').then(m=>({default:m.AbazaCompare})));
 const Saved = lazy(() => import('@/pages/saved'));
 
 type PreviewWebsiteProps = { base: string; showcaseChooser?: string };
@@ -42,7 +44,7 @@ function PreviewWebsite({ base, showcaseChooser }: PreviewWebsiteProps) {
     const target = event.target instanceof Element ? event.target.closest('a[href]') : null;
     if (!target) return;
     const href = target.getAttribute('href') ?? '';
-    if (/^(?:tel:|mailto:|whatsapp:|https:\/\/(?:api\.whatsapp\.com|wa\.me)\/)/i.test(href)) {
+    if (import.meta.env.VITE_ABAZA_TEST_SITE !== 'true' && /^(?:tel:|mailto:|whatsapp:|https:\/\/(?:api\.whatsapp\.com|wa\.me)\/)/i.test(href)) {
       event.preventDefault();
       setLocation('/enquire');
       return;
@@ -52,7 +54,7 @@ function PreviewWebsite({ base, showcaseChooser }: PreviewWebsiteProps) {
       setLocation(href);
       return;
     }
-    if (!/^\/(?:(?:stock|contact|warranty|delivery|saved|enquire)(?:[/?#]|$)|(?:vehicle|cars|s)\/)/i.test(href)) return;
+    if (!/^\/(?:(?:stock|contact|warranty|delivery|compare|saved|enquire)(?:[/?#]|$)|(?:vehicle|cars|s)\/)/i.test(href)) return;
     event.preventDefault();
     setLocation(href);
   }
@@ -67,7 +69,7 @@ function PreviewWebsite({ base, showcaseChooser }: PreviewWebsiteProps) {
       setLocation('/enquire');
     }}>
       <RouteScrollReset />
-      <StockProvider><SavedCarsProvider persistent={false}><Layout>
+      <StockProvider><SavedCarsProvider persistent={import.meta.env.VITE_ABAZA_TEST_SITE === 'true'}><Layout>
         <Suspense fallback={<RouteLoading />}>
           <Switch>
             <Route path="/"><Home key="home" /></Route>
@@ -79,7 +81,9 @@ function PreviewWebsite({ base, showcaseChooser }: PreviewWebsiteProps) {
             <Route path="/contact" component={Contact} />
             <Route path="/delivery" component={AbazaDelivery} />
             <Route path="/warranty" component={Warranty} />
+            {preview?.template === "abaza" && <Route path="/compare" component={Compare}/>}
             <Route path="/saved" component={Saved} />
+            {preview?.template === "abaza" && <Route component={NotFound}/>}
             <Route><section className="mx-auto max-w-xl px-6 py-16">
               <h1 className="text-3xl font-bold">{location === '/enquire' ? 'Contact the dealership' : 'Page unavailable'}</h1>
               {location === '/enquire' && <p className="mt-3 text-base leading-relaxed text-muted-foreground">Online enquiries are unavailable on this page.</p>}

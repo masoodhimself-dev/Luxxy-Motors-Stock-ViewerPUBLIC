@@ -1,3 +1,4 @@
+import { AbazaPageTitle } from '@/components/website-templates/abaza-assets';
 import { ArrowRight } from '@/components/icons';
 import { Link } from 'wouter';
 import { Button } from '@/components/ui/button';
@@ -12,6 +13,7 @@ export default function NotFound() {
     description: 'Browse our current used cars or contact us for help.',
   });
 
+  if (settings.presentation?.websiteTemplate === 'abaza') return <><AbazaPageTitle kind="stock" title="Page not found"/><section className="az-editorial"><p>This page may have moved. Browse our current stock or contact the showroom.</p><Link className="az-primary" href="/stock">Browse stock</Link> <Link href="/contact">Contact us</Link></section></>;
   return (
     <div className="luxxy-shell flex min-h-[60vh] items-center bg-background px-4 py-12 sm:px-6 lg:px-8">
       <div className="mx-auto w-full max-w-xl rounded-sm border border-border bg-card p-6 sm:p-10">

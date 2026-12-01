@@ -1,3 +1,4 @@
+import { AbazaFormBand } from './website-templates/abaza-form-band';
 import { AbazaPageTitle } from './website-templates/abaza-assets';
 import { MotMileageEstimate } from './mot-mileage-estimate';
 import { supportsPrivateEnquiryPreview } from '@workspace/vehicle-meta/website-templates';
@@ -470,68 +471,273 @@ export function TestDriveBooking({
   );
   const timeHelpHref = `/enquire?type=general${currentCar ? `&vehicleId=${encodeURIComponent(currentCar.id)}` : ""}&searchRequest=${encodeURIComponent("Please help me arrange a test drive at another time.")}`;
 
-  return (
-    <div className="booking-page bg-background px-4 pb-14 pt-5 sm:px-6 sm:py-10">
-      {settings.presentation?.websiteTemplate==='abaza' && <AbazaPageTitle kind="booking" title={bookingTitle}/>}
-      <div className="booking-shell mx-auto">
-        {settings.presentation?.websiteTemplate!=='abaza' && <><Link
-          href={currentCar ? vehicleDetailPath(currentCar) : "/stock"}
-          className="inline-flex min-h-11 items-center gap-2 text-sm text-muted-foreground hover:text-primary"
-        >
-          <ArrowLeft size={16} aria-hidden="true" />
-          {currentCar ? "Back to the car" : "Browse Stock"}
-        </Link>
-        <header className="booking-intro mb-6 mt-3 sm:mb-8">
-          <p className="luxxy-kicker">Visit {settings.identity.name}</p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
-            {bookingTitle}
-          </h1>
-          <p className="mt-3 max-w-lg text-base leading-7 text-muted-foreground">
-            {websiteText(settings, "viewingDescription")}
-          </p>
-        </header></>}
-        {settings.presentation?.websiteTemplate==='abaza' && <p className="az-service-intro">{websiteText(settings,'viewingDescription')}</p>}
-        {previewOnly && <p className="customer-preview-note">{import.meta.env.VITE_ABAZA_TEST_SITE === 'true' ? 'Test showroom.' : 'Private preview.'} You can choose a car and time here. Booking confirmation is disabled.</p>}
-        {vehicle?.inventoryStatus === "reserved" && <p role="status" className="mb-4">
-          {vehicleDisplayTitle(vehicle)} is reserved. <Link className="underline" href={`/enquire?type=general&vehicleId=${encodeURIComponent(vehicle.id)}`}>Ask about availability</Link> or choose another car below.
-        </p>}
-        <div className={`booking-layout ${!pickingCar && !mutation.isSuccess && !isLoading && !settingsLoading && !error && !settingsError && config.enabled ? 'booking-layout-active' : ''}`}>
-          {!pickingCar && !mutation.isSuccess && !isLoading && !settingsLoading && !error && !settingsError && config.enabled && <aside className="booking-context" aria-label="Your selected car and showroom">
-            {selectedCarCard}
-          </aside>}
-        <div className="booking-panel rounded-sm border border-border bg-card p-5 sm:p-8">
-          {isLoading || settingsLoading ? (
-            <div role="status" className="space-y-4 py-8">
-              <p>Loading your booking options…</p>
-              <div className="h-24 animate-pulse bg-secondary" />
-            </div>
-          ) : error || settingsError ? (
-            <div role="alert">
-              <h2 className="text-xl font-semibold">
-                We couldn’t load the booking options
-              </h2>
-              <p className="mt-3 text-muted-foreground">
-                Please try again before choosing your appointment.
-              </p>
-              <Button className="mt-5" onClick={() => window.location.reload()}>
-                Try again
-              </Button>
-            </div>
-          ) : !config.enabled ? (
-            <div>
-              <h2 className="text-xl font-semibold">
-                Arrange a test drive with us
-              </h2>
-              <p className="mt-3 text-muted-foreground">
-                Online appointment booking is currently unavailable. Contact us
-                and we’ll help you choose a time.
-              </p>
-              <Button asChild className="mt-5">
-                <Link href={timeHelpHref}>Ask about a test drive</Link>
-              </Button>
-            </div>
-          ) : mutation.isSuccess ? (
-            <section data-testid="status-enquiry-success">
+  const detailsForm = <form onSubmit={review} className="mt-5 space-y-5">
+                  <p className="text-sm text-muted-foreground">
+                    Just the details we need to arrange your visit.
+                  </p>
+                  <label className="block">
+                    <span className="field-label">Your name</span>
+                    <Input
+                      ref={nameInput}
+                      autoComplete="name"
+                      required
+                      minLength={2}
+                      pattern={".*\\S.*"}
+                      maxLength={120}
+                      value={details.customerName}
+                      onChange={(event) =>
+                        update("customerName", event.target.value)
+                      }
+                      data-testid="input-customer-name"
+                    />
+                  </label>
+                  <div className="grid gap-5 sm:grid-cols-2">
+                    <label className="block">
+                      <span className="field-label">Mobile number</span>
+                      <Input
+                        id="booking-phone"
+                        type="tel"
+                        inputMode="tel"
+                        autoComplete="tel"
+                        required
+                        value={details.phone}
+                        onChange={(event) =>
+                          update("phone", event.target.value)
+                        }
+                        aria-invalid={Boolean(phoneError)}
+                        aria-describedby="booking-phone-help"
+                        data-testid="input-customer-phone"
+                      />
+                      <span
+                        id="booking-phone-help"
+                        className={`mt-2 block text-xs leading-5 ${phoneError ? "text-destructive" : "text-muted-foreground"}`}
+                      >
+                        {phoneError ||
+                          "So we can contact you about your appointment."}
+                      </span>
+                    </label>
+                    <label className="block">
+                      <span className="field-label">Email address</span>
+                      <Input
+                        type="email"
+                        autoComplete="email"
+                        required
+                        maxLength={254}
+                        value={details.email}
+                        onChange={(event) =>
+                          update("email", event.target.value)
+                        }
+                        data-testid="input-customer-email"
+                      />
+                      <span className="mt-2 block text-xs leading-5 text-muted-foreground">
+                        For your confirmation and booking link.
+                      </span>
+                    </label>
+                  </div>
+                  {settings.legal?.privacyUrl && <p className="text-xs text-muted-foreground"><PrivacyNoticeLink url={settings.legal.privacyUrl} /></p>}
+                  {settings.partExchange?.enabled && <div className="border-t border-border pt-3">
+                    {!details.hasPartExchange ? <button type="button" className="min-h-12 text-sm font-medium underline underline-offset-4" onClick={() => setDetails(old => ({ ...old, hasPartExchange: true }))}>Add a part exchange (optional)</button> : <div>
+                    <p className="text-sm font-semibold">Your part exchange</p>
+                      <div
+                        className="mt-4 grid gap-4 sm:grid-cols-2"
+                        data-testid="enquiry-part-exchange-details"
+                      >
+                        <label>
+                          <span className="field-label">Registration</span>
+                          <UKNumberPlate
+                            value={details.exchange.registration}
+                            editable
+                            testId="enquiry-part-exchange-plate"
+                            onChange={(registration) =>
+                              setDetails((old) => ({
+                                ...old,
+                                exchange: { ...old.exchange, registration },
+                              }))
+                            }
+                          />
+                        </label>
+                        <label>
+                          <span className="field-label">
+                            Approximate mileage
+                          </span>
+                          <Input
+                            required
+                            type="number"
+                            inputMode="numeric"
+                            min={0}
+                            max={1000000}
+                            step={1}
+                            value={details.exchange.mileage}
+                            onChange={(event) =>
+                              setDetails((old) => ({
+                                ...old,
+                                exchange: {
+                                  ...old.exchange,
+                                  mileage: event.target.value,
+                                },
+                              }))
+                            }
+                          />
+                        </label>
+                        <div className="sm:col-span-2"><MotMileageEstimate registration={details.exchange.registration} mileage={details.exchange.mileage} onEstimate={mileage => setDetails(old => ({...old, exchange: {...old.exchange, mileage}}))} /></div>
+                      </div>
+                    <button type="button" className="mt-2 min-h-11 text-sm underline underline-offset-4" onClick={() => setDetails(old => ({ ...old, hasPartExchange: false }))}>Remove part exchange</button>
+                    </div>}
+                  </div>}
+                  <details
+                    className="border-t border-border"
+                    open={Boolean(details.message) || undefined}
+                  >
+                    <summary className="min-h-12 cursor-pointer py-3 text-sm font-medium">
+                      Anything you’d like us to know?{" "}
+                      <span className="font-normal text-muted-foreground">
+                        Optional
+                      </span>
+                    </summary>
+                    <label>
+                      <span className="sr-only">Your message</span>
+                      <Textarea
+                        maxLength={1200}
+                        rows={3}
+                        value={details.message}
+                        onChange={(event) =>
+                          update("message", event.target.value)
+                        }
+                        data-testid="textarea-enquiry-message"
+                      />
+                    </label>
+                  </details>
+                  {draftSaved && (
+                    <p className="text-xs text-muted-foreground">
+                      Your details are saved temporarily on this device.
+                    </p>
+                  )}
+                  {!selectedTime ? (
+                    <div role="alert" className="booking-time-notice">
+                      <p>That time is no longer available. Your contact details will be kept.</p>
+                      <button type="button" onClick={changeTime}>Choose another time<ArrowRight size={16} aria-hidden="true" /></button>
+                    </div>
+                  ) : availability.isError ? (
+                    <div role="alert" className="booking-time-notice">
+                      <p>We couldn’t recheck this time. Your contact details will be kept.</p>
+                      <button type="button" onClick={changeTime}>Check available times<ArrowRight size={16} aria-hidden="true" /></button>
+                    </div>
+                  ) : availability.isFetching ? (
+                    <p role="status" className="booking-time-checking">Checking your selected time…</p>
+                  ) : null}
+                  <Button
+                    type="submit"
+                    disabled={!selectedTime || availability.isFetching || availability.isError || formDisabled}
+                    className="min-h-12 w-full"
+                    data-testid="button-review-booking"
+                  >
+                    Review your booking
+                    <ArrowRight size={17} />
+                  </Button>
+                  <button
+                    type="button"
+                    onClick={changeTime}
+                    className="min-h-11 w-full text-sm underline underline-offset-4"
+                  >
+                    Back to date and time
+                  </button>
+                </form>;
+  const reviewPanel = <section
+                  className="mt-5 space-y-5"
+                  data-testid="booking-review"
+                >
+                  <div className="border-b border-border pb-5">
+                    <div className="flex items-center justify-between gap-3">
+                      <p className="text-sm font-semibold">
+                        Your contact details
+                      </p>
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => {
+                          mutation.reset();
+                          setStep(2);
+                        }}
+                        className="min-h-11 text-sm underline underline-offset-4"
+                      >
+                        Change details
+                      </button>
+                    </div>
+                    <p className="mt-1 font-medium">{details.customerName}</p>
+                    <p className="mt-1 break-words text-sm text-muted-foreground">
+                      {details.phone}
+                      <br />
+                      {details.email}
+                    </p>
+                  </div>
+                  {settings.partExchange?.enabled && details.hasPartExchange && (
+                    <div className="text-sm">
+                      <p className="font-semibold">Your part-exchange</p>
+                      <p className="mt-1">
+                        {details.exchange.registration.toUpperCase()} ·{" "}
+                        {Number(details.exchange.mileage).toLocaleString(
+                          "en-GB",
+                        )}{" "}
+                        miles
+                      </p>
+                    </div>
+                  )}
+                  {details.message.trim() && (
+                    <div className="text-sm">
+                      <p className="font-semibold">Your message</p>
+                      <p className="mt-1 whitespace-pre-line break-words text-muted-foreground">
+                        {details.message}
+                      </p>
+                    </div>
+                  )}
+                  {visitDetails}
+                  {approval && (
+                    <p className="rounded-sm bg-secondary p-4 text-sm leading-6">
+                      This is a request for your preferred time. We’ll
+                      contact you to confirm before your visit.
+                    </p>
+                  )}
+                  {mutation.isError && (
+                    <div
+                      ref={errorMessage}
+                      tabIndex={-1}
+                      role="alert"
+                      data-testid="status-enquiry-error"
+                      className="border-l-2 border-destructive pl-3 text-sm leading-6 text-destructive outline-none"
+                    >
+                      {messageFromError(mutation.error)}
+                    </div>
+                  )}
+                  {!selectedTime && (
+                    <p role="alert" className="text-sm text-destructive">
+                      That time is no longer available. Choose another time
+                      above; your contact details will be kept.
+                    </p>
+                  )}
+                  {selectedTime && availability.isError && <p role="alert" className="text-sm text-destructive">We couldn’t recheck this time. Choose “Change time” and try again; your contact details will be kept.</p>}
+                  {selectedTime && !availability.isError && availability.isFetching && <p role="status" className="booking-time-checking">Checking your selected time…</p>}
+                  <Button
+                    type="button"
+                    disabled={
+                      previewOnly || formDisabled || !selectedTime || availability.isFetching || availability.isError
+                    }
+                    onClick={confirm}
+                    className="min-h-12 w-full"
+                    data-testid="button-submit-enquiry"
+                  >
+                    {busy
+                      ? "Sending your booking…"
+                      : approval
+                        ? "Request test drive"
+                        : "Confirm test drive"}
+                    {!busy && <ArrowRight size={17} />}
+                  </Button>
+                  <p className="text-xs leading-5 text-muted-foreground">
+                    We’ll use your details to arrange this test drive and send
+                    booking updates.
+                  </p>
+                </section>;
+  const bookingReceipt = mutation.isSuccess ? (<section data-testid="status-enquiry-success">
               <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-full bg-secondary text-primary">
                 {mutation.data.appointmentStatus !== "confirmed" ? (
                   <Clock3 />
@@ -613,7 +819,87 @@ export function TestDriveBooking({
                 </Button>
               </div>
               {visitDetails}
-            </section>
+            </section>) : null;
+  if (settings.presentation?.websiteTemplate === "abaza" && bookingReceipt) return <><AbazaPageTitle kind="booking" title={bookingTitle}/><AbazaFormBand title="Your appointment">{bookingReceipt}</AbazaFormBand></>;
+  if(settings.presentation?.websiteTemplate==='abaza' && !mutation.isSuccess){
+    const choice=cars.find(c=>c.id===choiceId);
+    return <div className="az-booking" data-abaza-page="booking"><AbazaPageTitle kind="booking" title={bookingTitle}/>
+      <section className="az-editorial"><h2 className="az-heading">Arrange a test drive</h2><p>{websiteText(settings,'viewingDescription')}</p>{missingVehicle&&<p role="status">Your previous vehicle is unavailable. Choose another car below.</p>}</section>
+      <AbazaFormBand title={pickingCar?'Choose your vehicle':step===1?'Date and time':step===2?'Your details':'Review your booking'}>
+      {previewOnly&&<p className="az-test-note">{import.meta.env.VITE_ABAZA_TEST_SITE==='true'?'Test showroom.':'Private preview.'} You can choose a car and time here. Booking confirmation is disabled.</p>}
+      {isLoading||settingsLoading?<p role="status">Loading booking details…</p>:error||settingsError||!config.enabled?<p>Online booking is unavailable. <Link href={timeHelpHref}>Ask about a test drive</Link>.</p>:pickingCar?<section data-testid="viewing-vehicle-required">
+        <label className="az-vehicle-select">Vehicle<select value={choiceId} onChange={e=>setChoiceId(e.target.value)}><option value="">Select from our stock</option>{cars.map(c=><option key={c.id} value={c.id}>{c.year} {vehicleDisplayTitle(c)} · {c.price?formatPrice(c.price,c.currency):'Price on request'}</option>)}</select></label>
+        {choice&&<><div className="az-book-car"><VehiclePhoto car={choice} className="az-book-photo"/><div><strong>{vehicleDisplayTitle(choice)}</strong><p>{[customerRegistrationDetails(choice),choice.transmission].filter(Boolean).join(' · ')}</p></div></div>
+        <Link className="az-primary" href={'/enquire?type=viewing&vehicleId='+encodeURIComponent(choice.id)} onClick={()=>{setChoosingCar(false);setStep(1);setSelectedSlot(null);mutation.reset();}}>Choose date and time</Link></>}
+        {!cars.length&&<p>No cars are available for a test drive. <Link href="/contact">Contact us</Link>.</p>}
+      </section>:<><div className="az-book-car"><VehiclePhoto car={currentCar!} className="az-book-photo"/><div><strong>{vehicleDisplayTitle(currentCar!)}</strong><p>{customerRegistrationDetails(currentCar!)}</p><button type="button" disabled={busy} onClick={()=>{setChoiceId(currentCar!.id);setChoosingCar(true);}}>Change car</button></div></div>
+       {step===1?<section data-testid="section-viewing-availability"><label className="az-vehicle-select">Appointment date<select data-testid="select-viewing-date" value={selectedDate} onChange={e=>setSelectedDate(e.target.value)}>{dates.map(d=><option key={d} value={d}>{bookingDateLabel(d)}</option>)}</select></label>
+       <h3>Available times</h3>{availability.isFetching?<p role="status">Checking available times…</p>:availability.isError?<button type="button" onClick={()=>void availability.refetch()}>Retry availability</button>:slots.length?<div className="az-times" data-testid="group-viewing-slots">{slots.map(slot=><button type="button" key={slot.startAt} aria-pressed={selectedSlot===slot.startAt} onClick={()=>setSelectedSlot(slot.startAt)}>{bookingTimeFormat.format(new Date(slot.startAt))}</button>)}</div>:<p>No times are available on this date. {nextBookingDate&&<button type="button" onClick={()=>void checkNextAvailableDate()} disabled={findingNextDate}>{findingNextDate?'Checking…':'Find next available date'}</button>}</p>}
+       <button className="az-primary" data-testid="button-continue-to-details" disabled={!selectedTime||formDisabled||availability.isFetching||availability.isError} onClick={()=>setStep(2)}>Continue to your details</button></section>:step===2?detailsForm:reviewPanel}</>}
+      </AbazaFormBand></div>;
+  }
+  return (
+    <div className="booking-page bg-background px-4 pb-14 pt-5 sm:px-6 sm:py-10">
+      {settings.presentation?.websiteTemplate==='abaza' && <AbazaPageTitle kind="booking" title={bookingTitle}/>}
+      <div className="booking-shell mx-auto">
+        {settings.presentation?.websiteTemplate!=='abaza' && <><Link
+          href={currentCar ? vehicleDetailPath(currentCar) : "/stock"}
+          className="inline-flex min-h-11 items-center gap-2 text-sm text-muted-foreground hover:text-primary"
+        >
+          <ArrowLeft size={16} aria-hidden="true" />
+          {currentCar ? "Back to the car" : "Browse Stock"}
+        </Link>
+        <header className="booking-intro mb-6 mt-3 sm:mb-8">
+          <p className="luxxy-kicker">Visit {settings.identity.name}</p>
+          <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
+            {bookingTitle}
+          </h1>
+          <p className="mt-3 max-w-lg text-base leading-7 text-muted-foreground">
+            {websiteText(settings, "viewingDescription")}
+          </p>
+        </header></>}
+        {settings.presentation?.websiteTemplate==='abaza' && <p className="az-service-intro">{websiteText(settings,'viewingDescription')}</p>}
+        {previewOnly && <p className="customer-preview-note">{import.meta.env.VITE_ABAZA_TEST_SITE === 'true' ? 'Test showroom.' : 'Private preview.'} You can choose a car and time here. Booking confirmation is disabled.</p>}
+        {vehicle?.inventoryStatus === "reserved" && <p role="status" className="mb-4">
+          {vehicleDisplayTitle(vehicle)} is reserved. <Link className="underline" href={`/enquire?type=general&vehicleId=${encodeURIComponent(vehicle.id)}`}>Ask about availability</Link> or choose another car below.
+        </p>}
+        <div className={`booking-layout ${!pickingCar && !mutation.isSuccess && !isLoading && !settingsLoading && !error && !settingsError && config.enabled ? 'booking-layout-active' : ''}`}>
+          {!pickingCar && !mutation.isSuccess && !isLoading && !settingsLoading && !error && !settingsError && config.enabled && <aside className="booking-context" aria-label="Your selected car and showroom">
+            {selectedCarCard}
+          </aside>}
+        <div className="booking-panel rounded-sm border border-border bg-card p-5 sm:p-8">
+          {isLoading || settingsLoading ? (
+            <div role="status" className="space-y-4 py-8">
+              <p>Loading your booking options…</p>
+              <div className="h-24 animate-pulse bg-secondary" />
+            </div>
+          ) : error || settingsError ? (
+            <div role="alert">
+              <h2 className="text-xl font-semibold">
+                We couldn’t load the booking options
+              </h2>
+              <p className="mt-3 text-muted-foreground">
+                Please try again before choosing your appointment.
+              </p>
+              <Button className="mt-5" onClick={() => window.location.reload()}>
+                Try again
+              </Button>
+            </div>
+          ) : !config.enabled ? (
+            <div>
+              <h2 className="text-xl font-semibold">
+                Arrange a test drive with us
+              </h2>
+              <p className="mt-3 text-muted-foreground">
+                Online appointment booking is currently unavailable. Contact us
+                and we’ll help you choose a time.
+              </p>
+              <Button asChild className="mt-5">
+                <Link href={timeHelpHref}>Ask about a test drive</Link>
+              </Button>
+            </div>
+          ) : mutation.isSuccess ? (
+            bookingReceipt
           ) : pickingCar ? (
             <section data-testid="viewing-vehicle-required">
               <h2
@@ -923,276 +1209,8 @@ export function TestDriveBooking({
                   </p>
                 </section>
               )}
-              {step === 2 && (
-                <form onSubmit={review} className="mt-5 space-y-5">
-                  <p className="text-sm text-muted-foreground">
-                    Just the details we need to arrange your visit.
-                  </p>
-                  <label className="block">
-                    <span className="field-label">Your name</span>
-                    <Input
-                      ref={nameInput}
-                      autoComplete="name"
-                      required
-                      minLength={2}
-                      pattern={".*\\S.*"}
-                      maxLength={120}
-                      value={details.customerName}
-                      onChange={(event) =>
-                        update("customerName", event.target.value)
-                      }
-                      data-testid="input-customer-name"
-                    />
-                  </label>
-                  <div className="grid gap-5 sm:grid-cols-2">
-                    <label className="block">
-                      <span className="field-label">Mobile number</span>
-                      <Input
-                        id="booking-phone"
-                        type="tel"
-                        inputMode="tel"
-                        autoComplete="tel"
-                        required
-                        value={details.phone}
-                        onChange={(event) =>
-                          update("phone", event.target.value)
-                        }
-                        aria-invalid={Boolean(phoneError)}
-                        aria-describedby="booking-phone-help"
-                        data-testid="input-customer-phone"
-                      />
-                      <span
-                        id="booking-phone-help"
-                        className={`mt-2 block text-xs leading-5 ${phoneError ? "text-destructive" : "text-muted-foreground"}`}
-                      >
-                        {phoneError ||
-                          "So we can contact you about your appointment."}
-                      </span>
-                    </label>
-                    <label className="block">
-                      <span className="field-label">Email address</span>
-                      <Input
-                        type="email"
-                        autoComplete="email"
-                        required
-                        maxLength={254}
-                        value={details.email}
-                        onChange={(event) =>
-                          update("email", event.target.value)
-                        }
-                        data-testid="input-customer-email"
-                      />
-                      <span className="mt-2 block text-xs leading-5 text-muted-foreground">
-                        For your confirmation and booking link.
-                      </span>
-                    </label>
-                  </div>
-                  {settings.legal?.privacyUrl && <p className="text-xs text-muted-foreground"><PrivacyNoticeLink url={settings.legal.privacyUrl} /></p>}
-                  {settings.partExchange?.enabled && <div className="border-t border-border pt-3">
-                    {!details.hasPartExchange ? <button type="button" className="min-h-12 text-sm font-medium underline underline-offset-4" onClick={() => setDetails(old => ({ ...old, hasPartExchange: true }))}>Add a part exchange (optional)</button> : <div>
-                    <p className="text-sm font-semibold">Your part exchange</p>
-                      <div
-                        className="mt-4 grid gap-4 sm:grid-cols-2"
-                        data-testid="enquiry-part-exchange-details"
-                      >
-                        <label>
-                          <span className="field-label">Registration</span>
-                          <UKNumberPlate
-                            value={details.exchange.registration}
-                            editable
-                            testId="enquiry-part-exchange-plate"
-                            onChange={(registration) =>
-                              setDetails((old) => ({
-                                ...old,
-                                exchange: { ...old.exchange, registration },
-                              }))
-                            }
-                          />
-                        </label>
-                        <label>
-                          <span className="field-label">
-                            Approximate mileage
-                          </span>
-                          <Input
-                            required
-                            type="number"
-                            inputMode="numeric"
-                            min={0}
-                            max={1000000}
-                            step={1}
-                            value={details.exchange.mileage}
-                            onChange={(event) =>
-                              setDetails((old) => ({
-                                ...old,
-                                exchange: {
-                                  ...old.exchange,
-                                  mileage: event.target.value,
-                                },
-                              }))
-                            }
-                          />
-                        </label>
-                        <div className="sm:col-span-2"><MotMileageEstimate registration={details.exchange.registration} mileage={details.exchange.mileage} onEstimate={mileage => setDetails(old => ({...old, exchange: {...old.exchange, mileage}}))} /></div>
-                      </div>
-                    <button type="button" className="mt-2 min-h-11 text-sm underline underline-offset-4" onClick={() => setDetails(old => ({ ...old, hasPartExchange: false }))}>Remove part exchange</button>
-                    </div>}
-                  </div>}
-                  <details
-                    className="border-t border-border"
-                    open={Boolean(details.message) || undefined}
-                  >
-                    <summary className="min-h-12 cursor-pointer py-3 text-sm font-medium">
-                      Anything you’d like us to know?{" "}
-                      <span className="font-normal text-muted-foreground">
-                        Optional
-                      </span>
-                    </summary>
-                    <label>
-                      <span className="sr-only">Your message</span>
-                      <Textarea
-                        maxLength={1200}
-                        rows={3}
-                        value={details.message}
-                        onChange={(event) =>
-                          update("message", event.target.value)
-                        }
-                        data-testid="textarea-enquiry-message"
-                      />
-                    </label>
-                  </details>
-                  {draftSaved && (
-                    <p className="text-xs text-muted-foreground">
-                      Your details are saved temporarily on this device.
-                    </p>
-                  )}
-                  {!selectedTime ? (
-                    <div role="alert" className="booking-time-notice">
-                      <p>That time is no longer available. Your contact details will be kept.</p>
-                      <button type="button" onClick={changeTime}>Choose another time<ArrowRight size={16} aria-hidden="true" /></button>
-                    </div>
-                  ) : availability.isError ? (
-                    <div role="alert" className="booking-time-notice">
-                      <p>We couldn’t recheck this time. Your contact details will be kept.</p>
-                      <button type="button" onClick={changeTime}>Check available times<ArrowRight size={16} aria-hidden="true" /></button>
-                    </div>
-                  ) : availability.isFetching ? (
-                    <p role="status" className="booking-time-checking">Checking your selected time…</p>
-                  ) : null}
-                  <Button
-                    type="submit"
-                    disabled={!selectedTime || availability.isFetching || availability.isError || formDisabled}
-                    className="min-h-12 w-full"
-                    data-testid="button-review-booking"
-                  >
-                    Review your booking
-                    <ArrowRight size={17} />
-                  </Button>
-                  <button
-                    type="button"
-                    onClick={changeTime}
-                    className="min-h-11 w-full text-sm underline underline-offset-4"
-                  >
-                    Back to date and time
-                  </button>
-                </form>
-              )}
-              {step === 3 && (
-                <section
-                  className="mt-5 space-y-5"
-                  data-testid="booking-review"
-                >
-                  <div className="border-b border-border pb-5">
-                    <div className="flex items-center justify-between gap-3">
-                      <p className="text-sm font-semibold">
-                        Your contact details
-                      </p>
-                      <button
-                        type="button"
-                        disabled={busy}
-                        onClick={() => {
-                          mutation.reset();
-                          setStep(2);
-                        }}
-                        className="min-h-11 text-sm underline underline-offset-4"
-                      >
-                        Change details
-                      </button>
-                    </div>
-                    <p className="mt-1 font-medium">{details.customerName}</p>
-                    <p className="mt-1 break-words text-sm text-muted-foreground">
-                      {details.phone}
-                      <br />
-                      {details.email}
-                    </p>
-                  </div>
-                  {settings.partExchange?.enabled && details.hasPartExchange && (
-                    <div className="text-sm">
-                      <p className="font-semibold">Your part-exchange</p>
-                      <p className="mt-1">
-                        {details.exchange.registration.toUpperCase()} ·{" "}
-                        {Number(details.exchange.mileage).toLocaleString(
-                          "en-GB",
-                        )}{" "}
-                        miles
-                      </p>
-                    </div>
-                  )}
-                  {details.message.trim() && (
-                    <div className="text-sm">
-                      <p className="font-semibold">Your message</p>
-                      <p className="mt-1 whitespace-pre-line break-words text-muted-foreground">
-                        {details.message}
-                      </p>
-                    </div>
-                  )}
-                  {visitDetails}
-                  {approval && (
-                    <p className="rounded-sm bg-secondary p-4 text-sm leading-6">
-                      This is a request for your preferred time. We’ll
-                      contact you to confirm before your visit.
-                    </p>
-                  )}
-                  {mutation.isError && (
-                    <div
-                      ref={errorMessage}
-                      tabIndex={-1}
-                      role="alert"
-                      data-testid="status-enquiry-error"
-                      className="border-l-2 border-destructive pl-3 text-sm leading-6 text-destructive outline-none"
-                    >
-                      {messageFromError(mutation.error)}
-                    </div>
-                  )}
-                  {!selectedTime && (
-                    <p role="alert" className="text-sm text-destructive">
-                      That time is no longer available. Choose another time
-                      above; your contact details will be kept.
-                    </p>
-                  )}
-                  {selectedTime && availability.isError && <p role="alert" className="text-sm text-destructive">We couldn’t recheck this time. Choose “Change time” and try again; your contact details will be kept.</p>}
-                  {selectedTime && !availability.isError && availability.isFetching && <p role="status" className="booking-time-checking">Checking your selected time…</p>}
-                  <Button
-                    type="button"
-                    disabled={
-                      previewOnly || formDisabled || !selectedTime || availability.isFetching || availability.isError
-                    }
-                    onClick={confirm}
-                    className="min-h-12 w-full"
-                    data-testid="button-submit-enquiry"
-                  >
-                    {busy
-                      ? "Sending your booking…"
-                      : approval
-                        ? "Request test drive"
-                        : "Confirm test drive"}
-                    {!busy && <ArrowRight size={17} />}
-                  </Button>
-                  <p className="text-xs leading-5 text-muted-foreground">
-                    We’ll use your details to arrange this test drive and send
-                    booking updates.
-                  </p>
-                </section>
-              )}
+              {step === 2 && detailsForm}
+              {step === 3 && reviewPanel}
             </>
           )}
         </div>

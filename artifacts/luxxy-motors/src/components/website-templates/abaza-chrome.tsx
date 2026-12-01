@@ -1,9 +1,9 @@
-import { lazy, Suspense, useEffect, useRef, useState, type Ref } from "react";
+import { useEffect, useRef, useState, type Ref } from "react";
 import { Link, useLocation } from "wouter";
 import { Star, Menu, Facebook, ChevronDown } from "lucide-react";
 import { AbazaSymbol } from "./abaza-assets";
 import type { MultiHomeSettings } from "../multi-home-header";
-import { readStockSelection, useShortlistShare } from "../car-comparison-tray";
+import { readStockSelection } from "../car-comparison-tray";
 import { currentComparisonIds } from "@/lib/car-comparison";
 import { useStock } from "@/lib/stock-context";
 import { getPhoneHref, getWhatsAppHref } from "@/lib/cta-helpers";
@@ -13,12 +13,6 @@ import { homeSectionHref } from "@/lib/private-website-preview";
 import { DealerWordmark } from "../brand/wordmark";
 import { PrivacyNoticeLink } from "../privacy-notice-link";
 import { formatPhoneDisplay } from "@/lib/utils";
-
-const Compare = lazy(() =>
-  import("../car-comparison").then((module) => ({
-    default: module.CarComparison,
-  })),
-);
 
 function Social({ settings }: { settings: MultiHomeSettings }) {
   const whatsapp = getWhatsAppHref(undefined, settings);
@@ -66,10 +60,8 @@ export function AbazaHeader({
     ...new Set((stock?.cars ?? []).map((car) => car.make).filter(Boolean)),
   ].sort();
   const phone = getPhoneHref(settings);
-  const [ids, setIds] = useState(readStockSelection),
-    [compareOpen, setCompareOpen] = useState(false);
-  const share = useShortlistShare(),
-    cars = stock?.cars ?? [];
+  const [ids, setIds] = useState(readStockSelection);
+  const cars=stock?.cars??[];
   const selected = currentComparisonIds(ids, cars).map((id) =>
     cars.find((car) => car.id === id)!,
   );
@@ -90,7 +82,7 @@ export function AbazaHeader({
   };
   useEffect(close, [path]);
   useEffect(() => {
-    const media = window.matchMedia("(max-width: 900px)");
+    const media = window.matchMedia("(max-width: 1199px)");
     media.addEventListener("change", close);
     return () => media.removeEventListener("change", close);
   }, []);
@@ -154,24 +146,7 @@ export function AbazaHeader({
       <div className="az-mast-top">
         <div className="az-shortlist">
           {" "}
-          {selected.length >= 2 ? (
-            <button
-              type="button"
-              onClick={() => {
-                share.reset();
-                setCompareOpen(true);
-              }}
-            >
-              {compareLabel}
-            </button>
-          ) : (
-            <Link
-              href="/stock"
-              title="Select cars from the stock list to compare"
-            >
-              {compareLabel}
-            </Link>
-          )}
+          <Link href="/compare">{compareLabel}</Link>
           <Social settings={settings} />
         </div>
         <Link
@@ -278,24 +253,12 @@ export function AbazaHeader({
           <Link href="/contact" onClick={close}>
             Contact us
           </Link>
+          <Link className="az-nav-saved" href="/compare" onClick={close}>Compare vehicles ({selected.length})</Link>
           <Link className="az-nav-saved" href="/saved" onClick={close}>
             Saved vehicles ({saved})
           </Link>
         </nav>
       </div>
-      {compareOpen && (
-        <Suspense fallback={null}>
-          <Compare
-            cars={selected}
-            open={compareOpen}
-            onOpenChange={setCompareOpen}
-            onShare={(ids) => void share.share(ids)}
-            shareStatus={share.shareStatus}
-            copyLink={share.copyLink}
-            returnSource="stock"
-          />
-        </Suspense>
-      )}
     </header>
   );
 }
@@ -304,12 +267,14 @@ export function AbazaFooter({ settings }: { settings: MultiHomeSettings }) {
   const location = dealershipLocation(settings.address),
     sections = multiChoiceHomeSections(settings),
     phone = getPhoneHref(settings);
+  const {stock}=useStock();
+  const makes=[...new Set((stock?.cars??[]).flatMap(c=>c.make?[c.make]:[]))].sort();
   const today = new Intl.DateTimeFormat("en-GB", {
     weekday: "long",
     timeZone: "Europe/London",
   }).format(new Date());
   return (
-    <footer className="az-footer" id="contact">
+    <footer className="az-footer" id="az-footer">
       <div className="az-footer-inner">
         <section>
           <h2>Contact us</h2>
@@ -337,7 +302,8 @@ export function AbazaFooter({ settings }: { settings: MultiHomeSettings }) {
         </section>
         <nav aria-label="Useful links">
           <h2>Useful links</h2>
-          <Link href="/stock">Used cars</Link>
+          <Link href="/stock">Used cars</Link><Link href="/saved">Saved vehicles</Link><Link href="/compare">Compare vehicles</Link>
+          {sections.partExchange && <Link href="/enquire?type=part_exchange">Part exchange</Link>}{settings.testDriveBooking?.enabled && <Link href="/enquire?type=viewing">Book a test drive</Link>}
           {sections.warranty && <Link href="/warranty">Warranty</Link>}
           {sections.delivery && <Link href="/delivery">Delivery</Link>}
           <PrivacyNoticeLink url={settings.legal.privacyUrl} className="" />
@@ -353,6 +319,7 @@ export function AbazaFooter({ settings }: { settings: MultiHomeSettings }) {
           <Social settings={settings} />
         </section>
       </div>
+      {makes.length>0 && <nav className="az-footer-makes" aria-label="Used cars by make">{makes.map(make=><Link key={make} href={'/stock?make='+encodeURIComponent(make)}>{make}</Link>)}</nav>}
       <p className="az-copyright">
         © {new Date().getFullYear()}{" "}
         {settings.legal.companyName || settings.identity.name}

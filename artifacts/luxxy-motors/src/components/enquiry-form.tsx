@@ -470,6 +470,35 @@ export function EnquiryForm({
     </fieldset>
   );
 
+  const pendingMessageControls = pendingRequests.length > 0 && <section aria-label="Requests to add to your enquiry" className="space-y-3 border-y border-border py-3">
+        <p role="alert" className="text-sm leading-6">This request would exceed your message limit. Your draft has not changed. Shorten your message, then add the request, or remove it to continue.</p>
+        {pendingRequests.map(request => <div key={request.id} className="space-y-2">
+          <p className="whitespace-pre-wrap break-words text-sm">{request.text}</p>
+          <div className="flex flex-wrap gap-3">
+            <Button type="button" variant="outline" className="min-h-11" disabled={appendEnquiryMessage(message, request.text, messageLimit).status === 'too_long'} onClick={() => {
+              const result = appendEnquiryMessage(messageRef.current, request.text, messageLimit);
+              if (result.status === 'too_long') return;
+              messageTouched.current = true; writeMessage(result.message);
+              setPendingRequests(current => current.filter(item => item.id !== request.id));
+              questionRef.current?.focus({ preventScroll: true });
+            }}>Add request</Button>
+            <button type="button" className="min-h-11 text-sm underline underline-offset-4" onClick={() => setPendingRequests(current => current.filter(item => item.id !== request.id))}>Remove request</button>
+          </div>
+        </div>)}
+      </section>;
+  if (dealerConfig.presentation?.websiteTemplate === 'abaza' && !includePartExchange) return <form className="az-message-form" data-testid="form-enquiry" onSubmit={submit} aria-busy={mutation.isPending}>
+    <fieldset disabled={mutation.isPending}><legend className="sr-only">Enquiry details</legend>
+    <label>Your name<input autoComplete="name" ref={nameInputRef} minLength={2} maxLength={120} required value={customerName} onChange={e=>{setCustomerName(e.target.value);setNameError('');}} data-testid="input-customer-name"/></label>
+    <label>Preferred reply<select value={preferredContact} onChange={e=>{setPreferredContact(e.target.value as PreferredContact);setEmailError('');setPhoneError('');}} data-testid="select-preferred-contact">{contactOptions.map(o=><option key={o.value} value={o.value}>{o.label}</option>)}</select></label>
+    <label>Email address{preferredContact!=='email' && ' (optional)'}<input autoComplete="email" type="email" ref={emailInputRef} required={preferredContact==='email'} value={email} onChange={e=>{setEmail(e.target.value);setEmailError('');}} data-testid="input-customer-email"/></label>
+    <label>Phone number{!phoneRequired && ' (optional)'}<input autoComplete="tel" type="tel" ref={phoneInputRef} required={phoneRequired} value={phone} onChange={e=>{setPhone(e.target.value);setPhoneError('');}} data-testid="input-customer-phone"/></label>
+    <label className="az-form-wide">Your message<textarea ref={questionRef} id="enquiry-question" required minLength={1} maxLength={messageLimit} rows={4} value={message} onChange={e=>{messageTouched.current=true;generatedExchangeQuestion.current=null;writeMessage(e.target.value);setMessageError('');}} data-testid="textarea-enquiry-message"/></label>
+    </fieldset>{pendingMessageControls}{[nameError,emailError,phoneError,messageError].filter(Boolean).map(m=><p key={m} role="alert">{m}</p>)}
+    {draftSaved&&draftRestored&&<p>Your unfinished enquiry was restored. <button type="button" onClick={discardDraft}>Discard draft</button></p>}
+    {mutation.isError&&<p role="alert">{apiErrorMessage(mutation.error)}</p>}
+    <p id={privacyNoticeId}>We’ll use these details to respond to your enquiry. <PrivacyNoticeLink url={dealerConfig.legal?.privacyUrl}/></p>
+    {previewOnly&&<p className="az-test-note">{import.meta.env.VITE_ABAZA_TEST_SITE==='true'?'Test showroom.':'Private preview.'} Sending enquiries is disabled.</p>}
+    <button className="az-primary" type="submit" disabled={previewOnly||mutation.isPending||pendingRequests.length>0} aria-describedby={privacyNoticeId} data-testid="button-submit-enquiry">{mutation.isPending?'Sending…':'Send enquiry'}</button></form>;
   return (
     <form onSubmit={submit} aria-busy={mutation.isPending} className={`customer-enquiry-form${embedded ? ' customer-enquiry-form-embedded' : ''}${compact ? ' gr-compact-enquiry-form' : ''}${presentation === 'contact' ? ' gr-contact-message-form' : ''}`} data-testid="form-enquiry">
       <fieldset disabled={mutation.isPending} className="customer-enquiry-fields space-y-4 sm:space-y-6">
@@ -532,22 +561,7 @@ export function EnquiryForm({
         {messageError && <span id="customer-question-help" role="alert" className="mt-2 block text-sm text-destructive">{messageError}</span>}
       </label>
       {presentation === 'contact' && <details className="customer-enquiry-reply-preference"><summary>Reply preference</summary>{replyPreference}</details>}
-      {pendingRequests.length > 0 && <section aria-label="Requests to add to your enquiry" className="space-y-3 border-y border-border py-3">
-        <p role="alert" className="text-sm leading-6">This request would exceed your message limit. Your draft has not changed. Shorten your message, then add the request, or remove it to continue.</p>
-        {pendingRequests.map(request => <div key={request.id} className="space-y-2">
-          <p className="whitespace-pre-wrap break-words text-sm">{request.text}</p>
-          <div className="flex flex-wrap gap-3">
-            <Button type="button" variant="outline" className="min-h-11" disabled={appendEnquiryMessage(message, request.text, messageLimit).status === 'too_long'} onClick={() => {
-              const result = appendEnquiryMessage(messageRef.current, request.text, messageLimit);
-              if (result.status === 'too_long') return;
-              messageTouched.current = true; writeMessage(result.message);
-              setPendingRequests(current => current.filter(item => item.id !== request.id));
-              questionRef.current?.focus({ preventScroll: true });
-            }}>Add request</Button>
-            <button type="button" className="min-h-11 text-sm underline underline-offset-4" onClick={() => setPendingRequests(current => current.filter(item => item.id !== request.id))}>Remove request</button>
-          </div>
-        </div>)}
-      </section>}
+      {pendingMessageControls}
 
           {presentation !== 'contact' && contactFields}
           {(presentation !== 'contact' || (selectedVehicle && features.enabled('partExchange') && dealerConfig.partExchange?.enabled && !hasPartExchange)) && <div className="customer-enquiry-extras" role="group" aria-label="Optional details">

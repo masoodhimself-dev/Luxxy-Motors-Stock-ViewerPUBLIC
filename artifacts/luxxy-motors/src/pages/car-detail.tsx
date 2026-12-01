@@ -1,3 +1,6 @@
+import { AbazaPageTitle } from '@/components/website-templates/abaza-assets';
+import { AbazaCarRibbon } from '@/components/website-templates/abaza-front';
+import { AbazaFormBand } from '@/components/website-templates/abaza-form-band';
 import { AbazaVehicleSections } from '@/components/website-templates/abaza-vehicle-sections';
 import { AbazaFacts } from '@/components/website-templates/abaza-stock';
 import { VehicleAnswers } from '@/components/vehicle-answers';
@@ -198,6 +201,14 @@ export default function CarDetail() {
     title: `${error ? 'Vehicle details unavailable' : 'Vehicle not in stock'} | ${dealerConfig.identity.name}`,
     description: error ? 'Please try again to check this vehicle’s current details.' : 'Browse our current used cars or ask us about this car.',
   });
+
+  if (websiteTemplate === 'abaza' && (isLoading || error || !car || ['sold','archived','hidden','unavailable','withdrawn'].includes(String(car.inventoryStatus)))) {
+    const title = isLoading ? 'Vehicle details' : error ? 'Vehicle details unavailable' : 'Vehicle no longer available';
+    return <><AbazaPageTitle kind="stock" title={title}/><div className="az-editorial">
+      {isLoading ? <p role="status">Loading vehicle details…</p> : <><p>{error ? 'Please try again, or browse our other cars.' : 'This car is no longer in our online stock.'}</p>
+      {error && <button className="az-primary" onClick={retryVehicle}>Try again</button>} <Link className="az-primary" href="/stock">Browse current stock</Link></>}
+    </div></>;
+  }
 
   if (isLoading) {
     return (
@@ -602,6 +613,22 @@ export default function CarDetail() {
     registrationInSummary={autoDeal}
   />;
 
+  if (abaza) return <div className="az-detail abaza-vehicle" data-abaza-page="vehicle">
+    <nav className="az-detail-breadcrumb" aria-label="Breadcrumb"><Link href="/">Home</Link> / <Link href={fromStock?browseReturnHref():'/stock'} onClick={()=>{if(fromStock)requestBrowseRestore();}}>Used cars</Link> / {vehicleLabel}</nav>
+    <div className="abaza-gallery">{templateGallery}</div><div className="az-content">
+    <div className="az-detail-actions">{enquiriesEnabled&&<a className="az-primary" href="#vehicle-enquiry" onClick={e=>{e.preventDefault();openVehicleEnquiry();}}>Vehicle enquiry</a>}{bookingAction&&<Link className="az-primary" href={bookingHref}>Book a test drive</Link>}{enquiriesEnabled&&dealerConfig.partExchange?.enabled&&<Link href={getEnquiryHref('part_exchange',car)}>Part exchange</Link>}
+    <div><SaveCarButton car={car} variant="inline"/><Link href="/compare">Compare vehicles</Link><button onClick={()=>window.print()}>Print</button></div></div>
+    <div className="az-detail-heading"><h1>{[vehicleLabel,vehicleTrim].filter(Boolean).join(' ')}</h1>{templatePrice}</div>
+    <AbazaVehicleSections key={car.id} sections={[
+     {label:'Vehicle Information',body:<><AbazaFacts car={car} full/><div className="az-record-extras">{registrationDetails}{templateMot}{templateHighlights}</div>{includedItems.length>0&&<p>Included: {includedItems.join(' · ')}</p>}</>},
+     {label:'Technical Specification',body:technicalPanel||<p>Ask the showroom for further specifications.</p>},
+     {label:'Description',body:descriptionPanel||<p>Contact us for more details about this car.</p>},
+     {label:'Features',body:equipmentPanel||<p>Ask us to confirm equipment for this car.</p>}
+    ]}/>
+    <details className="az-record-more"><summary>Vehicle checks, history and visiting information</summary>{informationSections}</details>
+    {enquiriesEnabled&&<VehiclePhotoRequest onRequest={openVehicleEnquiry}/>}<ReserveCar key={car.id} car={car}/>
+    </div>{enquiriesEnabled&&<AbazaFormBand title="Vehicle enquiry" id="vehicle-enquiry"><EnquiryForm key={car.id} vehicle={car} initialType="general" embedded messageRequest={messageRequest?.vehicleId===car.id?messageRequest:undefined}/></AbazaFormBand>}
+    <AbazaCarRibbon cars={similarCars} heading="Similar cars"/></div>;
   const GraphiteFamilyVehicle = modernShowroom ? ModernShowroomVehicle : GraphiteVehicle;
   const vehicleContainer = autoDeal ? 'ad-container' : isGraphite ? 'gr-container' : grandTouring ? 'gt-vehicle-container' : 'container mx-auto px-4 sm:px-6 lg:px-8';
   return (
@@ -628,12 +655,6 @@ export default function CarDetail() {
           navigation={informationNavigation}
           photoRequest={enquiriesEnabled && <VehiclePhotoRequest key={`photos-${car.id}`} onRequest={openVehicleEnquiry} />}
         >{informationSections}</AutoDealVehicle> : websiteTemplate ? <CustomerTemplateVehicle template={websiteTemplate} car={car} identity={templateIdentity} gallery={templateGallery} price={templatePrice} registration={registrationDetails} facts={templateFacts} mot={templateMot} actions={abaza ? <div className="az-vehicle-actions">{enquiriesEnabled && <a href="#vehicle-enquiry" onClick={event=>{event.preventDefault();openVehicleEnquiry();}}>Vehicle enquiry</a>}{bookingAction && <Link href={bookingHref}>{dealerConfig.bookViewing.ctaLabel}</Link>}{dealerConfig.partExchange?.enabled && enquiriesEnabled && <Link href={getEnquiryHref('part_exchange',car)}>Part exchange</Link>}{graphiteTools}<button type="button" onClick={()=>window.print()}>Print</button></div> : templateActions} highlights={templateHighlights} reservation={<ReserveCar key={car.id} car={car}/>} photoRequest={enquiriesEnabled && <VehiclePhotoRequest key={`photos-${car.id}`} onRequest={openVehicleEnquiry}/>} onEnquiry={enquiriesEnabled ? openVehicleEnquiry : undefined}/> : <GraphiteFamilyVehicle identity={templateIdentity} gallery={templateGallery} price={templatePrice} tools={graphiteTools} primaryAction={enquiryAction} bookingAction={vehiclePhoneLayout ? bookingAction : null} registration={registrationDetails} facts={templateFacts} mot={templateMot} actions={templateActions} highlights={templateHighlights} sparse={sparseSummary} reservation={<ReserveCar key={car.id} car={car}/>} photoRequest={enquiriesEnabled && <VehiclePhotoRequest key={`photos-${car.id}`} onRequest={openVehicleEnquiry}/>}/> }
-        {abaza && <AbazaVehicleSections key={car.id} sections={[
-          {label:'Vehicle Information',body:<><AbazaFacts car={car} full/><div className="az-record-extras">{registrationDetails}{templateMot}{templateHighlights}{enquiriesEnabled && <VehiclePhotoRequest onRequest={openVehicleEnquiry}/>}</div>{includedItems.length>0 && <p>Included: {includedItems.join(' · ')}</p>}</>},
-          {label:'Technical Specification',body:technicalPanel || <p>Ask the showroom for further specifications.</p>},
-          {label:'Description',body:descriptionPanel || <p>Contact us for more details about this car.</p>},
-          {label:'Features',body:equipmentPanel || <p>Ask us to confirm equipment for this car.</p>}
-        ]}/>}
         {!autoDeal && (modernShowroom ? <ModernShowroomVehicleContent navigation={informationNavigation} contact={templateActions}>{informationSections}</ModernShowroomVehicleContent> : isGraphite ? <GraphiteVehicleContent navigation={informationNavigation}>{informationSections}</GraphiteVehicleContent> : grandTouring ? <GrandTouringVehicleContent navigation={informationNavigation}>{informationSections}</GrandTouringVehicleContent> : <div className="vehicle-details-content min-w-0">{!abaza && informationNavigation}{informationSections}</div>)}
         {enquiriesEnabled && <details id="vehicle-enquiry" className="vehicle-inline-enquiry vehicle-message-disclosure" open={enquiryExpanded} onToggle={event => setEnquiryExpanded(event.currentTarget.open)}>
           <summary><h2 id="vehicle-enquiry-heading" tabIndex={-1} className="section-heading">{autoDeal ? 'Message the dealership' : quietVehicle ? 'Ask about this car' : 'Message the showroom'}</h2>{!modernShowroom && !autoDeal && <span className="vehicle-enquiry-intro">Ask a question about this {vehicleLabel}</span>}{(modernShowroom || autoDeal) && <span className="gr-vehicle-enquiry-toggle">{enquiryExpanded ? 'Close message' : 'Write a message'}<GraphiteIcon name="chevron-down" /></span>}</summary>

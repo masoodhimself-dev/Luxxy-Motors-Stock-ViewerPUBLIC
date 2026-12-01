@@ -1,4 +1,8 @@
+import { useAbazaDesign } from './website-templates/abaza-assets';
+
 export function RouteLoading() {
+  const abaza = useAbazaDesign();
+  if (abaza) return <p className="az-editorial" role="status" aria-busy="true">Loading the showroom page…</p>;
   return (
     <div
       className="luxxy-shell mx-auto min-h-[65vh] px-4 py-8 sm:px-6 sm:py-10 lg:px-8"

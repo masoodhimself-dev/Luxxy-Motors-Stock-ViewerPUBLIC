@@ -1,3 +1,4 @@
+import { AbazaFormBand } from '@/components/website-templates/abaza-form-band';
 import { AbazaPageTitle, useAbazaDesign } from '@/components/website-templates/abaza-assets';
 import { customerDefaultCopy, websiteText } from "@/lib/website-content";
 import { vehicleDetailPath } from '@workspace/vehicle-meta';
@@ -107,6 +108,16 @@ export default function Enquire() {
 
   if (type === 'viewing') return <TestDriveBooking vehicle={vehicle} stockCars={stock?.cars ?? []} isLoading={isLoading} error={error} missingVehicle={Boolean(vehicleId && !vehicle)} />;
 
+  if(abaza) return <div className="az-flow" data-abaza-page={isPartExchange?'part-exchange':'enquiry'}>
+    <AbazaPageTitle kind={isPartExchange?'part-exchange':'enquiry'} title={isPartExchange?'Part exchange':'Vehicle enquiries'}/>
+    <section className="az-editorial"><h2 className="az-heading">{isPartExchange?'Tell us about your part exchange':dealerConfig.identity.name}</h2>
+      <p>{isPartExchange?'Tell us the registration and mileage of the car you’d like to exchange. Our team will contact you to discuss a valuation.':'Ask about a vehicle, arrange a viewing or send a question to our showroom.'}</p>
+      {vehicle && <p>Selected vehicle · <Link href={vehicleDetailPath(vehicle)}>{vehicleName(vehicle)}</Link></p>}
+      {!isPartExchange && <label className="az-vehicle-select">Vehicle (optional)<select disabled={formBusy||isLoading} value={vehicle?.id||''} onChange={e=>{const next=stock?.cars.find(c=>c.id===e.target.value);if(next)selectCar(next,true);else setLocation('/enquire');}}><option value="">General enquiry</option>{stock?.cars.map(c=><option value={c.id} key={c.id}>{[c.year,vehicleName(c)].filter(Boolean).join(' ')}</option>)}</select></label>}
+    </section>
+    <AbazaFormBand title={isPartExchange?'Part-exchange valuation':'Send an enquiry'}>
+      {waitingForSelectedCar?<p role="status">Loading vehicle details…</p>:<>{vehicleId&&!vehicle&&<p role="status">The selected car is unavailable. You can still contact us.</p>}<EnquiryForm key={type+':'+(vehicle?.id||'')} embedded initialType={type} vehicle={vehicle} stockCars={stock?.cars??[]} onBusyChange={setFormBusy} carryDraftToVehicleId={carryDraftToVehicleId} initialMessage={!requestedMessage&&vehicle?questionMessage(params.get('question')):''} messageRequest={requestedMessage?{id:'link:'+requestedMessage,text:requestedMessage}:undefined}/></>}
+    </AbazaFormBand></div>;
   return (
     <div className={`friendly-page friendly-enquire luxxy-shell min-h-screen bg-background pb-20 pt-4 sm:pt-8 md:pt-12 ${isPartExchange ? 'friendly-part-exchange' : 'friendly-message'}${graphite ? ` gr-enquire${isPartExchange ? ' gr-part-exchange' : ''}` : ''}`}>
         {abaza && <AbazaPageTitle kind={isPartExchange ? 'part-exchange' : 'enquiry'} title={copy.title} />}

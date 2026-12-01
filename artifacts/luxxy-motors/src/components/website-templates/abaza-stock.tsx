@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link } from "wouter";
 import { vehicleDetailPath } from "@workspace/vehicle-meta";
 import { Grid2X2, List, ListFilter } from "lucide-react";
@@ -176,6 +176,8 @@ export function AbazaStock({
     [perPage, setPerPage] = useState(20),
     [page, setPage] = useState(1);
   const trigger = useRef<HTMLButtonElement>(null);
+  const filterDialog = useRef<HTMLDialogElement>(null);
+  useEffect(()=>{if(panel)filterDialog.current?.showModal();},[panel]);
   const facets = useMemo(
     () => applyStockFilters(cars, filters).facets,
     [cars, filters],
@@ -315,14 +317,8 @@ export function AbazaStock({
           </div>
         </div>
         {panel && (
-          <section
-            id="az-filter-panel"
-            aria-label="Filter results"
-            className="az-filter-panel"
-            onKeyDown={(e) => {
-              if (e.key === "Escape") close();
-            }}
-          >
+          <dialog ref={filterDialog} id="az-filter-panel" aria-label="Filter results" className="az-filter-panel" onClose={close} onClick={e=>{if(e.target===e.currentTarget){const r=e.currentTarget.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close();}}}>
+            <header><h2>Filter results</h2><button type="button" onClick={close} aria-label="Close filters">×</button></header>
             <div className="az-filter-fields">
               {facet("make", "Make")}
               {facet("model", "Model")}
@@ -391,7 +387,7 @@ export function AbazaStock({
             >
               Clear filters
             </button>
-          </section>
+          </dialog>
         )}
         {error ? (
           <p role="alert">

@@ -7,12 +7,12 @@ export function AbazaVehicleSections({
 }) {
   const [active, setActive] = useState(0),
     [mobile, setMobile] = useState(
-      () => window.matchMedia("(max-width: 700px)").matches,
+      () => window.matchMedia("(max-width: 767px)").matches,
     );
   const buttons = useRef<(HTMLButtonElement | null)[]>([]),
     id = useId();
   useEffect(() => {
-    const media = window.matchMedia("(max-width: 700px)");
+    const media = window.matchMedia("(max-width: 767px)");
     const resize = () => {
       setMobile(media.matches);
       setActive((previous) => Math.max(0, previous));

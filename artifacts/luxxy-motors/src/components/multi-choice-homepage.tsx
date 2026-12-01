@@ -43,7 +43,7 @@ import { CustomerTemplateHomeHero } from './website-templates/home-hero';
 import { GrandTouringHomepage } from './website-templates/grand-touring-home';
 import { AutoDealHomeHero } from './website-templates/auto-deal-home';
 import './website-templates/brierfield.css';
-import { AbazaHomeIntro } from './website-templates/abaza-home';
+import { AbazaFront } from './website-templates/abaza-front';
 import './website-templates/abaza.css';
 import './website-templates/abaza-layout.css';
 import { RegentLaneHero, RegentLaneVisitFeature } from './website-templates/regent-lane-home';
@@ -368,7 +368,7 @@ export function DealershipHomepage({ settings, cars: suppliedCars, isLoading, er
   const exploreTypes = regentLane ? stockBodyTypes(featured).slice(0, 4) : [];
   const activeType = exploreTypes.find(type => type.label === exploreType)?.label ?? '';
   const featuredStock = <FeaturedStock
-    cars={abaza ? featured.slice(0,8) : activeType ? featured.filter(car => bodyTypeKey(car.bodyType) === bodyTypeKey(activeType)) : featured}
+    cars={activeType ? featured.filter(car => bodyTypeKey(car.bodyType) === bodyTypeKey(activeType)) : featured}
     isLoading={isLoading} error={error} enabled={featuredEnabled} bodyType={activeType} showSellingPoints={!regentLane}
     categories={!isLoading && !error && exploreTypes.length > 1 && <div className="regent-explore-types" role="group" aria-label="Filter featured cars by body type">
       {['', ...exploreTypes.map(type => type.label)].map(label => <button key={label} type="button" aria-pressed={activeType === label} onClick={() => setExploreType(label)}>{label || 'All cars'}</button>)}
@@ -379,21 +379,10 @@ export function DealershipHomepage({ settings, cars: suppliedCars, isLoading, er
     ...(sections.warranty ? [{ title: 'Warranty', label: 'Explore warranty', photo: 'seats', href: '/warranty' }] : []),
     ...(sections.partExchange && publicEnquiriesEnabled ? [{ title: 'Part exchange', label: 'Start a valuation', photo: 'interior', href: '/enquire?type=part_exchange' }] : []),
   ] : [];
+  if (abaza) return <AbazaFront settings={settings} cars={cars} featured={featured} loading={isLoading} error={error} enquiries={publicEnquiriesEnabled} canBook={canBook && publicEnquiriesEnabled} photo={cutout ? undefined : configuredPhoto} filters={filters} onSearch={onSearch}/>;
   const reviewsSection = sections.reviews && <MultiHomeReviews reviews={reviews} reviewsUrl={reviewsUrl} heading={settings.presentation?.websiteCopy?.reviewsHeading?.trim() || 'What our customers say'} />;
   return <div className={`multi-home${autoDeal ? ' autodeal-home' : regentLane ? ' regent-lane-home' : ''}`} data-testid="multi-choice-homepage" data-dealership-homepage>
-    {abaza ? <>
-      <AbazaHomeIntro dealer={settings.identity.name} photo={cutout ? undefined : configuredPhoto || undefined} cars={heroCars}
-        search={<StockSearch abaza cars={cars} isLoading={isLoading} error={error} filters={filters} setFilters={setFilters} onSearch={onSearch} />} />
-      <section id="about" className="az-welcome"><img src={getThumbnailUrl(heroCars.find(car=>getThumbnailUrl(car))) || "/brand/abaza/photos/about.webp"} alt="" loading="lazy"/>
-        <div><h2>Welcome to {settings.identity.name}</h2><p>{city ? 'Explore our used cars in '+city+'.' : 'Explore our used cars.'} Browse photographs, specifications and vehicle histories, or get in touch to arrange a viewing.</p>
-        {reasons.slice(0,3).map(reason=><div key={reason.title}><h3>{reason.title}</h3><p>{reason.text}</p></div>)}<Link href="/contact">Contact the showroom</Link></div></section>
-      {(reviews.length > 0 || reviewsUrl) && <div className="mh-container">{reviewsSection}</div>}
-      {!error && makes.length > 0 && <div className="mh-container abaza-makes"><FindByMake makes={makes} heading="Search manufacturers" initialCount={8} darkLogos /></div>}
-      {showroomServices.length > 0 && <nav className="abaza-services" aria-label="Showroom services">{showroomServices.map(service => <Link href={service.href} key={service.href}>
-        <img src={'/brand/abaza/photos/' + service.photo + '.webp'} alt="" loading="lazy" width="960" height="540" /><span>{service.title}</span>
-      </Link>)}</nav>}
-      {featuredEnabled && <div className="mh-container">{featuredStock}</div>}
-    </> : brierfield ? <>
+    {brierfield ? <>
       <section className="bf-hero" aria-labelledby="home-heading">
         {photo && <img className="bf-hero-photo" src={photo} alt="" fetchPriority="high" />}
         <div className="mh-container bf-hero-copy">

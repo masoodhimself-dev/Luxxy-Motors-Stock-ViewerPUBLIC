@@ -88,7 +88,7 @@ app.use('/showroom/api', async (req, res) => {
 });
 
 app.get('/', (_req, res) => res.redirect(302, '/showroom/'));
-const pages = /^\/showroom(?:\/(?:stock|contact|warranty|delivery|enquire|saved|(?:cars|vehicle|s)\/[a-z0-9-]+))?\/?$/i;
+const pages = /^\/showroom(?:\/(?:stock|contact|warranty|delivery|compare|enquire|saved|(?:cars|vehicle|s)\/[a-z0-9-]+))?\/?$/i;
 app.get(pages, (_req, res) => res.sendFile(indexFile, { cacheControl: false }));
 for (const directory of ['assets', 'brand', 'fonts']) {
   app.use('/' + directory, express.static(publicRoot + directory, { index: false, redirect: false, cacheControl: false }));

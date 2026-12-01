@@ -33,6 +33,6 @@ export function AbazaSymbol({ name }: {name: keyof typeof symbols}) {
   return <i aria-hidden="true" className={'abaza-symbol abaza-symbol--' + face}>{symbols[name]}</i>;
 }
 
-export function AbazaPageTitle({kind, title}: {kind: 'stock' | 'warranty' | 'contact' | 'enquiry' | 'booking' | 'delivery' | 'part-exchange'; title: string}) {
+export function AbazaPageTitle({kind, title}: {kind: 'stock' | 'warranty' | 'contact' | 'enquiry' | 'booking' | 'delivery' | 'compare' | 'saved' | 'part-exchange'; title: string}) {
   return <header className={'abaza-page-title abaza-page-title--' + kind}><h1>{title}</h1><nav className="az-breadcrumb" aria-label="Breadcrumb"><Link href="/">Home</Link><span aria-hidden="true">/</span><span aria-current="page">{title}</span></nav></header>;
 }
