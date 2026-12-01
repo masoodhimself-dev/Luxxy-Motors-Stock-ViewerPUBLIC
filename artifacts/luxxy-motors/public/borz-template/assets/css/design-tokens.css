@@ -2,7 +2,7 @@
    DESIGN TOKENS — recreated from borzmotors.co.uk (Carous dealer theme)
    Change these to re-skin the whole site (e.g. swap --red for your brand colour).
    ========================================================================== */
-:root {
+:root, body[data-borz-workflow] {
   /* Brand + neutrals */
   --red: #b51f2a;            /* primary accent: buttons, rules, active states */
   --red-on-dark: #f07b83;   /* accent text on graphite or black */
@@ -51,7 +51,7 @@
    1439 (desktop nav -> burger), 1280 (hide top-bar hours), 1200/980/560 (stock grid 4/3/2/1),
    1100, 1000, 900, 860, 820, 640, 560, 520, 480, 460 */
 @media (max-width: 1439px) {
-  :root { --top: 0px; --bar: 68px; }
+  :root, body[data-borz-workflow] { --top: 0px; --bar: 68px; }
 }
 
 /* The permitted reference supplies the same variable typefaces used here. */

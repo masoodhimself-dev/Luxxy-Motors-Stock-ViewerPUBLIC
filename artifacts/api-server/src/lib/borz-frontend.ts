@@ -21,6 +21,10 @@ const filePaths = new Map([...pageFiles].filter(([route]) => route !== '/index.h
 filePaths.set('enquire.html', '/enquire');
 const resources = /^(?:assets\/(?:css|js|img|fonts)\/|original-assets\/(?:images|fonts)\/)(?:[a-z0-9_-]+\/)*[a-z0-9_-][a-z0-9_.-]*\.(?:css|js|svg|png|jpe?g|webp|gif|ico|woff2)$/i;
 
+export function isBorzWorkflowPath(pathname: string): boolean {
+  return /^\/(?:enquire|warranty)\/?$/.test(pathname);
+}
+
 export function borzPage(pathname: string): string | undefined {
   return isVehiclePagePath(pathname) ? 'vehicle.html' : pageFiles.get(pathname.replace(/\/$/, '') || '/');
 }
@@ -63,4 +67,21 @@ export function renderBorzPage(html: string, config: BorzFrontendConfig): string
   // The value is JSON escaped against terminating scripts. Dealer records
   // remain in the normal tenant-scoped endpoints instead of in shared HTML.
   return rewritten.replace(/<head\b[^>]*>/i, head => head + '<script>window.BORZ_CONFIG=' + serialisePublicJsonLd(config) + ';</script>');
+}
+
+/** Keep the Borz chrome around the existing interactive React workflows. */
+export function renderBorzWorkflow(shell: string, app: string, config: BorzFrontendConfig): string {
+  const shellBody = shell.match(/<body\b[^>]*>([\s\S]*?)<\/body>/i)?.[1];
+  const appBody = app.match(/<body\b[^>]*>([\s\S]*?)<\/body>/i)?.[1];
+  if (!shellBody || !appBody || !/<main>[\s\S]*?<\/main>/i.test(shellBody)) {
+    throw new Error('Borz workflow entry points are missing from the frontend build');
+  }
+  const assets = shell.match(/<link\s+rel="(?:stylesheet|icon)"[^>]*>/gi) ?? [];
+  const skipLink = '<a class="borz-skip-link" href="#main-content">Skip to content</a>';
+  const body = skipLink + shellBody.replace(/<main>[\s\S]*?<\/main>/i, () =>
+    '<main id="main-content" tabindex="-1">' + appBody + '</main>');
+  const document = app.replace(/<\/head>/i, () =>
+    assets.join('\n') + '\n<link rel="stylesheet" href="assets/css/workflows.css">\n</head>')
+    .replace(/<body\b[^>]*>[\s\S]*?<\/body>/i, () => '<body data-borz-workflow>' + body + '</body>');
+  return renderBorzPage(document, config);
 }

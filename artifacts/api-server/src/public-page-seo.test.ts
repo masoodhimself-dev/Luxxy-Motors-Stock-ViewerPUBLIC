@@ -117,19 +117,22 @@ test('HTTP metadata reads tenant data for each request, fresh prices, correct 40
   const directory = await mkdtemp(join(tmpdir(), 'luxxy-seo-'));
   await writeFile(join(directory, 'index.html'), shell);
   await mkdir(join(directory, 'assets'));
+  await mkdir(join(directory, 'borz-template'));
+  await writeFile(join(directory, 'borz-template', 'index.html'),
+    '<html><head><link rel="stylesheet" href="assets/css/styles.css"></head><body class="is-home"><header data-header><a href="index.html">Home</a></header><main>Home hero</main><footer>Showroom footer</footer><script src="assets/js/main.js"></script></body></html>');
   await writeFile(join(directory, 'assets', 'index-aBcd_12-.js'), 'export {};');
   await writeFile(join(directory, 'assets', 'main.js'), 'export {};');
   let price = 4750; const lookups: string[] = [];
   const app = express();
   app.use((req, _res, next) => {
     const dealerId = req.get('x-test-dealer') || 'dealer-one';
-    const tenant: TenantContext = { dealerId, canonicalOrigin: dealerId === 'dealer-two' ? 'https://second.example.test' : origin, platform: 'autotrader', retailerId: 'fictional', sourceUrl: 'https://market.example.test', demo: dealerId === 'demo' };
+    const tenant: TenantContext = { dealerId, ...(dealerId === 'borz' ? { kind: 'website' as const } : {}), canonicalOrigin: dealerId === 'dealer-two' ? 'https://second.example.test' : origin, platform: 'autotrader', retailerId: 'fictional', sourceUrl: 'https://market.example.test', demo: dealerId === 'demo' };
     runWithTenant(tenant, next);
   });
   app.get('/api/fixture', (_req, res) => res.json({ existingApi: true }));
   serveFrontend(app, directory, { loadPageData: async (path, tenant) => {
     lookups.push(`${tenant!.dealerId}:${path}`);
-    return { settings: { ...settings, identity: { name: tenant!.dealerId } }, vehicle: tenant!.dealerId === 'dealer-one' && path === '/vehicle/car-one' ? { ...vehicle, price } : null };
+    return { settings: { ...settings, identity: { name: tenant!.dealerId }, ...(tenant!.dealerId === 'borz' ? { presentation: { websiteTemplate: 'borz' } } : {}) }, vehicle: tenant!.dealerId === 'dealer-one' && path === '/vehicle/car-one' ? { ...vehicle, price } : null };
   } });
   const server = app.listen(0, '127.0.0.1'); await once(server, 'listening');
   const base = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
@@ -163,6 +166,26 @@ test('HTTP metadata reads tenant data for each request, fresh prices, correct 40
       assert.equal(lookups.length, before);
     }
     response = await fetch(`${base}/stock`, { headers: { 'x-test-dealer': 'demo' } }); html = await response.text(); assert.match(response.headers.get('x-robots-tag')!, /noindex/); assert.doesNotMatch(html, /application\/ld\+json/);
+    const borz = { headers: { 'x-test-dealer': 'borz' } };
+    for (const path of ['/enquire?type=viewing', '/enquire?type=part_exchange', '/enquire?type=general', '/warranty']) {
+      response = await fetch(base + path, borz); html = await response.text();
+      assert.equal(response.status, 200, path);
+      assert.match(html, /<body data-borz-workflow>/);
+      assert.match(html, /<header data-header><a href="\/">Home/);
+      assert.match(html, /<main id="main-content" tabindex="-1"><div id="root"><\/div><\/main><footer>Showroom footer/);
+      assert.match(html, /href="\/borz-template\/assets\/css\/workflows.css"/);
+      assert.match(html, /src="\/borz-template\/assets\/js\/main.js"/);
+      assert.match(html, /src="\/assets\/main.js"/);
+      if (path.startsWith('/enquire')) assert.match(response.headers.get('x-robots-tag')!, /noindex/);
+      else assert.match(html, /<title>Warranty information/);
+    }
+    for (const path of ['/enquire?type=viewing', '/warranty']) {
+      assert.doesNotMatch(await (await fetch(base + path)).text(), /data-borz-workflow/);
+    }
+    assert.doesNotMatch(await (await fetch(base + '/viewing/private-token', borz)).text(), /data-borz-workflow/);
+    html = await (await fetch(base + '/', borz)).text();
+    assert.match(html, /<main>Home hero<\/main>/);
+    assert.doesNotMatch(html, /data-borz-workflow|id="root"/);
     response = await fetch(`${base}/assets/index-aBcd_12-.js`);
     assert.equal(response.status, 200);
     assert.equal(response.headers.get('cache-control'), 'public, max-age=31536000, immutable');

@@ -3,7 +3,7 @@ import express, { type Express } from 'express';
 import path from 'node:path';
 import { existsSync, readFileSync } from 'node:fs';
 import { currentTenant, currentDealerId, type TenantContext } from './tenant-context';
-import { borzDirectoryAccess, borzPage, renderBorzPage } from './borz-frontend';
+import { borzDirectoryAccess, borzPage, renderBorzPage, renderBorzWorkflow, isBorzWorkflowPath } from './borz-frontend';
 import { publishedWebsiteTemplate } from './website-template-settings';
 import { buildPublicPageSeo, renderPublicPageSeo, publicSeoOrigin, type PublicSeoVehicle } from './public-page-seo';
 
@@ -54,7 +54,8 @@ export function serveFrontend(app: Express, directory: string, options: Frontend
       }
       const pathname: string = previewBorz ? res.locals.websitePreviewPath : req.path;
       const basePath: string = previewBorz ? res.locals.websitePreviewBase : '';
-      const borzFile = (previewBorz || tenant?.kind === 'website') ? borzPage(pathname) : undefined;
+      const workflowPath = !privatePreview && tenant?.kind === 'website' && isBorzWorkflowPath(pathname);
+      const borzFile = workflowPath ? 'index.html' : (previewBorz || tenant?.kind === 'website') ? borzPage(pathname) : undefined;
       // Privileged/capability routes never need vehicle data or discoverable metadata.
       const publicRoute = ['/', '/index.html', '/stock', '/contact', '/warranty'].includes(pathname.replace(/\/$/, '') || '/') || isVehiclePagePath(pathname);
       const data = publicRoute || borzFile ? await loadPageData(pathname, tenant) : {};
@@ -73,7 +74,7 @@ export function serveFrontend(app: Express, directory: string, options: Frontend
       const seo = buildPublicPageSeo({ pathname, canonicalOrigin, settings: data.settings, vehicle: data.vehicle, demo: readOnly });
       // Extra Borz document routes use the same noindex posture as other
       // secondary pages. The primary stock, home and VDP SEO remain unchanged.
-      if (renderBorz && !publicRoute) {
+      if (renderBorz && !publicRoute && !workflowPath) {
         seo.status = 200;
         seo.title = seo.siteName;
         seo.description = '';
@@ -90,14 +91,15 @@ export function serveFrontend(app: Express, directory: string, options: Frontend
           borzSources.set(borzFile, source);
         }
         const vehicleId = data.vehicle?.id;
-        const markup = renderBorzPage(source, {
+        const config = {
           basePath, readOnly, tenantKey: tenant.dealerId,
           canonicalOrigin: publicSeoOrigin(canonicalOrigin) ?? undefined,
           settingsUrl: basePath + '/api/dealer-settings',
           stockUrl: basePath + '/api/stock',
           featuresUrl: basePath + '/api/features',
           ...(vehicleId ? { vehicleId, vehicleUrl: basePath + '/api/vehicles/' + encodeURIComponent(vehicleId) } : {}),
-        });
+        };
+        const markup = workflowPath ? renderBorzWorkflow(source, html, config) : renderBorzPage(source, config);
         res.status(seo.status).type('html').send(renderPublicPageSeo(markup, seo));
         return;
       }

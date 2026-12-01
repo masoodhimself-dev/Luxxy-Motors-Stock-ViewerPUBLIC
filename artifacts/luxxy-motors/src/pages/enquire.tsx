@@ -51,8 +51,9 @@ export default function Enquire() {
   const title = websiteText(dealerConfig, `${type}Title`);
   const description = websiteText(dealerConfig, `${type}Description`);
   const isPartExchange = type === 'part_exchange';
-  const modernShowroom = isModernShowroom(dealerConfig.presentation);
-  const graphite = selectedWebsiteTemplate(dealerConfig.presentation) === null;
+  const borz = dealerConfig.presentation?.websiteTemplate === 'borz';
+  const modernShowroom = !borz && isModernShowroom(dealerConfig.presentation);
+  const graphite = !borz && selectedWebsiteTemplate(dealerConfig.presentation) === null;
   const copy = {
     title: isPartExchange
       ? customerDefaultCopy(title, 'Part exchange your car', ['Part-exchange your car', 'Get a part-exchange quote', 'Trade in your car'])

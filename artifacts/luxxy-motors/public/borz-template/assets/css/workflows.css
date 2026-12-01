@@ -1,0 +1,89 @@
+body[data-borz-workflow] #root {
+  --app-font-sans: var(--font-body);
+  --font-display: var(--font-head);
+  --background: 60 5% 96%;
+  --foreground: 231 6% 25%;
+  --card: 0 0% 100%;
+  --card-foreground: 230 8% 9%;
+  --primary: 230 8% 9%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 220 8% 94%;
+  --secondary-foreground: var(--primary);
+  --muted: var(--secondary);
+  --muted-foreground: 220 6% 42%;
+  --accent: 356 71% 42%;
+  --accent-foreground: 0 0% 100%;
+  --border: 216 8% 88%;
+  --input: 218 6% 69%;
+  --ring: var(--accent);
+  --radius: var(--radius-card);
+  --mh-primary: var(--ink);
+  --mh-surface: var(--white);
+  --mh-border: var(--line);
+  --mh-muted: hsl(var(--muted-foreground));
+  --mh-tint: hsl(var(--secondary));
+  --mh-radius: var(--radius-card);
+  --mh-radius-control: var(--radius-btn);
+  --mh-accent: var(--red);
+  --mh-accent-dark: var(--red-hover);
+  min-height: 50vh;
+  color: var(--text);
+  font-family: var(--font-body);
+}
+
+[data-borz-workflow] #root :is(h1, h2, h3, h4) {
+  font-family: var(--font-head);
+  font-stretch: var(--stretch-head);
+  text-transform: uppercase;
+  letter-spacing: .02em;
+}
+
+[data-borz-workflow] #root :is(input, select, textarea):not(.uk-number-plate-input) {
+  border-radius: var(--radius-btn);
+}
+
+[data-borz-workflow] #root :is(.booking-layout-active, .enquiry-form-panel, .warranty-enquiry-panel) {
+  border-radius: var(--radius-card);
+}
+
+[data-borz-workflow] #root .db-btn {
+  border-radius: var(--radius-btn);
+  font-family: var(--font-head);
+  font-stretch: var(--stretch-ui);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+[data-borz-workflow] #root .db-btn:is(.bg-primary, .bg-accent) {
+  color: var(--white);
+  background: var(--red);
+  border-color: var(--red);
+}
+
+[data-borz-workflow] #root .db-btn:is(.bg-primary, .bg-accent):hover {
+  background: var(--red-hover);
+  border-color: var(--red-hover);
+}
+
+.borz-workflow-status { padding-block: 32px; }
+.borz-workflow-status .btn { margin-top: 16px; }
+
+.borz-skip-link {
+  position: fixed;
+  z-index: 100;
+  top: 12px;
+  left: 12px;
+  padding: 12px 16px;
+  transform: translateY(calc(-100% - 12px));
+  color: var(--white);
+  background: var(--black);
+}
+
+.borz-skip-link:focus { transform: none; }
+
+/* Keep the floating contact teaser clear of form actions. */
+[data-borz-workflow] .wa-card { display: none; }
+
+@media (max-width: 640px) {
+  [data-borz-workflow] .wa-dock { display: none; }
+}

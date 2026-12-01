@@ -19,6 +19,8 @@ import { StockProvider } from '@/lib/stock-context';
 import { SavedCarsProvider } from '@/lib/saved-cars-context';
 import { clerkAppearance } from '@/lib/clerk-appearance';
 import { Layout } from '@/components/layout';
+import { useBrowserLocation } from 'wouter/use-browser-location';
+import { useDealerSettings } from '@/lib/dealer-settings-context';
 import { RouteScrollReset } from '@/components/route-scroll-reset';
 import { clearPortalPushSubscription } from '@/lib/portal-push';
 import { sharedStaffPortalPage } from '@/lib/shared-staff-portal';
@@ -74,8 +76,48 @@ if (!clerkPubKey && !sharedWebsiteShowcaseRoute()) {
   throw new Error('Missing VITE_CLERK_PUBLISHABLE_KEY in .env file');
 }
 
+function isBorzWorkflowDocument() {
+  return typeof document !== 'undefined' && document.body.hasAttribute('data-borz-workflow');
+}
+
+// Borz links cross the server-rendered site boundary. Query changes within
+// the form (such as changing the selected car) keep the existing client routing.
+function useBorzWorkflowLocation(): ReturnType<typeof useBrowserLocation> {
+  const [location, navigate] = useBrowserLocation();
+  return [location, (to, options) => {
+    const target = new URL(to, window.location.href);
+    if (target.origin === window.location.origin && target.pathname === location) navigate(to, options);
+    else if (options?.replace) window.location.replace(to);
+    else window.location.assign(to);
+  }];
+}
+
+function BorzWorkflowRoutes() {
+  const { hasLoadedSettings, isLoading, isError } = useDealerSettings();
+  if (!hasLoadedSettings && (isLoading || isError)) return <div className="shell borz-workflow-status">
+    {isError ? <>
+      <h1>Website details are temporarily unavailable</h1>
+      <button type="button" className="btn" onClick={() => window.location.reload()}>Reload page</button>
+    </> : <p role="status">Loading the dealership…</p>}
+  </div>;
+
+  return <>
+    <DemoNotice />
+    <RoutedErrorBoundary>
+      <Suspense fallback={<RouteLoading />}>
+        <Switch>
+          <Route path="/enquire" component={Enquire} />
+          <Route path="/warranty" component={Warranty} />
+          <Route component={NotFound} />
+        </Switch>
+      </Suspense>
+    </RoutedErrorBoundary>
+  </>;
+}
+
 function Router() {
   const [location] = useLocation();
+  if (isBorzWorkflowDocument()) return <BorzWorkflowRoutes />;
   if (location === '/verify-invoice' || location.startsWith('/verify-invoice/')) return <RoutedErrorBoundary><Suspense fallback={<RouteLoading/>}><InvoiceVerification/></Suspense></RoutedErrorBoundary>;
   // Platform administration has its own identity and no dealership navigation or chat.
   if (/^\/sign-in(?:\/|$)/.test(location)) return <RoutedErrorBoundary><Suspense fallback={<RouteLoading />}><StaffSignIn /></Suspense></RoutedErrorBoundary>;
@@ -225,7 +267,7 @@ function App({ previewBase, showcase }: { previewBase?: string; showcase?: Retur
   </Suspense>;
 
   return (
-    <WouterRouter base={sharedStaffPortalPage()?.base || basePath}>
+    <WouterRouter base={sharedStaffPortalPage()?.base || basePath} hook={isBorzWorkflowDocument() ? useBorzWorkflowLocation : undefined}>
       <RouteScrollReset />
       <ClerkProviderWithRoutes previewBase={previewBase} />
     </WouterRouter>
