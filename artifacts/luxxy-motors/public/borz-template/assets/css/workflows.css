@@ -11,7 +11,7 @@ body[data-borz-workflow] #root {
   --secondary-foreground: var(--primary);
   --muted: var(--secondary);
   --muted-foreground: 220 6% 42%;
-  --accent: 356 71% 42%;
+  --accent: 202 29% 36%;
   --accent-foreground: 0 0% 100%;
   --border: 216 8% 88%;
   --input: 218 6% 69%;
@@ -24,8 +24,8 @@ body[data-borz-workflow] #root {
   --mh-tint: hsl(var(--secondary));
   --mh-radius: var(--radius-card);
   --mh-radius-control: var(--radius-btn);
-  --mh-accent: var(--red);
-  --mh-accent-dark: var(--red-hover);
+  --mh-accent: var(--action);
+  --mh-accent-dark: var(--action-hover);
   min-height: 50vh;
   color: var(--text);
   font-family: var(--font-body);
@@ -56,13 +56,13 @@ body[data-borz-workflow] #root {
 
 [data-borz-workflow] #root .db-btn:is(.bg-primary, .bg-accent) {
   color: var(--white);
-  background: var(--red);
-  border-color: var(--red);
+  background: var(--action);
+  border-color: var(--action);
 }
 
 [data-borz-workflow] #root .db-btn:is(.bg-primary, .bg-accent):hover {
-  background: var(--red-hover);
-  border-color: var(--red-hover);
+  background: var(--action-hover);
+  border-color: var(--action-hover);
 }
 
 .borz-workflow-status { padding-block: 32px; }

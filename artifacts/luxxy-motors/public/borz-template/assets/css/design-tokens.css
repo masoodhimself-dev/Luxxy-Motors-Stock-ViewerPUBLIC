@@ -4,6 +4,8 @@
    ========================================================================== */
 :root, body[data-borz-workflow] {
   /* Brand + neutrals */
+  --action: #426478;
+  --action-hover: #324e60;
   --red: #b51f2a;            /* primary accent: buttons, rules, active states */
   --red-on-dark: #f07b83;   /* accent text on graphite or black */
   --red-rgb: 181, 31, 42;
