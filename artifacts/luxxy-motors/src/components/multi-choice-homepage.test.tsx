@@ -26,6 +26,15 @@ const motReply = (registration = 'AB12CDE') => ({ status: 'estimated', registrat
 beforeEach(() => { sessionStorage.clear(); clearHomepagePartExchangeLookup(); events.search.mockReset(); events.analytics.mockReset(); events.lookup.mockReset(); events.lookup.mockImplementation((url: string) => Promise.resolve(motReply(new URL(url, window.location.origin).searchParams.get('registration')!))); window.history.replaceState({}, '', '/'); const meta = document.createElement('meta'); meta.name = 'luxxy-canonical-origin'; meta.content = 'https://multichoicemotors.co.uk'; meta.setAttribute('data-page-meta', ''); meta.setAttribute('data-homepage-test', ''); document.head.append(meta); });
 afterEach(() => { cleanup(); document.querySelectorAll('[data-homepage-test]').forEach(node => node.remove()); });
 
+it('opens Abaza with dealership photography, a stock search and cash prices', () => {
+  const config: DealerConfig = { ...settings(), identity: { name: 'Harbour Motors' }, presentation: { websiteTemplate: 'abaza', heroImageUrl: '/harbour.jpg' } };
+  const { container } = render(<Harness config={config} />);
+  expect(screen.getByRole('img', { name: 'Harbour Motors' })).toHaveAttribute('src', '/harbour.jpg');
+  expect(screen.getByRole('form', { name: 'Search used cars' })).toBeInTheDocument();
+  expect(container.querySelector('.mh-featured')).toHaveTextContent('£');
+  expect(container.textContent).not.toMatch(/finance|monthly payments|representative APR/i);
+});
+
 it('opens Brierfield with this dealer’s identity, stock and cash prices', () => {
   document.querySelector<HTMLMetaElement>('[data-homepage-test]')!.content = 'https://harbour.example';
   const config: DealerConfig = { ...settings(), identity: { name: 'Harbour Motors' }, presentation: { websiteTemplate: 'brierfield', heroImageUrl: '/harbour.jpg' } };

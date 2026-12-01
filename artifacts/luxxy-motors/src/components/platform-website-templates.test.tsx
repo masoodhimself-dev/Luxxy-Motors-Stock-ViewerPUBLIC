@@ -12,10 +12,10 @@ async function preview(name = 'Showroom') {
   fireEvent.click(screen.getByRole('checkbox', { name: 'I’ve checked this preview' }));
 }
 
-it.each([['Apex Motorworks', 'autodeal'], ['Regent Lane', 'regent-lane'], ['Borz', 'borz'], ['Brierfield', 'brierfield']])('shows the available designs without changing anything when %s is previewed', async (name, id) => {
-  const fetcher = vi.fn().mockResolvedValue(Response.json(fixture('dealer-one', id === 'brierfield' ? 'borz' : 'existing'))); vi.stubGlobal('fetch', fetcher); show();
+it.each([['Apex Motorworks', 'autodeal'], ['Regent Lane', 'regent-lane'], ['Borz', 'borz'], ['Brierfield', 'brierfield'], ['Abaza', 'abaza']])('shows the available designs without changing anything when %s is previewed', async (name, id) => {
+  const fetcher = vi.fn().mockResolvedValue(Response.json(fixture('dealer-one', ['brierfield', 'abaza'].includes(id) ? 'borz' : 'existing'))); vi.stubGlobal('fetch', fetcher); show();
   const group = await screen.findByRole('group', { name: 'Choose a website design' });
-  expect(within(group).getAllByRole('radio')).toHaveLength(9);
+  expect(within(group).getAllByRole('radio')).toHaveLength(WEBSITE_TEMPLATES.filter(template => !template.legacy).length);
   expect(screen.getByRole('heading', { name: 'Website design' }).parentElement).toHaveTextContent('Harbour Motor Co');
   expect(screen.queryByRole('button', { name: 'Create demo links' })).not.toBeInTheDocument();
   expect(screen.getByRole('checkbox')).toBeDisabled();

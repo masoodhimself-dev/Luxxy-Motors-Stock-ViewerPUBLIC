@@ -23,4 +23,5 @@ export const WebsiteTemplateId = {
   'regent-lane': 'regent-lane',
   borz: 'borz',
   brierfield: 'brierfield',
+  abaza: 'abaza',
 } as const;

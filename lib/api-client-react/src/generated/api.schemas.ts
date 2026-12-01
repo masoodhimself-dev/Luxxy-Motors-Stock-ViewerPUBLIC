@@ -496,6 +496,7 @@ export const WebsiteTemplateId = {
   'regent-lane': 'regent-lane',
   borz: 'borz',
   brierfield: 'brierfield',
+  abaza: 'abaza',
 } as const;
 
 export interface WebsiteTemplateDefinition {
@@ -552,6 +553,7 @@ export const DealerPresentationWebsiteTemplate = {
   'regent-lane': 'regent-lane',
   borz: 'borz',
   brierfield: 'brierfield',
+  abaza: 'abaza',
 } as const;
 
 export type DealerPresentationHeroImagePosition = typeof DealerPresentationHeroImagePosition[keyof typeof DealerPresentationHeroImagePosition];

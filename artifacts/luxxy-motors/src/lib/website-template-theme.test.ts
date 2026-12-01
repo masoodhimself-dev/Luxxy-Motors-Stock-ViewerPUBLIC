@@ -39,7 +39,7 @@ describe('customer template presentation tokens', () => {
       expect(variables['--mh-accent']).toBe(palette.action);
       expect(variables['--ring']).toBe(variables['--primary']);
       expect(variables['--dealer-panel-primary-hsl']).toBe(variables['--primary']);
-      expect(variables['--app-font-sans']).toContain(id === 'grand-touring' ? 'Manrope' : id === 'regent-lane' ? 'Poppins' : 'Inter');
+      expect(variables['--app-font-sans']).toContain(id === 'grand-touring' ? 'Manrope' : id === 'regent-lane' ? 'Poppins' : id === 'abaza' ? 'Sora' : 'Inter');
       expect(variables['--font-display']).toBe(variables['--ct-font-heading']);
       expect(variables['--ct-font-heading'].includes('Manrope')).toBe(id === 'grand-touring');
     });

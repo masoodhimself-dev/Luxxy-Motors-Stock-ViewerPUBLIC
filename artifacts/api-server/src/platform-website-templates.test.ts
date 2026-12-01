@@ -23,7 +23,7 @@ test('website template registry preserves old values and agrees with the public 
   const defaults = newDealerSettings('Fictional dealer');
   assert.equal(resolveWebsiteTemplateId(undefined), 'existing');
   assert.equal(resolveWebsiteTemplateId('unrecognised'), 'existing');
-  assert.deepEqual(WEBSITE_TEMPLATES.filter(template => !template.legacy).map(template => template.id), ['showroom', 'modern-showroom', 'grand-touring', 'forecourt', 'autodeal', 'panorama', 'regent-lane', 'borz', 'brierfield']);
+  assert.deepEqual(WEBSITE_TEMPLATES.filter(template => !template.legacy).map(template => template.id), ['showroom', 'modern-showroom', 'grand-touring', 'forecourt', 'autodeal', 'panorama', 'regent-lane', 'borz', 'brierfield', 'abaza']);
   for (const { id } of WEBSITE_TEMPLATES) {
     assert.equal(isWebsiteTemplateId(id), true);
     assert.equal(resolveWebsiteTemplateId(id), id);
@@ -144,8 +144,8 @@ test('per-dealer template previews and publications are private, scoped and revi
       assert.deepEqual(await stored(), { config: firstConfig, revision: 7 });
       assert.deepEqual(await history(), []);
     });
-    await context.test('the private Brierfield booking page can read appointment times but cannot create enquiries', async () => {
-      const base = '/platform/preview/template-alpha/template/brierfield/7';
+    for (const template of ['brierfield', 'abaza']) await context.test(`the private ${template} booking page can read appointment times but cannot create enquiries`, async () => {
+      const base = `/platform/preview/template-alpha/template/${template}/7`;
       const date = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
       const availability = await request(base + '/api/enquiries/availability?date=' + date);
       assert.equal(availability.status, 200, await availability.clone().text());

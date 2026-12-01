@@ -8,7 +8,7 @@ import { isMultiChoiceWebsite } from "@/lib/multi-home-scope";
 import { homeSectionHref } from "@/lib/private-website-preview";
 import { getFittedShoreDriveLogo } from "@/lib/shore-drive-wordmark";
 import { DealerWordmark } from "./brand/wordmark";
-import { Menu, Phone, ChevronDown, Heart, Search } from "lucide-react";
+import { Menu, Phone, ChevronDown, Heart, Search, Mail } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
 import {
   Sheet,
@@ -51,6 +51,7 @@ export const MultiHomeHeader = forwardRef<
   const sections = multiChoiceHomeSections(settings),
     phoneHref = getPhoneHref(settings),
     phone = formatPhoneDisplay(settings.contact.phone ?? "");
+  const abaza = settings.presentation?.websiteTemplate === "abaza";
   const brierfield = settings.presentation?.websiteTemplate === "brierfield";
   const canBook = Boolean(settings.testDriveBooking?.enabled);
   const sectionHref = (id: string) => homeSectionHref(id, isHomepage);
@@ -113,12 +114,14 @@ export const MultiHomeHeader = forwardRef<
           className="multi-home-header__desktop"
         >
           <Link href="/stock">Search cars</Link>
+          {abaza && canBook && enquiriesEnabled && <Link href={testDriveHref}>{settings.bookViewing.ctaLabel}</Link>}
+          {abaza && sections.warranty && <Link href="/warranty">Warranty</Link>}
           {sections.partExchange && (
             <PartExchangeLink href={partExchangeHref} onClick={close}>
               Part exchange
             </PartExchangeLink>
           )}
-          {(sections.warranty || sections.delivery || canBook) && (
+          {(!abaza || sections.delivery) && (sections.warranty || sections.delivery || canBook) && (
             <Popover open={servicesOpen} onOpenChange={setServicesOpen}>
               <PopoverTrigger asChild>
                 <button type="button" className="multi-home-header__disclosure">
@@ -127,12 +130,12 @@ export const MultiHomeHeader = forwardRef<
               </PopoverTrigger>
               <PopoverContent className="multi-home-popover" align="start" aria-label="Services">
                 <nav aria-label="Services">
-                  {canBook && (
+                  {!abaza && canBook && (
                     <Link href={testDriveHref} onClick={close}>
                       {settings.bookViewing.ctaLabel}
                     </Link>
                   )}
-                  {sections.warranty && (
+                  {!abaza && sections.warranty && (
                     <Link
                       href="/warranty"
                       onClick={close}
@@ -165,6 +168,7 @@ export const MultiHomeHeader = forwardRef<
           </ContactLink>
         </nav>
         <div className="multi-home-header__actions">
+          {abaza && enquiriesEnabled && <Link href="/enquire" className="abaza-header-enquiry" aria-label="Message the showroom"><Mail aria-hidden="true" /><span>Get in touch</span></Link>}
           {brierfield && <Link href="/stock" className="bf-header-search" aria-label="Search stock"><Search aria-hidden="true" /></Link>}
           <Link
             href="/saved"

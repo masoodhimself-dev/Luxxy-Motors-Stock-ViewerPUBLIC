@@ -7,6 +7,7 @@ import { RouteLoading } from '@/components/route-loading';
 import { RouteScrollReset } from '@/components/route-scroll-reset';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { useDealerSettings } from '@/lib/dealer-settings-context';
+import { supportsPrivateEnquiryPreview } from '@workspace/vehicle-meta/website-templates';
 import { privateWebsitePreviewDetails } from '@/lib/private-website-preview';
 import { SavedCarsProvider } from '@/lib/saved-cars-context';
 import { StockProvider } from '@/lib/stock-context';
@@ -24,7 +25,7 @@ function PreviewWebsite({ base, showcaseChooser }: PreviewWebsiteProps) {
   const [location, setLocation] = useLocation();
   const { isError } = useDealerSettings();
   const preview = privateWebsitePreviewDetails(base);
-  const previewEnquiries = preview?.template === 'brierfield';
+  const previewEnquiries = supportsPrivateEnquiryPreview(preview?.template);
   const dealerId = preview?.dealerId ?? '';
   const adminPath = `/platform?dealer=${encodeURIComponent(dealerId)}${preview?.template ? `&tab=Website&previewTemplate=${encodeURIComponent(preview.template)}&previewRevision=${preview.revision}` : ''}`;
 

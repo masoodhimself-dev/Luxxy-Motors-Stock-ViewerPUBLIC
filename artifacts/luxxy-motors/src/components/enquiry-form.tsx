@@ -9,6 +9,7 @@ import './enquiry-form.css';
 import './modern-showroom/modern-showroom-enquiry.css';
 import { removeEnquiryShortcut } from '@/lib/enquiry-shortcuts';
 import { MobileActionDisclosure } from '@/components/mobile-action-disclosure';
+import { supportsPrivateEnquiryPreview } from '@workspace/vehicle-meta/website-templates';
 import { privateWebsitePreviewDetails } from '@/lib/private-website-preview';
 import { enquiryDraftKey, readEnquiryDraft, saveEnquiryDraft, discardEnquiryDraft } from '@/lib/enquiry-draft';
 import { appendEnquiryMessage, type EnquiryMessageRequest } from '@/lib/enquiry-message-handoff';
@@ -92,7 +93,7 @@ export function EnquiryForm({
   onBusyChange?: (busy: boolean) => void;
 }) {
   const { settings: dealerConfig } = useDealerSettings();
-  const previewOnly = privateWebsitePreviewDetails()?.template === 'brierfield';
+  const previewOnly = supportsPrivateEnquiryPreview(privateWebsitePreviewDetails()?.template);
   const privacyNoticeId = useId();
   const features = useDealerFeatures();
   const mutation = useCreateEnquiry();
@@ -601,7 +602,7 @@ export function EnquiryForm({
         </div>
       )}
       <div className="customer-enquiry-submit space-y-4">
-        {previewOnly && <p className="bf-preview-note">Private preview. Sending enquiries is disabled.</p>}
+        {previewOnly && <p className="customer-preview-note">Private preview. Sending enquiries is disabled.</p>}
         <Button key="submit-enquiry" type="submit" size="lg" disabled={previewOnly || mutation.isPending || pendingRequests.length > 0} className="group min-h-12 w-full rounded-md font-display text-[13px] font-semibold tracking-normal shadow-none transition-all" aria-describedby={privacyNoticeId} data-testid="button-submit-enquiry">
           {mutation.isPending ? 'Sending enquiry…' : presentation === 'contact' ? 'Send message' : 'Send enquiry'}
           {!mutation.isPending && presentation !== 'contact' && !compact && <ArrowRight className="ml-3 h-4 w-4 transition-transform group-hover:translate-x-1" />}

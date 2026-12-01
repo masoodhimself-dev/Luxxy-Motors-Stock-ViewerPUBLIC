@@ -259,6 +259,7 @@ describe('opt-in stock template compositions', () => {
     { template: 'autodeal', layout: 'row', filters: 'sidebar' },
     { template: 'panorama', layout: 'card', filters: 'toolbar' },
     { template: 'brierfield', layout: 'card', filters: 'toolbar' },
+    { template: 'abaza', layout: 'row', filters: 'toolbar' },
     { template: 'regent-lane', layout: 'card', filters: 'toolbar' },
   ] as const;
   it.each(cases)('keeps search, ordering and explicit Grid/List choices with the $template default', ({ template, layout, filters }) => {

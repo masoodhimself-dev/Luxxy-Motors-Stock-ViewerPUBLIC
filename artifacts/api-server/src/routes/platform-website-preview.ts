@@ -1,7 +1,7 @@
 import { getAuth } from '@clerk/express';
 import { db, dealerDemosTable, dealerSettingsTable, dealershipsTable } from '@workspace/db';
 import { GetDealerSettingsResponse } from '@workspace/api-zod';
-import { isWebsiteTemplateId, websiteTemplateDefinition, type WebsiteTemplateId } from '@workspace/vehicle-meta/website-templates';
+import { isWebsiteTemplateId, supportsPrivateEnquiryPreview, websiteTemplateDefinition, type WebsiteTemplateId } from '@workspace/vehicle-meta/website-templates';
 import { and, eq, isNull } from 'drizzle-orm';
 import { Router, type Request, type Response } from 'express';
 import { isPlatformAdmin } from '../lib/platform-admin';
@@ -118,7 +118,7 @@ websiteRouter.use('/api', async (req, res, next) => {
     res.json({ enabled: false, mode: null, prepared: false });
     return;
   }
-  const bookingAvailability = res.locals.previewWebsiteTemplate === 'brierfield' &&
+  const bookingAvailability = supportsPrivateEnquiryPreview(res.locals.previewWebsiteTemplate) &&
     !res.locals.showcaseTemplates && req.path === '/enquiries/availability';
   if (cachedMotRead.test(req.path)) {
     // Browsing a private demo can reuse public records without initiating a provider lookup.

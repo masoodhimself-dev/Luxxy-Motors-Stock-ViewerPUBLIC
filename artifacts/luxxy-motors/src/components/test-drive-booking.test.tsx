@@ -354,8 +354,8 @@ it('removes part-exchange inputs, review details and payload when the dealer dis
   expect(state.mutate.mock.calls[0][0].data.message).not.toMatch(/AB12|Part exchange/);
 });
 
-it('lets the private Brierfield preview reach review without creating a booking', () => {
-  window.history.replaceState({}, '', '/platform/preview/dealer-one/template/brierfield/7/enquire?type=viewing');
+it.each(['brierfield', 'abaza'])('lets the private %s preview reach review without creating a booking', template => {
+  window.history.replaceState({}, '', `/platform/preview/dealer-one/template/${template}/7/enquire?type=viewing`);
   render(booking());
   fireEvent.click(within(screen.getByTestId('group-viewing-slots')).getByRole('button'));
   fireEvent.click(screen.getByTestId('button-continue-to-details'));

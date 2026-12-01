@@ -135,7 +135,7 @@ body[data-dealer-customer='true']:has(.website-template--brierfield) .multi-home
 .website-template--brierfield .booking-page .booking-car-option > label:has(input:checked) {
   border-color: var(--ct-accent); background: var(--ct-paper);
 }
-.website-template--brierfield .bf-preview-note {
+.website-template--brierfield .customer-preview-note {
   margin-block: 12px; color: var(--ct-muted); font: 500 .875rem/1.5 var(--ct-font-ui);
 }
 .website-template--brierfield.customer-site :is(.booking-page, .friendly-enquire, .friendly-warranty) :focus-visible {

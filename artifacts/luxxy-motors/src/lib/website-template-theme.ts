@@ -3,6 +3,7 @@ import { customerThemeVariables } from './customer-theme';
 import type { CustomerWebsiteTemplate } from './website-template';
 
 export const websiteTemplatePalettes = {
+  abaza: { ink: '#303030', muted: '#55575a', action: '#c81c27', canvas: '#ffffff', line: '#d6d7da', surface: '#f8f8f8' },
   brierfield: { ink: '#eff2ed', muted: '#adb4aa', action: '#9aef55', canvas: '#10120f', line: '#393e38', surface: '#1b1e19' },
   showroom: { ink: '#1d2733', muted: '#596574', action: '#233b53', canvas: '#f2f4f7', line: '#d3dae2', surface: '#ffffff' },
   'grand-touring': { ink: '#172033', muted: '#596576', action: '#10183e', canvas: '#f5f6f7', line: '#d5dce6', surface: '#ffffff' },
@@ -22,7 +23,7 @@ export function websiteTemplateThemeVariables(template: CustomerWebsiteTemplate 
   const regentLane = template === 'regent-lane';
   const brierfield = template === 'brierfield';
   const actionText = brierfield ? '105 36% 10%' : '0 0% 100%';
-  const templateUiFont = brierfield ? "'Space Grotesk', Inter, sans-serif" : template === 'grand-touring' ? "'Manrope', ui-sans-serif, system-ui, sans-serif"
+  const templateUiFont = template === 'abaza' ? "'Sora', system-ui, sans-serif" : brierfield ? "'Space Grotesk', Inter, sans-serif" : template === 'grand-touring' ? "'Manrope', ui-sans-serif, system-ui, sans-serif"
     : regentLane ? "'Poppins', 'DM Sans', ui-sans-serif, system-ui, sans-serif" : uiFont;
   const templateHeadingFont = brierfield ? "'Orbitron', 'Space Grotesk', sans-serif" : template === 'grand-touring' ? "'Manrope', ui-sans-serif, sans-serif" : autoDeal ? "'Outfit', ui-sans-serif, system-ui, sans-serif" : templateUiFont;
   const p = websiteTemplatePalettes[template];

@@ -13,6 +13,12 @@ type Props = { template: CustomerWebsiteTemplate; car: Car; identity: ReactNode;
 export function CustomerTemplateVehicle({ template, car, identity, gallery, price, registration, facts, mot, actions, highlights, reservation, photoRequest, onEnquiry }: Props) {
   const panel = <><div className="ct-vehicle-price-panel">{price}{registration}{mot}{actions}</div>{reservation}</>;
   const more = highlights && <details className="ct-vehicle-highlights"><summary>More about this car</summary>{highlights}</details>;
+  if (template === 'abaza') return <div className="ct-vehicle abaza-vehicle" data-template-composition={template}>
+    <div className="abaza-gallery">{gallery}</div>
+    <div className="abaza-vehicle-summary"><div>{identity}{registration}</div><div>{price}{mot}</div></div>
+    <div className="abaza-vehicle-actions">{actions}{reservation}</div>
+    <div className="ct-vehicle-strip">{facts}</div>{more}{photoRequest}
+  </div>;
   if (template === 'showroom' || template === 'brierfield') return <div className="ct-vehicle ct-vehicle-showroom" data-template-composition={template}><div className="ct-vehicle-identity">{identity}</div><div className="ct-vehicle-retail-grid"><div className="ct-vehicle-photo-column">{gallery}</div><aside>{panel}{more}</aside><div className="ct-vehicle-strip">{facts}</div></div>{photoRequest}</div>;
   if (template === 'grand-touring') return <GrandTouringVehicle identity={identity} gallery={gallery} price={price} registration={registration} facts={facts} mot={mot} actions={actions} highlights={highlights} reservation={reservation} photoRequest={photoRequest}/>;
   if (template === 'regent-lane') return <div className="ct-vehicle ct-vehicle-regent-lane" data-template-composition="regent-lane">

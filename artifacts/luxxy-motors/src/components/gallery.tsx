@@ -20,7 +20,7 @@ export interface GalleryProps {
   customerView?: boolean;
   hideInlineThumbnails?: boolean;
   /** Quiet showroom layouts keep the full photo tools in the shared viewer. */
-  inlinePresentation?: 'standard' | 'showroom' | 'showroom-rail' | 'autodeal' | 'regent-lane-desktop';
+  inlinePresentation?: 'standard' | 'showroom' | 'showroom-rail' | 'autodeal' | 'regent-lane-desktop' | 'abaza';
   /** Select a starting photograph without changing the shared gallery order. */
   initialImageUrl?: string;
   customerActions?: { enquiryHref?: string; onEnquiry?: () => void };
@@ -35,7 +35,8 @@ export function Gallery({
 }: GalleryProps) {
   const reduceMotion = useReducedMotion();
   const regent = inlinePresentation === 'regent-lane-desktop';
-  const showroom = inlinePresentation !== 'standard' && !regent;
+  const abaza = inlinePresentation === 'abaza';
+  const showroom = inlinePresentation !== 'standard' && !regent && !abaza;
   const rail = inlinePresentation === 'showroom-rail';
   const autoDeal = inlinePresentation === 'autodeal';
   const [open, setOpen] = useState(false);
@@ -310,7 +311,14 @@ export function Gallery({
     {rail ? photoArrows : viewAll}
   </div>;
   const inlineFrame = (
-    <div className="vehicle-gallery-frame">
+    <div className={cn("vehicle-gallery-frame", abaza && allImages.length >= 3 && "abaza-gallery-frame")}>
+      {abaza && allImages.length >= 3 && ([-1, 1] as const).map(direction => {
+        const target = (index + direction + allImages.length) % allImages.length;
+        return <button type="button" key={direction} className={`abaza-peek abaza-peek--${direction < 0 ? 'previous' : 'next'}`}
+          aria-label={`Show photograph ${target + 1} of ${allImages.length}`} onClick={() => selectPhoto(target)}>
+          {renderImage(target, 'abaza-peek-photo', false, '(min-width: 768px) 20vw, 1px')}
+        </button>;
+      })}
       <div
         className={cn('vehicle-gallery-image-stage relative aspect-[4/3] overflow-hidden rounded-sm bg-muted', !regent && 'touch-pan-y touch-pinch-zoom')}
         {...(!regent ? touchHandlers : {})}

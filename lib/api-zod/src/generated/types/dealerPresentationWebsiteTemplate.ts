@@ -26,4 +26,5 @@ export const DealerPresentationWebsiteTemplate = {
   'regent-lane': 'regent-lane',
   borz: 'borz',
   brierfield: 'brierfield',
+  abaza: 'abaza',
 } as const;
