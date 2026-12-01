@@ -75,3 +75,20 @@
 .website-template--brierfield .bf-header-search { display: grid; place-items: center; grid-column: 3; grid-row: 1; justify-self: end; width: 44px; height: 44px; color: var(--ct-ink); }
 .website-template--brierfield .bf-header-search { margin-right: 44px; }
 .website-template--brierfield .multi-home-header__menu svg { width: 24px; height: 24px; }
+
+.bf-hero-photo { object-position: center 68%; }
+.website-template--brierfield .multi-home .mh-whatsapp-float { color: #142210; background: var(--ct-accent); border-color: var(--ct-paper); }
+body[data-dealer-customer='true']:has(.website-template--brierfield) .multi-home-drawer[data-popup-surface] {
+  --mh-surface: var(--ct-surface); --mh-border: var(--ct-line);
+  background: var(--ct-surface); color: var(--ct-ink);
+}
+.website-template--brierfield.customer-site .stock-redesign.stock-sidebar-layout.template-stock--brierfield #stock > .stock-catalogue-layout { display: block; }
+.website-template--brierfield #stock :is(.vehicle-card, .vehicle-card-details, .stock-filter-sidebar, .multi-stock-sort, .multi-stock-mobile-trigger) {
+  background: var(--ct-surface); color: var(--ct-ink); border-color: var(--ct-line);
+}
+.website-template--brierfield #stock .vehicle-card :is(.vehicle-card-photo, [data-stock-link], .vehicle-card-photo img) { background-color: var(--ct-paper); }
+.website-template--brierfield.customer-site .ct-vehicle.ct-vehicle-showroom :is(.vehicle-summary-booking, .vehicle-booking-action, .vehicle-action-tools > *) { background: var(--ct-surface); color: var(--ct-ink); }
+.website-template--brierfield.customer-site .ct-vehicle.ct-vehicle-showroom .vehicle-enquiry-action { background: var(--ct-accent); color: #142210; }
+
+.website-template--brierfield #stock :is(.multi-stock-mobile-trigger,.multi-stock-sort) svg { color: var(--ct-ink); }
+.website-template--brierfield :is(.make-logo-card-heading,.vehicle-detail-heading) img[aria-hidden="true"] { filter: grayscale(1) invert(1); }
