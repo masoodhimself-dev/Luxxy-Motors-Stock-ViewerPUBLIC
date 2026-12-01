@@ -1,3 +1,5 @@
+import { websitePreviewBase } from './private-website-preview';
+
 export type EnquiryDraft = {
   customerName: string;
   email: string;
@@ -11,7 +13,7 @@ export type EnquiryDraft = {
 };
 const prefix = "luxxy.enquiry-draft.";
 export const enquiryDraftKey = (vehicleId: string | undefined, type: string) =>
-  `${prefix}${type}:${vehicleId || "general"}`;
+  `${websitePreviewBase()}${prefix}${type}:${vehicleId || "general"}`;
 export function readEnquiryDraft(key: string): EnquiryDraft | null {
   try {
     const value = JSON.parse(sessionStorage.getItem(key) || "null");

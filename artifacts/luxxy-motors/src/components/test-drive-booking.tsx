@@ -1,4 +1,5 @@
 import { MotMileageEstimate } from './mot-mileage-estimate';
+import { privateWebsitePreviewDetails } from '@/lib/private-website-preview';
 import { PrivacyNoticeLink } from '@/components/privacy-notice-link';
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import '../pages/customer-workflows.css';
@@ -129,6 +130,7 @@ export function TestDriveBooking({
     isLoading: settingsLoading,
     isError: settingsError,
   } = useDealerSettings();
+  const previewOnly = privateWebsitePreviewDetails()?.template === 'brierfield';
   const [bookingNow, setBookingNow] = useState(() => new Date());
   useEffect(() => { const timer = window.setInterval(() => setBookingNow(new Date()), 60000); return () => window.clearInterval(timer); }, []);
   const configuredTitle = websiteText(settings, "viewingTitle");
@@ -322,6 +324,7 @@ export function TestDriveBooking({
   }
   function confirm() {
     if (
+      previewOnly ||
       submitting.current ||
       busy ||
       !currentCar ||
@@ -484,6 +487,7 @@ export function TestDriveBooking({
             {websiteText(settings, "viewingDescription")}
           </p>
         </header>
+        {previewOnly && <p className="bf-preview-note">Private preview. You can choose a car and time here. Booking confirmation is disabled.</p>}
         {vehicle?.inventoryStatus === "reserved" && <p role="status" className="mb-4">
           {vehicleDisplayTitle(vehicle)} is reserved. <Link className="underline" href={`/enquire?type=general&vehicleId=${encodeURIComponent(vehicle.id)}`}>Ask about availability</Link> or choose another car below.
         </p>}
@@ -1166,7 +1170,7 @@ export function TestDriveBooking({
                   <Button
                     type="button"
                     disabled={
-                      formDisabled || !selectedTime || availability.isFetching || availability.isError
+                      previewOnly || formDisabled || !selectedTime || availability.isFetching || availability.isError
                     }
                     onClick={confirm}
                     className="min-h-12 w-full"

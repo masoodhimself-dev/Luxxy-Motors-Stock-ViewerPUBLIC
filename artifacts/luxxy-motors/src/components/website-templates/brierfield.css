@@ -92,3 +92,57 @@ body[data-dealer-customer='true']:has(.website-template--brierfield) .multi-home
 
 .website-template--brierfield #stock :is(.multi-stock-mobile-trigger,.multi-stock-sort) svg { color: var(--ct-ink); }
 .website-template--brierfield :is(.make-logo-card-heading,.vehicle-detail-heading) img[aria-hidden="true"] { filter: grayscale(1) invert(1); }
+
+/* Customer journeys share the masthead's type and the stock finder's materials. */
+.website-template--brierfield.customer-site.dealer-site-theme :is(.booking-page, .friendly-enquire, .friendly-warranty) {
+  color-scheme: dark;
+  color: var(--ct-ink);
+  background: var(--ct-paper);
+  font-family: var(--ct-font-ui);
+  --mh-radius: 4px;
+}
+.website-template--brierfield.customer-site.dealer-site-theme main :is(.friendly-warranty, .friendly-enquire, .booking-page, .vehicle-page) :is(h1,h2) {
+  font-family: var(--ct-font-heading);
+  color: var(--ct-ink);
+}
+.website-template--brierfield.customer-site.dealer-site-theme :is(.booking-intro, .enquiry-introduction, .warranty-introduction) h1 {
+  font-size: clamp(1.85rem, 3.2vw, 2.75rem);
+  line-height: 1.14;
+  letter-spacing: -.035em;
+  overflow-wrap: anywhere;
+}
+.website-template--brierfield.customer-site.dealer-site-theme :is(.booking-shell, .enquiry-page-container, .friendly-warranty > .container) {
+  max-width: 76rem;
+}
+.website-template--brierfield.customer-site.dealer-site-theme :is(.booking-layout, .enquiry-form-panel, .warranty-enquiry-panel) {
+  color: var(--ct-ink);
+  box-shadow: none;
+}
+.website-template--brierfield.customer-site.dealer-site-theme main :is(.db-btn.bg-primary,.db-btn.bg-accent) {
+  color: var(--ct-paper);
+  background: var(--ct-accent);
+  border-color: var(--ct-accent);
+  border-radius: 3px;
+}
+.website-template--brierfield.customer-site.dealer-site-theme main :is(.db-btn.bg-primary,.db-btn.bg-accent):enabled:hover,
+.website-template--brierfield.customer-site.dealer-site-theme main a.db-btn.bg-primary:hover {
+  background: #b4ff78;
+  border-color: #b4ff78;
+}
+.website-template--brierfield.customer-site.dealer-site-theme .booking-page :is([data-testid=group-viewing-dates], [data-testid=group-viewing-slots]) button[aria-pressed=true] {
+  color: var(--ct-paper); background: var(--ct-accent); border-color: var(--ct-accent);
+}
+.website-template--brierfield .booking-page .booking-car-option > label:has(input:checked) {
+  border-color: var(--ct-accent); background: var(--ct-paper);
+}
+.website-template--brierfield .bf-preview-note {
+  margin-block: 12px; color: var(--ct-muted); font: 500 .875rem/1.5 var(--ct-font-ui);
+}
+.website-template--brierfield.customer-site :is(.booking-page, .friendly-enquire, .friendly-warranty) :focus-visible {
+  outline: 2px solid var(--ct-accent); outline-offset: 3px;
+}
+@media (min-width: 1024px) {
+  .website-template--brierfield .friendly-message .enquiry-page-layout {
+    grid-template-columns: minmax(0, .62fr) minmax(0, 1fr);
+  }
+}

@@ -488,3 +488,17 @@ it('confirms the chosen reply method with optional email and starts another enqu
   expect(screen.queryByTestId('enquiry-part-exchange-details')).not.toBeInTheDocument();
   expect(readEnquiryDraft(enquiryDraftKey(car.id, 'general'))).toMatchObject({ message: '', hasPartExchange: false, exchange: { registration: '', mileage: '', notes: '' } });
 });
+
+it('keeps a Brierfield preview enquiry on screen without sending it', () => {
+  const current = window.location.href;
+  try {
+    window.history.replaceState({}, '', '/platform/preview/dealer-one/template/brierfield/7/enquire');
+    render(<EnquiryForm vehicle={car} />);
+    expect(screen.getByTestId('button-submit-enquiry')).toBeDisabled();
+    expect(screen.getByText(/sending enquiries is disabled/i)).toBeVisible();
+    fireEvent.submit(screen.getByTestId('form-enquiry'));
+    expect(state.mutate).not.toHaveBeenCalled();
+  } finally {
+    window.history.replaceState({}, '', current);
+  }
+});

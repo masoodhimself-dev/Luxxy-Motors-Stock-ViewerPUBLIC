@@ -118,12 +118,14 @@ websiteRouter.use('/api', async (req, res, next) => {
     res.json({ enabled: false, mode: null, prepared: false });
     return;
   }
+  const bookingAvailability = res.locals.previewWebsiteTemplate === 'brierfield' &&
+    !res.locals.showcaseTemplates && req.path === '/enquiries/availability';
   if (cachedMotRead.test(req.path)) {
     // Browsing a private demo can reuse public records without initiating a provider lookup.
     const url = new URL(req.url, 'https://preview.invalid');
     url.searchParams.set('cacheOnly', 'true');
     req.url = url.pathname + url.search;
-  } else if (!websiteReads.test(req.path)) {
+  } else if (!websiteReads.test(req.path) && !bookingAvailability) {
     res.status(404).json({ error: 'This action is unavailable on this website.' });
     return;
   }

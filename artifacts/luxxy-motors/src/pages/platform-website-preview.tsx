@@ -13,6 +13,7 @@ import { StockProvider } from '@/lib/stock-context';
 import Home from '@/pages/home';
 
 const CarDetail = lazy(() => import('@/pages/car-detail'));
+const Enquire = lazy(() => import('@/pages/enquire'));
 const Contact = lazy(() => import('@/pages/contact'));
 const Warranty = lazy(() => import('@/pages/warranty'));
 const Saved = lazy(() => import('@/pages/saved'));
@@ -23,6 +24,7 @@ function PreviewWebsite({ base, showcaseChooser }: PreviewWebsiteProps) {
   const [location, setLocation] = useLocation();
   const { isError } = useDealerSettings();
   const preview = privateWebsitePreviewDetails(base);
+  const previewEnquiries = preview?.template === 'brierfield';
   const dealerId = preview?.dealerId ?? '';
   const adminPath = `/platform?dealer=${encodeURIComponent(dealerId)}${preview?.template ? `&tab=Website&previewTemplate=${encodeURIComponent(preview.template)}&previewRevision=${preview.revision}` : ''}`;
 
@@ -55,6 +57,8 @@ function PreviewWebsite({ base, showcaseChooser }: PreviewWebsiteProps) {
 
   return (
     <div onClickCapture={keepWebsiteLinksInPreview} onSubmitCapture={event => {
+      // The booking details form advances to a local review step. Final sends are disabled in the forms.
+      if (previewEnquiries && location === '/enquire') return;
       if (!(event.target instanceof HTMLFormElement) || !event.target.querySelector('input[type="email"], input[type="tel"]')) return;
       event.preventDefault();
       event.stopPropagation();
@@ -69,6 +73,7 @@ function PreviewWebsite({ base, showcaseChooser }: PreviewWebsiteProps) {
             <Route path="/vehicle/:id" component={CarDetail} />
             <Route path="/cars/:slug" component={CarDetail} />
             <Route path="/s/:code" component={CarDetail} />
+            {previewEnquiries && <Route path="/enquire" component={Enquire} />}
             <Route path="/contact" component={Contact} />
             <Route path="/warranty" component={Warranty} />
             <Route path="/saved" component={Saved} />

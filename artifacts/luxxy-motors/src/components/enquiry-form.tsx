@@ -9,6 +9,7 @@ import './enquiry-form.css';
 import './modern-showroom/modern-showroom-enquiry.css';
 import { removeEnquiryShortcut } from '@/lib/enquiry-shortcuts';
 import { MobileActionDisclosure } from '@/components/mobile-action-disclosure';
+import { privateWebsitePreviewDetails } from '@/lib/private-website-preview';
 import { enquiryDraftKey, readEnquiryDraft, saveEnquiryDraft, discardEnquiryDraft } from '@/lib/enquiry-draft';
 import { appendEnquiryMessage, type EnquiryMessageRequest } from '@/lib/enquiry-message-handoff';
 import { readVehicleExchange } from '@/lib/vehicle-exchange-draft';
@@ -91,6 +92,7 @@ export function EnquiryForm({
   onBusyChange?: (busy: boolean) => void;
 }) {
   const { settings: dealerConfig } = useDealerSettings();
+  const previewOnly = privateWebsitePreviewDetails()?.template === 'brierfield';
   const privacyNoticeId = useId();
   const features = useDealerFeatures();
   const mutation = useCreateEnquiry();
@@ -301,7 +303,7 @@ export function EnquiryForm({
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (mutation.isPending || restoredDraftKey !== draftKey || !features.enabled('publicEnquiries')) return;
+    if (previewOnly || mutation.isPending || restoredDraftKey !== draftKey || !features.enabled('publicEnquiries')) return;
     if (pendingRequests.length) return;
     if (includePartExchange && vehicle) {
       if (!exchangeReady) {
@@ -599,7 +601,8 @@ export function EnquiryForm({
         </div>
       )}
       <div className="customer-enquiry-submit space-y-4">
-        <Button key="submit-enquiry" type="submit" size="lg" disabled={mutation.isPending || pendingRequests.length > 0} className="group min-h-12 w-full rounded-md font-display text-[13px] font-semibold tracking-normal shadow-none transition-all" aria-describedby={privacyNoticeId} data-testid="button-submit-enquiry">
+        {previewOnly && <p className="bf-preview-note">Private preview. Sending enquiries is disabled.</p>}
+        <Button key="submit-enquiry" type="submit" size="lg" disabled={previewOnly || mutation.isPending || pendingRequests.length > 0} className="group min-h-12 w-full rounded-md font-display text-[13px] font-semibold tracking-normal shadow-none transition-all" aria-describedby={privacyNoticeId} data-testid="button-submit-enquiry">
           {mutation.isPending ? 'Sending enquiry…' : presentation === 'contact' ? 'Send message' : 'Send enquiry'}
           {!mutation.isPending && presentation !== 'contact' && !compact && <ArrowRight className="ml-3 h-4 w-4 transition-transform group-hover:translate-x-1" />}
         </Button>

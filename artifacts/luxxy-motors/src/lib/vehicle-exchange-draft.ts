@@ -1,5 +1,7 @@
+import { websitePreviewBase } from './private-website-preview';
+
 export type VehicleExchangeDraft = { registration: string; mileage: string; notes: string };
-const key = (id: string) => `luxxy.vehicle-exchange.${id}`;
+const key = (id: string) => `${websitePreviewBase()}luxxy.vehicle-exchange.${id}`;
 export function readVehicleExchange(id?: string): VehicleExchangeDraft | null {
   if (!id) return null;
   try {
