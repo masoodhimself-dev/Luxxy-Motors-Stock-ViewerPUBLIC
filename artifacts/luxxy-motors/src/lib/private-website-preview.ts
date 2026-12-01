@@ -6,10 +6,12 @@ const privatePreviewPattern = new RegExp(
 );
 
 export function privateWebsitePreviewBase(pathname = typeof window === 'undefined' ? '' : window.location.pathname) {
+  if (import.meta.env.VITE_ABAZA_TEST_SITE === 'true' && /^\/showroom(?:\/|$)/.test(pathname)) return '/showroom';
   return privatePreviewPattern.exec(pathname)?.[0] ?? '';
 }
 
 export function privateWebsitePreviewDetails(base = privateWebsitePreviewBase()) {
+  if (import.meta.env.VITE_ABAZA_TEST_SITE === 'true' && base === '/showroom') return { dealerId: 'multi-choice-motors', template: 'abaza', revision: null };
   const match = /^\/platform\/preview\/([a-z0-9][a-z0-9-]{1,62})(?:\/template\/([a-z-]+)\/(\d+))?$/.exec(base);
   return match ? { dealerId: match[1], template: match[2] ?? null, revision: match[3] ? Number(match[3]) : null } : null;
 }
