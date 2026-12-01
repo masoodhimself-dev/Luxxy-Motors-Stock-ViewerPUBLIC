@@ -1,3 +1,6 @@
+import { AbazaPageTitle } from '@/components/website-templates/abaza-assets';
+import { EnquiryForm } from '@/components/enquiry-form';
+import { useStock } from '@/lib/stock-context';
 import { websiteText } from "@/lib/website-content";
 import './customer-workflows.css';
 import { useState } from 'react';
@@ -14,6 +17,11 @@ import { isMultiChoiceWebsite } from '@/lib/multi-home-scope';
 import { selectedWebsiteTemplate } from '@/lib/website-template';
 import { GraphiteContact } from '@/components/graphite/graphite-contact';
 import { ApexContact } from './apex-contact';
+
+function AbazaContactForm({vehicleId}:{vehicleId:string|null}){
+  const {stock}=useStock();
+  return <section className="az-form"><h2>Send an enquiry</h2><EnquiryForm embedded vehicle={stock?.cars.find(car=>car.id===vehicleId)} presentation="contact"/></section>;
+}
 
 export default function Contact() {
   const { settings, isLoading, isError, publicEnquiriesEnabled } = useDealerSettings();
@@ -45,6 +53,10 @@ export default function Contact() {
   };
 
   const template = selectedWebsiteTemplate(settings.presentation);
+  if (template === 'abaza') return <div className="az-service"><AbazaPageTitle kind="contact" title="Contact us"/><div className="az-content az-contact-page">
+    <h2>{settings.identity.name}</h2>{!location.isSample && location.directions && <><iframe loading="lazy" title={settings.identity.name+' showroom map'} src={'https://www.google.com/maps?q='+encodeURIComponent(location.lines.join(', '))+'&output=embed'} referrerPolicy="no-referrer-when-downgrade"/><address>{location.lines.join(', ')}</address></>}
+    <div className="az-contact-columns"><section><h2>Get in touch</h2>{phoneHref && <a href={phoneHref}>{formatPhoneDisplay(settings.contact.phone||'')}</a>}{email && <a href={'mailto:'+email}>{email}</a>}{whatsAppHref && <a href={whatsAppHref}>WhatsApp</a>}{canBook && <Link href={getEnquiryHref('viewing',vehicle)}>Book a test drive</Link>}</section><section><h2>Opening hours</h2><dl>{settings.hours?.map(row=><div key={row.days}><dt>{row.days}</dt><dd>{row.times}</dd></div>)}</dl></section></div>
+    {publicEnquiriesEnabled && <AbazaContactForm vehicleId={vehicleId}/>}<section><h2>Directions</h2>{appointmentOnly && <p>{appointmentVisitNote}</p>}{visitInstructions && <p>{visitInstructions}</p>}{parkingInstructions && <p>{parkingInstructions}</p>}{location.directions && <a className="az-button" href={location.directions} target="_blank" rel="noopener noreferrer">Get directions</a>}</section></div></div>;
   if (template === 'autodeal' && appointmentOnly) return <ApexContact />;
   if (template === null) return <GraphiteContact vehicle={vehicle} />;
   return <div className="friendly-page friendly-contact luxxy-shell bg-background pb-14 sm:pb-20">

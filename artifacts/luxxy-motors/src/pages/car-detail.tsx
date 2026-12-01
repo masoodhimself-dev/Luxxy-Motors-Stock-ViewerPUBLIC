@@ -1,3 +1,5 @@
+import { AbazaVehicleSections } from '@/components/website-templates/abaza-vehicle-sections';
+import { AbazaFacts } from '@/components/website-templates/abaza-stock';
 import { VehicleAnswers } from '@/components/vehicle-answers';
 import { VehicleQualityChecks } from '@/components/vehicle-quality-checks';
 import { isMultiChoiceWebsite } from '@/lib/multi-home-scope';
@@ -144,7 +146,7 @@ export default function CarDetail() {
   const grandTouring = websiteTemplate === 'grand-touring';
   const autoDeal = websiteTemplate === 'autodeal';
   const quietVehicle = isGraphite || grandTouring || autoDeal;
-  const comparisonEnabled = modernShowroom && dealerConfig.presentation?.comparisonEnabled === true;
+  const comparisonEnabled = (modernShowroom || websiteTemplate === "abaza") && dealerConfig.presentation?.comparisonEnabled === true;
   const comparison = useComparisonSelection(stock?.cars ?? (car ? [car] : []), comparisonEnabled);
   const comparisonShare = useShortlistShare();
   const [comparisonNotice, setComparisonNotice] = useState('');
@@ -372,7 +374,7 @@ export default function CarDetail() {
               {stockStatus !== 'Available' && (
                 <p className="vehicle-stock-status">{stockStatus}</p>
               )}
-              {!autoDeal && <p className="vehicle-price-caption">Vehicle price</p>}
+              {!autoDeal && websiteTemplate !== 'abaza' && <p className="vehicle-price-caption">Vehicle price</p>}
               <p className={`luxxy-price${car.price ? '' : ' is-price-on-application'}`}>{car.price ? formatPrice(car.price, car.currency) : 'Price on application'}</p>
               {car.priceType && /^(?:\+\s*VAT|VAT (?:included|qualifying)|inc(?:lusive of)?\.? VAT|ex(?:cluding)?\.? VAT)$/i.test(car.priceType.trim()) && <p className="text-sm text-muted-foreground">{car.priceType}</p>}
               <PriceReduction car={car} showRecordedDate />
@@ -450,10 +452,7 @@ export default function CarDetail() {
             {modernShowroom && enquiriesEnabled && <a href="#vehicle-enquiry" onClick={event => { event.preventDefault(); openVehicleEnquiry(); }}>Enquiry</a>}
           </nav>
   );
-  const informationSections = <>
-
-          {hasOverview && <div id="vehicle-overview-section" className="vehicle-page-chapter vehicle-overview-chapter">
-            {description && <section
+  const descriptionPanel = description && <section
               className="vehicle-description-section mt-8 border-t border-border pt-7"
               aria-labelledby="vehicle-description-heading"
             >
@@ -461,21 +460,14 @@ export default function CarDetail() {
                 {websiteText(dealerConfig, "vehicleDescriptionHeading")}
               </h2>
               <div className="vehicle-description-copy mt-4 space-y-4 text-base leading-7 text-foreground">
-                <VehicleDescription expandedByDefault={modernShowroom || autoDeal} key={car.id} paragraphs={vehicleDescriptionParagraphs(description)} />
+                <VehicleDescription expandedByDefault={modernShowroom || autoDeal || websiteTemplate === "abaza"} key={car.id} paragraphs={vehicleDescriptionParagraphs(description)} />
                 {separateDescriptionNotes && <aside className="rounded-lg border border-border bg-muted/40 p-4 text-sm leading-6" aria-label="Vehicle history and important information"><h3 className="mb-2 font-semibold text-foreground">Vehicle history & important information</h3>{(car.sourceExtras!.vehicleDescriptionDisclosures as unknown[]).filter((note): note is string => typeof note === 'string').map(note => <p key={note} className="whitespace-pre-line">{note}</p>)}</aside>}
                 {typeof car.sourceExtras?.vehicleDescriptionTax === 'string' && <aside className="rounded-lg border border-border p-4 text-sm leading-6" aria-label="Vehicle tax information"><h3 className="mb-2 font-semibold">Vehicle tax</h3><p>{car.sourceExtras.vehicleDescriptionTax}</p><a href="https://www.gov.uk/vehicle-tax-direct-debit/setting-up" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center underline">About DVLA Direct Debit payments</a></aside>}
 
               </div>
 
-            </section>}
-
-            {includedItems.length > 0 && <section aria-labelledby="vehicle-included-heading" className="vehicle-included">
-              <h2 id="vehicle-included-heading" className="section-heading">What’s included</h2>
-              <ul>{includedItems.map(item => <li key={item}>{item}</li>)}</ul>
-            </section>}
-            {(hasSpecifications || vehicleRunningCostFacts.length > 0) && <details open={modernShowroom || autoDeal || undefined} className="vehicle-technical-disclosure">
-              <summary>Specifications &amp; running costs</summary>
-          {(hasSpecifications || vehicleRunningCostFacts.length > 0) && <div className="vehicle-information-row vehicle-technical-row">
+            </section>;
+  const technicalPanel = (hasSpecifications || vehicleRunningCostFacts.length > 0) && <div className="vehicle-information-row vehicle-technical-row">
             {hasSpecifications && <section
               aria-labelledby="vehicle-overview-heading"
               className="vehicle-specification-section border-t border-border pt-7"
@@ -493,12 +485,8 @@ export default function CarDetail() {
             {vehicleRunningCostFacts.length > 0 && <div className="vehicle-costs-panel">
               <VehicleRunningCosts car={car} />
             </div>}
-            </div>}
-
-            </details>}
-          </div>}
-          <VehicleSectionDisclosure disclosure={modernShowroom} key={`equipment-${car.id}`} title="Features and equipment" className="vehicle-page-chapter vehicle-equipment-chapter">
-            {features.length > 0 && (
+            </div>;
+  const equipmentPanel = features.length > 0 && (
               <section
                 className="vehicle-features-section mt-8 border-t border-border pt-7 lg:col-span-2"
                 aria-labelledby="features-heading"
@@ -508,9 +496,26 @@ export default function CarDetail() {
                 </h2>
                 <VehicleEquipmentList key={car.id} expandedByDefault={modernShowroom} features={features} />
               </section>
-            )}
+            );
+  const abaza = websiteTemplate === "abaza";
+  const informationSections = <>
 
-          </VehicleSectionDisclosure>
+          {!abaza && hasOverview && <div id="vehicle-overview-section" className="vehicle-page-chapter vehicle-overview-chapter">
+            {descriptionPanel}
+            {includedItems.length > 0 && <section aria-labelledby="vehicle-included-heading" className="vehicle-included">
+              <h2 id="vehicle-included-heading" className="section-heading">What’s included</h2>
+              <ul>{includedItems.map(item => <li key={item}>{item}</li>)}</ul>
+            </section>}
+            {(hasSpecifications || vehicleRunningCostFacts.length > 0) && <details open={modernShowroom || autoDeal || undefined} className="vehicle-technical-disclosure">
+              <summary>Specifications &amp; running costs</summary>
+          {technicalPanel}
+
+            </details>}
+          </div>}
+          {!abaza && <VehicleSectionDisclosure disclosure={modernShowroom} key={`equipment-${car.id}`} title="Features and equipment" className="vehicle-page-chapter vehicle-equipment-chapter">
+            {equipmentPanel}
+
+          </VehicleSectionDisclosure>}
           {showQualityChecks && !modernShowroom && <VehicleQualityChecks car={car} motHistory={motHistory} dealerConfirmed={isMultiChoiceWebsite()} hideUnknown={privatePreview} onAskTeam={enquiriesEnabled ? openVehicleEnquiry : undefined} />}
           <VehicleSectionDisclosure disclosure={modernShowroom} key={`history-${car.id}`} title="Service and vehicle history" id="vehicle-history-section" className="vehicle-page-chapter vehicle-history-chapter">
             <div className="vehicle-information-row vehicle-records-row">
@@ -602,14 +607,14 @@ export default function CarDetail() {
   return (
     <div className={autoDeal ? 'vehicle-page ad-vehicle-page min-h-screen' : isGraphite ? 'vehicle-page gr-vehicle-page min-h-screen' : grandTouring ? 'vehicle-page gt-vehicle-page min-h-screen' : 'vehicle-page vehicle-redesigned vehicle-page-streamlined vehicle-page-enter luxxy-shell min-h-screen'}>
       <div className={vehicleContainer}>
-        <div className="vehicle-browse-tools flex items-center">
+        {abaza ? <nav className="az-vehicle-crumb" aria-label="Breadcrumb"><Link href="/">Home</Link> / <Link href={fromStock ? browseReturnHref() : '/stock'} onClick={()=>{if(fromStock)requestBrowseRestore();}}>Used cars</Link> / <span>{vehicleLabel}</span></nav> : <div className="vehicle-browse-tools flex items-center">
           <Link href={fromStock ? browseReturnHref() : fromSaved ? '/saved' : '/stock'} onClick={event => {
             if (fromStock && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) requestBrowseRestore();
           }} className="vehicle-return-link text-link min-h-11 text-muted-foreground">
             {isGraphite ? <GraphiteIcon name="arrow-left" /> : <ArrowLeft className="h-4 w-4" aria-hidden="true" />}
             {fromStock ? 'Back to your results' : fromSaved ? 'Back to saved cars' : 'Back to stock'}
           </Link>
-        </div>
+        </div>}
         {autoDeal ? <AutoDealVehicle
           identity={templateIdentity}
           keyDetails={keyFacts.filter(fact => ['Year', 'Mileage', 'Fuel', 'Transmission'].includes(fact.label)).map(fact => fact.value)}
@@ -622,8 +627,14 @@ export default function CarDetail() {
           reservation={<ReserveCar key={car.id} car={car} />}
           navigation={informationNavigation}
           photoRequest={enquiriesEnabled && <VehiclePhotoRequest key={`photos-${car.id}`} onRequest={openVehicleEnquiry} />}
-        >{informationSections}</AutoDealVehicle> : websiteTemplate ? <CustomerTemplateVehicle template={websiteTemplate} car={car} identity={templateIdentity} gallery={templateGallery} price={templatePrice} registration={registrationDetails} facts={templateFacts} mot={templateMot} actions={templateActions} highlights={templateHighlights} reservation={<ReserveCar key={car.id} car={car}/>} photoRequest={enquiriesEnabled && <VehiclePhotoRequest key={`photos-${car.id}`} onRequest={openVehicleEnquiry}/>} onEnquiry={enquiriesEnabled ? openVehicleEnquiry : undefined}/> : <GraphiteFamilyVehicle identity={templateIdentity} gallery={templateGallery} price={templatePrice} tools={graphiteTools} primaryAction={enquiryAction} bookingAction={vehiclePhoneLayout ? bookingAction : null} registration={registrationDetails} facts={templateFacts} mot={templateMot} actions={templateActions} highlights={templateHighlights} sparse={sparseSummary} reservation={<ReserveCar key={car.id} car={car}/>} photoRequest={enquiriesEnabled && <VehiclePhotoRequest key={`photos-${car.id}`} onRequest={openVehicleEnquiry}/>}/> }
-        {!autoDeal && (modernShowroom ? <ModernShowroomVehicleContent navigation={informationNavigation} contact={templateActions}>{informationSections}</ModernShowroomVehicleContent> : isGraphite ? <GraphiteVehicleContent navigation={informationNavigation}>{informationSections}</GraphiteVehicleContent> : grandTouring ? <GrandTouringVehicleContent navigation={informationNavigation}>{informationSections}</GrandTouringVehicleContent> : <div className="vehicle-details-content min-w-0">{informationNavigation}{informationSections}</div>)}
+        >{informationSections}</AutoDealVehicle> : websiteTemplate ? <CustomerTemplateVehicle template={websiteTemplate} car={car} identity={templateIdentity} gallery={templateGallery} price={templatePrice} registration={registrationDetails} facts={templateFacts} mot={templateMot} actions={abaza ? <div className="az-vehicle-actions">{enquiriesEnabled && <a href="#vehicle-enquiry" onClick={event=>{event.preventDefault();openVehicleEnquiry();}}>Vehicle enquiry</a>}{bookingAction && <Link href={bookingHref}>{dealerConfig.bookViewing.ctaLabel}</Link>}{dealerConfig.partExchange?.enabled && enquiriesEnabled && <Link href={getEnquiryHref('part_exchange',car)}>Part exchange</Link>}{graphiteTools}<button type="button" onClick={()=>window.print()}>Print</button></div> : templateActions} highlights={templateHighlights} reservation={<ReserveCar key={car.id} car={car}/>} photoRequest={enquiriesEnabled && <VehiclePhotoRequest key={`photos-${car.id}`} onRequest={openVehicleEnquiry}/>} onEnquiry={enquiriesEnabled ? openVehicleEnquiry : undefined}/> : <GraphiteFamilyVehicle identity={templateIdentity} gallery={templateGallery} price={templatePrice} tools={graphiteTools} primaryAction={enquiryAction} bookingAction={vehiclePhoneLayout ? bookingAction : null} registration={registrationDetails} facts={templateFacts} mot={templateMot} actions={templateActions} highlights={templateHighlights} sparse={sparseSummary} reservation={<ReserveCar key={car.id} car={car}/>} photoRequest={enquiriesEnabled && <VehiclePhotoRequest key={`photos-${car.id}`} onRequest={openVehicleEnquiry}/>}/> }
+        {abaza && <AbazaVehicleSections key={car.id} sections={[
+          {label:'Vehicle Information',body:<><AbazaFacts car={car} full/><div className="az-record-extras">{registrationDetails}{templateMot}{templateHighlights}{enquiriesEnabled && <VehiclePhotoRequest onRequest={openVehicleEnquiry}/>}</div>{includedItems.length>0 && <p>Included: {includedItems.join(' · ')}</p>}</>},
+          {label:'Technical Specification',body:technicalPanel || <p>Ask the showroom for further specifications.</p>},
+          {label:'Description',body:descriptionPanel || <p>Contact us for more details about this car.</p>},
+          {label:'Features',body:equipmentPanel || <p>Ask us to confirm equipment for this car.</p>}
+        ]}/>}
+        {!autoDeal && (modernShowroom ? <ModernShowroomVehicleContent navigation={informationNavigation} contact={templateActions}>{informationSections}</ModernShowroomVehicleContent> : isGraphite ? <GraphiteVehicleContent navigation={informationNavigation}>{informationSections}</GraphiteVehicleContent> : grandTouring ? <GrandTouringVehicleContent navigation={informationNavigation}>{informationSections}</GrandTouringVehicleContent> : <div className="vehicle-details-content min-w-0">{!abaza && informationNavigation}{informationSections}</div>)}
         {enquiriesEnabled && <details id="vehicle-enquiry" className="vehicle-inline-enquiry vehicle-message-disclosure" open={enquiryExpanded} onToggle={event => setEnquiryExpanded(event.currentTarget.open)}>
           <summary><h2 id="vehicle-enquiry-heading" tabIndex={-1} className="section-heading">{autoDeal ? 'Message the dealership' : quietVehicle ? 'Ask about this car' : 'Message the showroom'}</h2>{!modernShowroom && !autoDeal && <span className="vehicle-enquiry-intro">Ask a question about this {vehicleLabel}</span>}{(modernShowroom || autoDeal) && <span className="gr-vehicle-enquiry-toggle">{enquiryExpanded ? 'Close message' : 'Write a message'}<GraphiteIcon name="chevron-down" /></span>}</summary>
           <div className="vehicle-message-body">

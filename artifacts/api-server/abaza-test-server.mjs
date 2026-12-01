@@ -58,6 +58,11 @@ app.use('/showroom/api', async (req, res) => {
   const url = new URL(upstream + '/api' + path);
   if (path === '/enquiries/availability' && typeof req.query.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(req.query.date)) {
     url.searchParams.set('date', req.query.date);
+  } else if (path === '/mot-mileage-estimate' && typeof req.query.registration === 'string' && /^[A-Z0-9]{2,8}$/i.test(req.query.registration)) {
+    url.searchParams.set('registration', req.query.registration.toUpperCase());
+    url.searchParams.set('identity', 'dvla');
+  } else if (path === '/postcodes/delivery-estimate' && typeof req.query.postcode === 'string' && /^[A-Z0-9 ]{5,9}$/i.test(req.query.postcode)) {
+    url.searchParams.set('postcode', req.query.postcode.trim());
   } else if (cachedMot.test(path)) {
     url.searchParams.set('cacheOnly', 'true');
   } else if (!['/stock', '/features', '/dealer-settings'].includes(path) && !vehicle.test(path)) {
@@ -83,7 +88,7 @@ app.use('/showroom/api', async (req, res) => {
 });
 
 app.get('/', (_req, res) => res.redirect(302, '/showroom/'));
-const pages = /^\/showroom(?:\/(?:stock|contact|warranty|enquire|saved|(?:cars|vehicle|s)\/[a-z0-9-]+))?\/?$/i;
+const pages = /^\/showroom(?:\/(?:stock|contact|warranty|delivery|enquire|saved|(?:cars|vehicle|s)\/[a-z0-9-]+))?\/?$/i;
 app.get(pages, (_req, res) => res.sendFile(indexFile, { cacheControl: false }));
 for (const directory of ['assets', 'brand', 'fonts']) {
   app.use('/' + directory, express.static(publicRoot + directory, { index: false, redirect: false, cacheControl: false }));

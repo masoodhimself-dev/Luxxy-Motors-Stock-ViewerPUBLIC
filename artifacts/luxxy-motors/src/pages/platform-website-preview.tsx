@@ -1,3 +1,4 @@
+import AbazaDelivery from '@/pages/abaza-delivery';
 import { lazy, Suspense, useState, type MouseEvent } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ArrowLeft } from 'lucide-react';
@@ -51,7 +52,7 @@ function PreviewWebsite({ base, showcaseChooser }: PreviewWebsiteProps) {
       setLocation(href);
       return;
     }
-    if (!/^\/(?:(?:stock|contact|warranty|saved|enquire)(?:[/?#]|$)|(?:vehicle|cars|s)\/)/i.test(href)) return;
+    if (!/^\/(?:(?:stock|contact|warranty|delivery|saved|enquire)(?:[/?#]|$)|(?:vehicle|cars|s)\/)/i.test(href)) return;
     event.preventDefault();
     setLocation(href);
   }
@@ -76,6 +77,7 @@ function PreviewWebsite({ base, showcaseChooser }: PreviewWebsiteProps) {
             <Route path="/s/:code" component={CarDetail} />
             {previewEnquiries && <Route path="/enquire" component={Enquire} />}
             <Route path="/contact" component={Contact} />
+            <Route path="/delivery" component={AbazaDelivery} />
             <Route path="/warranty" component={Warranty} />
             <Route path="/saved" component={Saved} />
             <Route><section className="mx-auto max-w-xl px-6 py-16">

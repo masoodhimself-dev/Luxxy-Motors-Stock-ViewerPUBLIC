@@ -9,7 +9,7 @@ import './car-comparison.css';
 
 const stockComparisonKey = 'luxxy.stock-comparison.v1';
 
-function readStockSelection(): string[] {
+export function readStockSelection(): string[] {
   try {
     const value: unknown = JSON.parse(sessionStorage.getItem(stockComparisonKey) ?? '[]');
     return Array.isArray(value)
@@ -32,7 +32,11 @@ export function useComparisonSelection(cars: Car[], rememberStock = false) {
   useEffect(() => {
     if (!rememberStock) return;
     try {
-      sessionStorage.setItem(stockComparisonKey, JSON.stringify(ids));
+      const value = JSON.stringify(ids);
+      if (sessionStorage.getItem(stockComparisonKey) !== value) {
+        sessionStorage.setItem(stockComparisonKey, value);
+        window.dispatchEvent(new Event('stock-comparison-changed'));
+      }
     } catch {
       // Comparison is still usable when storage is disabled.
     }

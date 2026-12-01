@@ -15,9 +15,9 @@ export function CustomerTemplateVehicle({ template, car, identity, gallery, pric
   const more = highlights && <details className="ct-vehicle-highlights"><summary>More about this car</summary>{highlights}</details>;
   if (template === 'abaza') return <div className="ct-vehicle abaza-vehicle" data-template-composition={template}>
     <div className="abaza-gallery">{gallery}</div>
-    <div className="abaza-vehicle-summary"><div>{identity}{registration}</div><div>{price}{mot}</div></div>
     <div className="abaza-vehicle-actions">{actions}{reservation}</div>
-    <div className="ct-vehicle-strip">{facts}</div>{more}{photoRequest}
+    <div className="abaza-vehicle-summary">{identity}{price}</div>
+
   </div>;
   if (template === 'showroom' || template === 'brierfield') return <div className="ct-vehicle ct-vehicle-showroom" data-template-composition={template}><div className="ct-vehicle-identity">{identity}</div><div className="ct-vehicle-retail-grid"><div className="ct-vehicle-photo-column">{gallery}</div><aside>{panel}{more}</aside><div className="ct-vehicle-strip">{facts}</div></div>{photoRequest}</div>;
   if (template === 'grand-touring') return <GrandTouringVehicle identity={identity} gallery={gallery} price={price} registration={registration} facts={facts} mot={mot} actions={actions} highlights={highlights} reservation={reservation} photoRequest={photoRequest}/>;

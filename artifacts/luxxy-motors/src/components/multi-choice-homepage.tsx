@@ -45,6 +45,7 @@ import { AutoDealHomeHero } from './website-templates/auto-deal-home';
 import './website-templates/brierfield.css';
 import { AbazaHomeIntro } from './website-templates/abaza-home';
 import './website-templates/abaza.css';
+import './website-templates/abaza-layout.css';
 import { RegentLaneHero, RegentLaneVisitFeature } from './website-templates/regent-lane-home';
 
 type HomeSettings = DealerConfig & Partial<Pick<DealerSettings, 'testDriveBooking'>>;
@@ -90,17 +91,17 @@ function PartExchangeStart({ id }: { id: string }) {
   </form>;
 }
 
-function StockSearch({ cars, isLoading, error, filters, setFilters, onSearch, autoDeal = false, partExchangeLink = false }: Pick<Props, 'cars' | 'isLoading' | 'error' | 'filters' | 'setFilters' | 'onSearch'> & { autoDeal?: boolean; partExchangeLink?: boolean }) {
+function StockSearch({ cars, isLoading, error, filters, setFilters, onSearch, abaza = false, autoDeal = false, partExchangeLink = false }: Pick<Props, 'cars' | 'isLoading' | 'error' | 'filters' | 'setFilters' | 'onSearch'> & { abaza?: boolean; autoDeal?: boolean; partExchangeLink?: boolean }) {
   const choices = (field: 'make' | 'model') => [...new Set(cars.filter(car => field !== 'model' || car.make === filters.make).map(car => car[field]).filter((value): value is string => Boolean(value)))].sort((a, b) => a.localeCompare(b));
   const makes = choices('make'), models = choices('model');
   const orphanModel = Boolean(filters.model && !filters.make), modelHelpId = useId();
   const savedLabel = isLoading || error ? 'saved choice' : 'not in current stock';
-  const matches = cars.filter(car => (!filters.make || car.make === filters.make) && (!filters.model || car.model === filters.model) && (!filters.maxPrice || (car.price != null && car.price > 0 && car.price <= Number(filters.maxPrice)))).length;
+  const matches = cars.filter(car => (!filters.make || car.make === filters.make) && (!filters.model || car.model === filters.model) && (!abaza || !filters.minPrice || (car.price != null && car.price >= Number(filters.minPrice))) && (!filters.maxPrice || (car.price != null && car.price > 0 && car.price <= Number(filters.maxPrice)))).length;
   const year = filters.year || '';
   const years = autoDeal ? [...new Set(cars.map(car => normaliseStockYear(car.year)).filter(Boolean))].sort((a, b) => Number(b) - Number(a)) : [];
-  const update = (field: 'make' | 'model' | 'maxPrice' | 'bodyType' | 'year', value: string) => setFilters(current => ({ ...current, [field]: value, ...(field === 'make' ? { model: '' } : {}) }));
+  const update = (field: 'make' | 'model' | 'minPrice' | 'maxPrice' | 'bodyType' | 'year', value: string) => setFilters(current => ({ ...current, [field]: value, ...(field === 'make' ? { model: '' } : {}) }));
   const moreSearch = <Link href="/stock" className="mh-search-more">More search options<ArrowRight size={15} aria-hidden="true" /></Link>;
-  return <form className="mh-buy-form" aria-label="Search used cars" onSubmit={event => { event.preventDefault(); if (orphanModel) return; const includeDesktopFields = autoDeal && !window.matchMedia?.('(max-width: 767px)').matches; onSearch({ ...filters, make: filters.make, model: filters.model, maxPrice: filters.maxPrice, minPrice: '', fuel: '', transmission: '', bodyType: includeDesktopFields ? filters.bodyType || '' : '', year: includeDesktopFields ? year : '', search: '', ulez: false, sort: '' }); }}>
+  return <form className="mh-buy-form" aria-label="Search used cars" onSubmit={event => { event.preventDefault(); if (orphanModel) return; const includeDesktopFields = autoDeal && !window.matchMedia?.('(max-width: 767px)').matches; onSearch({ ...filters, make: filters.make, model: filters.model, maxPrice: filters.maxPrice, minPrice: abaza ? filters.minPrice || '' : '', fuel: '', transmission: '', bodyType: includeDesktopFields ? filters.bodyType || '' : '', year: includeDesktopFields ? year : '', search: '', ulez: false, sort: '' }); }}>
     <div className="mh-search-fields">
       {autoDeal && <label className="ad-search-desktop">
         <span>Body type</span>
@@ -115,7 +116,7 @@ function StockSearch({ cars, isLoading, error, filters, setFilters, onSearch, au
       <label>
         <span>Make</span>
         <span className="mh-search-select">
-          <select value={filters.make} onChange={event => update('make', event.target.value)} disabled={isLoading}>
+          <select aria-label={abaza ? "Make" : undefined} value={filters.make} onChange={event => update('make', event.target.value)} disabled={isLoading}>
             <option value="">Any make</option>
             {filters.make && !makes.includes(filters.make) && <option value={filters.make}>{filters.make} ({savedLabel})</option>}
             {makes.map(value => <option key={value}>{value}</option>)}
@@ -126,7 +127,7 @@ function StockSearch({ cars, isLoading, error, filters, setFilters, onSearch, au
       <label>
         <span>Model</span>
         <span className="mh-search-select">
-          <select value={filters.model} onChange={event => update('model', event.target.value)} disabled={isLoading || (!filters.make && !filters.model)} aria-describedby={orphanModel || !filters.make ? modelHelpId : undefined}>
+          <select aria-label={abaza ? "Model" : undefined} value={filters.model} onChange={event => update('model', event.target.value)} disabled={isLoading || (!filters.make && !filters.model)} aria-describedby={orphanModel || !filters.make ? modelHelpId : undefined}>
             <option value="">{!autoDeal && !isLoading && !filters.make && !orphanModel ? 'Pick a make' : 'Any model'}</option>
             {filters.model && !models.includes(filters.model) && <option value={filters.model}>{filters.model} ({orphanModel ? 'choose a make' : savedLabel})</option>}
             {models.map(value => <option key={value}>{value}</option>)}
@@ -145,10 +146,12 @@ function StockSearch({ cars, isLoading, error, filters, setFilters, onSearch, au
           <ChevronDown size={16} aria-hidden="true" />
         </span>
       </label>}
+      {abaza && <label className="mh-search-budget"><span>Minimum price</span><span className="mh-search-select">
+        <select aria-label="Minimum price" value={filters.minPrice || ''} onChange={e=>update('minPrice',e.target.value)} disabled={isLoading}><option value="">No minimum</option>{stockBudgetOptions(cars,filters.minPrice || '').map(price=><option key={price} value={price}>{formatPrice(price)}</option>)}</select><ChevronDown size={16} aria-hidden="true"/></span></label>}
       <label className="mh-search-budget">
         <span>{autoDeal ? 'Max price' : 'Maximum price'}</span>
         <span className="mh-search-select">
-          <select value={filters.maxPrice} onChange={event => update('maxPrice', event.target.value)} disabled={isLoading}>
+          <select aria-label={abaza ? "Maximum price" : undefined} value={filters.maxPrice} onChange={event => update('maxPrice', event.target.value)} disabled={isLoading}>
             <option value="">Any price</option>
             {stockBudgetOptions(cars, filters.maxPrice).map(price => <option key={price} value={price}>{formatPrice(price)}</option>)}
           </select>
@@ -163,7 +166,7 @@ function StockSearch({ cars, isLoading, error, filters, setFilters, onSearch, au
     {partExchangeLink ? <div className="regent-search-links">
       {moreSearch}
       <a href="#part-exchange" className="mh-search-more">Part exchange<ArrowLeftRight size={15} aria-hidden="true" /></a>
-    </div> : moreSearch}
+    </div> : !abaza && moreSearch}
   </form>;
 }
 
@@ -365,7 +368,7 @@ export function DealershipHomepage({ settings, cars: suppliedCars, isLoading, er
   const exploreTypes = regentLane ? stockBodyTypes(featured).slice(0, 4) : [];
   const activeType = exploreTypes.find(type => type.label === exploreType)?.label ?? '';
   const featuredStock = <FeaturedStock
-    cars={activeType ? featured.filter(car => bodyTypeKey(car.bodyType) === bodyTypeKey(activeType)) : featured}
+    cars={abaza ? featured.slice(0,8) : activeType ? featured.filter(car => bodyTypeKey(car.bodyType) === bodyTypeKey(activeType)) : featured}
     isLoading={isLoading} error={error} enabled={featuredEnabled} bodyType={activeType} showSellingPoints={!regentLane}
     categories={!isLoading && !error && exploreTypes.length > 1 && <div className="regent-explore-types" role="group" aria-label="Filter featured cars by body type">
       {['', ...exploreTypes.map(type => type.label)].map(label => <button key={label} type="button" aria-pressed={activeType === label} onClick={() => setExploreType(label)}>{label || 'All cars'}</button>)}
@@ -379,8 +382,12 @@ export function DealershipHomepage({ settings, cars: suppliedCars, isLoading, er
   const reviewsSection = sections.reviews && <MultiHomeReviews reviews={reviews} reviewsUrl={reviewsUrl} heading={settings.presentation?.websiteCopy?.reviewsHeading?.trim() || 'What our customers say'} />;
   return <div className={`multi-home${autoDeal ? ' autodeal-home' : regentLane ? ' regent-lane-home' : ''}`} data-testid="multi-choice-homepage" data-dealership-homepage>
     {abaza ? <>
-      <AbazaHomeIntro dealer={settings.identity.name} photo={photo} cars={heroCars}
-        search={<StockSearch cars={cars} isLoading={isLoading} error={error} filters={filters} setFilters={setFilters} onSearch={onSearch} />} />
+      <AbazaHomeIntro dealer={settings.identity.name} photo={cutout ? undefined : configuredPhoto || undefined} cars={heroCars}
+        search={<StockSearch abaza cars={cars} isLoading={isLoading} error={error} filters={filters} setFilters={setFilters} onSearch={onSearch} />} />
+      <section id="about" className="az-welcome"><img src={getThumbnailUrl(heroCars.find(car=>getThumbnailUrl(car))) || "/brand/abaza/photos/about.webp"} alt="" loading="lazy"/>
+        <div><h2>Welcome to {settings.identity.name}</h2><p>{city ? 'Explore our used cars in '+city+'.' : 'Explore our used cars.'} Browse photographs, specifications and vehicle histories, or get in touch to arrange a viewing.</p>
+        {reasons.slice(0,3).map(reason=><div key={reason.title}><h3>{reason.title}</h3><p>{reason.text}</p></div>)}<Link href="/contact">Contact the showroom</Link></div></section>
+      {(reviews.length > 0 || reviewsUrl) && <div className="mh-container">{reviewsSection}</div>}
       {!error && makes.length > 0 && <div className="mh-container abaza-makes"><FindByMake makes={makes} heading="Search manufacturers" initialCount={8} darkLogos /></div>}
       {showroomServices.length > 0 && <nav className="abaza-services" aria-label="Showroom services">{showroomServices.map(service => <Link href={service.href} key={service.href}>
         <img src={'/brand/abaza/photos/' + service.photo + '.webp'} alt="" loading="lazy" width="960" height="540" /><span>{service.title}</span>
@@ -435,7 +442,7 @@ export function DealershipHomepage({ settings, cars: suppliedCars, isLoading, er
     </>}
     <div className="mh-container" id={showReassurance ? undefined : "about"}>
       {!regentLane && !autoDeal && !abaza && !error && makes.length > 0 && <FindByMake makes={makes} />}
-      {showReassurance && <section id="about" className="mh-section mh-reasons" aria-labelledby="home-reassurance-heading">
+      {!abaza && showReassurance && <section id="about" className="mh-section mh-reasons" aria-labelledby="home-reassurance-heading">
         {abaza && <img className="abaza-about-photo" src="/brand/abaza/photos/about.webp" width="961" height="497" loading="lazy" alt="" />}
         <h2 id="home-reassurance-heading" tabIndex={-1}>Buying from {settings.identity.name}</h2>
         {reasons.length > 0 && <ul className="mh-reasons-grid" aria-label="Reasons to choose us">{reasons.map(({ title, text, Icon }) => <li key={title}>
@@ -443,20 +450,20 @@ export function DealershipHomepage({ settings, cars: suppliedCars, isLoading, er
         </li>)}</ul>}
         {trustItems.length > 0 && <ul className="mh-trust-items" aria-label="Dealership details">{trustItems.map(item => <li key={item}><CircleCheck size={18} aria-hidden="true" />{item}</li>)}</ul>}
       </section>}
-      {!regentLane && reviewsSection}
+      {!abaza && !regentLane && reviewsSection}
     </div>
     {regentLane && <>
       {sections.visit && <RegentLaneVisitFeature car={heroCars.find(car => car.inventoryStatus !== 'reserved' && Boolean(getThumbnailUrl(car)))} canBook={canBook && publicEnquiriesEnabled} city={city || undefined} />}
       {(reviews.length > 0 || reviewsUrl) && reviewsSection && <div className="regent-review-band"><div className="mh-container">{reviewsSection}</div></div>}
     </>}
-    {sections.partExchange && <section id="part-exchange" className="mh-px-strip"><div className="mh-container mh-px-strip-layout"><div><h2 id="part-exchange-heading" tabIndex={-1}>Part exchange</h2><p>Find your car by registration and ask us for a valuation.</p></div><PartExchangeStart id="strip" /></div></section>}
+    {!abaza && sections.partExchange && <section id="part-exchange" className="mh-px-strip"><div className="mh-container mh-px-strip-layout"><div><h2 id="part-exchange-heading" tabIndex={-1}>Part exchange</h2><p>Find your car by registration and ask us for a valuation.</p></div><PartExchangeStart id="strip" /></div></section>}
     <div className="mh-container">
-      {!brierfield && (!regentLane || !featuredEnabled) && !error && types.length > 0 && <section className="mh-section mh-body-types" aria-labelledby="mh-body-heading"><h2 id="mh-body-heading">Browse by body type</h2><div className="mh-body-grid">{types.map(type => <Link key={type.label} href={`/stock?bodyType=${encodeURIComponent(type.label)}`} aria-label={type.label}><MultiBodyShape type={type.label} /><span>{type.label}</span></Link>)}</div></section>}
+      {!abaza && !brierfield && (!regentLane || !featuredEnabled) && !error && types.length > 0 && <section className="mh-section mh-body-types" aria-labelledby="mh-body-heading"><h2 id="mh-body-heading">Browse by body type</h2><div className="mh-body-grid">{types.map(type => <Link key={type.label} href={`/stock?bodyType=${encodeURIComponent(type.label)}`} aria-label={type.label}><MultiBodyShape type={type.label} /><span>{type.label}</span></Link>)}</div></section>}
       {!regentLane && !brierfield && !abaza && featuredStock}
-      <AiCarFinder cars={cars} collapsible />
-      <section className="mh-section mh-faqs" aria-labelledby="mh-faq-heading"><h2 id="mh-faq-heading">Buying and visiting</h2>{faqs.map(faq => <details key={faq.question} id={faq.id} ref={faq.id === 'delivery' ? deliveryFaq : undefined}><summary>{faq.question}<ChevronDown size={20} aria-hidden="true" /></summary><div><p>{faq.answer}</p>{faq.id === 'delivery' && settings.deliveryPricing?.enabled && <DeliveryEstimator expanded customerEnquiries={publicEnquiriesEnabled} />}<a href={faq.href} className="mh-text-link">{faq.label}<ArrowRight size={16} /></a></div></details>)}</section>
-      {sections.visit && <MultiHomeVisit settings={settings} />}
-      <section id="contact" className="mh-section mh-contact" aria-labelledby="mh-contact-heading"><h2 id="mh-contact-heading">Contact us</h2><div className="mh-contact-grid">{phone && <a href={phone} onClick={() => recordContactIntent({ channel: 'call', source: 'homepage' })}><Phone size={20} aria-hidden="true" /><span>Call the showroom<strong>{formatPhoneDisplay(settings.contact.phone!)}</strong></span></a>}{settings.contact.email && <a href={`mailto:${settings.contact.email}`}><Mail size={20} aria-hidden="true" /><span>Email<strong>{settings.contact.email}</strong></span></a>}{whatsapp && <a href={whatsapp} target="_blank" rel="noopener noreferrer" onClick={() => recordContactIntent({ channel: 'whatsapp', source: 'homepage' })}><SiWhatsapp size={20} aria-hidden="true" /><span>Message us<strong>WhatsApp</strong></span></a>}{!phone && !settings.contact.email && !whatsapp && <Link className="mh-button" href="/contact">Contact the dealership</Link>}</div></section>
+      {!abaza && <AiCarFinder cars={cars} collapsible />}
+      <section className="mh-section mh-faqs" aria-labelledby="mh-faq-heading"><h2 id="mh-faq-heading">Buying and visiting</h2>{faqs.map(faq => <details key={faq.question} id={faq.id} ref={faq.id === 'delivery' ? deliveryFaq : undefined}><summary>{faq.question}<ChevronDown size={20} aria-hidden="true" /></summary><div><p>{faq.answer}</p>{faq.id === 'delivery' && settings.deliveryPricing?.enabled && <DeliveryEstimator expanded customerEnquiries={publicEnquiriesEnabled} />}{faq.href.startsWith("#") ? <a href={abaza ? "#contact" : faq.href} className="mh-text-link">{faq.label}<ArrowRight size={16}/></a> : <Link href={abaza && faq.id === "delivery" ? "/delivery" : faq.href} className="mh-text-link">{faq.label}<ArrowRight size={16}/></Link>}</div></details>)}</section>
+      {!abaza && sections.visit && <MultiHomeVisit settings={settings} />}
+      {!abaza && <section id="contact" className="mh-section mh-contact" aria-labelledby="mh-contact-heading"><h2 id="mh-contact-heading">Contact us</h2><div className="mh-contact-grid">{phone && <a href={phone} onClick={() => recordContactIntent({ channel: 'call', source: 'homepage' })}><Phone size={20} aria-hidden="true" /><span>Call the showroom<strong>{formatPhoneDisplay(settings.contact.phone!)}</strong></span></a>}{settings.contact.email && <a href={`mailto:${settings.contact.email}`}><Mail size={20} aria-hidden="true" /><span>Email<strong>{settings.contact.email}</strong></span></a>}{whatsapp && <a href={whatsapp} target="_blank" rel="noopener noreferrer" onClick={() => recordContactIntent({ channel: 'whatsapp', source: 'homepage' })}><SiWhatsapp size={20} aria-hidden="true" /><span>Message us<strong>WhatsApp</strong></span></a>}{!phone && !settings.contact.email && !whatsapp && <Link className="mh-button" href="/contact">Contact the dealership</Link>}</div></section>}
     </div>
     {whatsapp && <a className="mh-whatsapp-float" href={whatsapp} target="_blank" rel="noopener noreferrer" aria-label="Chat with us on WhatsApp" onClick={() => recordContactIntent({ channel: 'whatsapp', source: 'homepage' })}>{abaza ? <AbazaSymbol name="whatsapp" /> : <SiWhatsapp size={27} />}</a>}
   </div>;

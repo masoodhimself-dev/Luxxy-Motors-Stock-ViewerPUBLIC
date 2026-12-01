@@ -1,3 +1,4 @@
+import { AbazaFooter } from './website-templates/abaza-chrome';
 import { Link } from "wouter";
 import { PrivacyNoticeLink } from '@/components/privacy-notice-link';
 import type { MultiHomeSettings } from "./multi-home-header";
@@ -55,6 +56,7 @@ export function MultiHomeFooter({
       return [];
     }
   });
+  if (settings.presentation?.websiteTemplate === "abaza") return <AbazaFooter settings={settings} />;
   return (
     <footer
       className="multi-home-footer"

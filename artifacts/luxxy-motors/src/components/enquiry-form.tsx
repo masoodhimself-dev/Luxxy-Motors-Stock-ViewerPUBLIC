@@ -372,7 +372,7 @@ export function EnquiryForm({
   };
 
   if (type === 'viewing') return <Redirect to={testDrivePath} />;
-  if (isPartExchange) return <PartExchangeForm vehicle={vehicle} stockCars={stockCars} />;
+  if (isPartExchange) return <PartExchangeForm vehicle={vehicle} stockCars={stockCars} previewOnly={previewOnly} />;
 
   if (mutation.isSuccess) {
     const confirmation = submittedContact ?? { customerName: customerName.trim(), email: email.trim(), preferredContact, vehicleLabel, hasVehicle: Boolean(vehicle) };
@@ -602,7 +602,7 @@ export function EnquiryForm({
         </div>
       )}
       <div className="customer-enquiry-submit space-y-4">
-        {previewOnly && <p className="customer-preview-note">Private preview. Sending enquiries is disabled.</p>}
+        {previewOnly && <p className="customer-preview-note">{import.meta.env.VITE_ABAZA_TEST_SITE === 'true' ? 'Test showroom.' : 'Private preview.'} Sending enquiries is disabled.</p>}
         <Button key="submit-enquiry" type="submit" size="lg" disabled={previewOnly || mutation.isPending || pendingRequests.length > 0} className="group min-h-12 w-full rounded-md font-display text-[13px] font-semibold tracking-normal shadow-none transition-all" aria-describedby={privacyNoticeId} data-testid="button-submit-enquiry">
           {mutation.isPending ? 'Sending enquiry…' : presentation === 'contact' ? 'Send message' : 'Send enquiry'}
           {!mutation.isPending && presentation !== 'contact' && !compact && <ArrowRight className="ml-3 h-4 w-4 transition-transform group-hover:translate-x-1" />}

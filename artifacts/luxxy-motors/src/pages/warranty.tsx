@@ -1,3 +1,4 @@
+import { EnquiryForm } from '@/components/enquiry-form';
 import { AbazaPageTitle, useAbazaDesign } from '@/components/website-templates/abaza-assets';
 import { customerDefaultCopy, websiteText } from "@/lib/website-content";
 import './warranty.css';
@@ -51,12 +52,18 @@ export default function Warranty() {
     description: `Ask ${settings.identity.name} about warranty options for your chosen vehicle, policy terms and how to get help.`,
   });
 
+  const policyDetails = <details open={abaza || isModernShowroom(settings.presentation) || undefined} className="warranty-policy-checklist border-y border-border py-3">
+            <summary className="flex min-h-12 cursor-pointer items-center justify-between gap-4 text-sm font-semibold">{websiteText(settings, 'warrantyDetailsHeading')}<span aria-hidden="true">+</span></summary>
+            <p className="pb-4 text-sm leading-6 text-muted-foreground">{websiteText(settings, 'warrantyDetailsIntroduction')}</p>
+            <dl className="grid min-w-0 gap-x-10 sm:grid-cols-2">{policyQuestions.map(([label, question]) => <div key={label} className="border-t border-border py-4"><dt className="text-sm font-semibold">{label}</dt><dd className="mt-1 text-sm leading-6 text-muted-foreground">{question}</dd></div>)}</dl>
+          </details>;
   return (
     <div className="friendly-page friendly-warranty luxxy-shell bg-background pb-14 sm:pb-20">
+      {abaza && <AbazaPageTitle kind="warranty" title={title} />}
       <div className="container mx-auto px-4 pt-5 sm:px-6 sm:pt-8 lg:px-8">
-        <Link href="/" className="inline-flex min-h-11 items-center gap-2 text-xs font-medium text-muted-foreground hover:text-primary">
+        {!abaza && <Link href="/" className="inline-flex min-h-11 items-center gap-2 text-xs font-medium text-muted-foreground hover:text-primary">
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />Back to showroom
-        </Link>
+        </Link>}
 
         {settingsLoading ? (
           <div role="status" aria-busy="true" className="py-14 text-sm text-muted-foreground">Loading warranty information…</div>
@@ -72,10 +79,11 @@ export default function Warranty() {
             </div>
           </section>
         ) : <>
-          {abaza && <AbazaPageTitle kind="warranty" title={title} />}
+
           <header className="warranty-introduction friendly-banner grid items-start gap-7 py-7 sm:py-10 lg:grid-cols-2 lg:gap-14">
             <div className="min-w-0">
               {eyebrow && <p className="luxxy-kicker mb-3">{eyebrow}</p>}
+              {abaza && <h2>Warranty cover</h2>}
               {!abaza && <h1 className="max-w-lg font-display text-3xl font-semibold leading-tight tracking-tight sm:text-4xl lg:text-[2.75rem]">{title}</h1>}
               <p className="mt-5 max-w-lg whitespace-pre-line text-base leading-7 text-muted-foreground">{warrantySummary(settings)}</p>
               <section className="mt-6 border-t border-border pt-4 text-sm leading-6 text-muted-foreground" aria-labelledby="warranty-help-heading">
@@ -86,6 +94,7 @@ export default function Warranty() {
                 </Button>
               </section>
             </div>
+            {abaza && policyDetails}
             <section className="warranty-enquiry-panel min-w-0 rounded-xl border border-border bg-card p-5 sm:p-7" aria-labelledby="warranty-enquiry-heading">
               <h2 id="warranty-enquiry-heading" className="mb-5 font-display text-xl font-semibold tracking-tight">{websiteText(settings, "warrantyEnquiryHeading")}</h2>
               <label htmlFor="warranty-vehicle" className="field-label">Which car are you asking about? <span className="font-normal text-muted-foreground">(optional)</span></label>
@@ -96,7 +105,7 @@ export default function Warranty() {
               <p id="warranty-vehicle-help" className="mt-3 text-xs leading-6 text-muted-foreground" role={stockLoading ? 'status' : stockError || unavailableVehicle ? 'alert' : undefined}>
                 {stockLoading ? 'Loading current stock. You can still send a warranty enquiry.' : stockError ? 'We couldn’t load the vehicle list. You can still ask a warranty question.' : unavailableVehicle ? 'That car is no longer listed. Tell us which vehicle you mean in your enquiry.' : 'Ask us what’s covered for this car.'}
               </p>
-              <Button asChild className="mt-5 w-full"><Link href={publicEnquiriesEnabled ? warrantyEnquiry : '/contact'} data-testid="warranty-enquiry-link">{vehicle ? 'Ask about this car’s warranty' : enquiryActionLabel}<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link></Button>
+              {abaza && publicEnquiriesEnabled ? <EnquiryForm key={vehicleId} embedded vehicle={vehicle} initialMessage="Could you tell me what warranty is included and what it covers?"/> : <Button asChild className="mt-5 w-full"><Link href={publicEnquiriesEnabled ? warrantyEnquiry : '/contact'} data-testid="warranty-enquiry-link">{vehicle ? 'Ask about this car’s warranty' : enquiryActionLabel}<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link></Button>}
               <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1">
                 {phoneHref && <a href={phoneHref} className="text-link inline-flex min-h-11 items-center gap-2"><Phone className="h-4 w-4" aria-hidden="true" />{formatPhoneDisplay(settings.contact.phone!)}</a>}
                 {whatsappHref && <a href={whatsappHref} target="_blank" rel="noopener noreferrer" data-testid="warranty-whatsapp" className="text-link inline-flex min-h-11 items-center gap-2"><MessageCircle className="h-4 w-4" aria-hidden="true" />WhatsApp</a>}
@@ -104,11 +113,7 @@ export default function Warranty() {
             </section>
           </header>
 
-          <details open={isModernShowroom(settings.presentation) || undefined} className="warranty-policy-checklist border-y border-border py-3">
-            <summary className="flex min-h-12 cursor-pointer items-center justify-between gap-4 text-sm font-semibold">{websiteText(settings, 'warrantyDetailsHeading')}<span aria-hidden="true">+</span></summary>
-            <p className="pb-4 text-sm leading-6 text-muted-foreground">{websiteText(settings, 'warrantyDetailsIntroduction')}</p>
-            <dl className="grid min-w-0 gap-x-10 sm:grid-cols-2">{policyQuestions.map(([label, question]) => <div key={label} className="border-t border-border py-4"><dt className="text-sm font-semibold">{label}</dt><dd className="mt-1 text-sm leading-6 text-muted-foreground">{question}</dd></div>)}</dl>
-          </details>
+          {!abaza && policyDetails}
         </>}
       </div>
     </div>

@@ -1,3 +1,4 @@
+import { AbazaPageTitle } from './website-templates/abaza-assets';
 import { MotMileageEstimate } from './mot-mileage-estimate';
 import { supportsPrivateEnquiryPreview } from '@workspace/vehicle-meta/website-templates';
 import { privateWebsitePreviewDetails } from '@/lib/private-website-preview';
@@ -471,8 +472,9 @@ export function TestDriveBooking({
 
   return (
     <div className="booking-page bg-background px-4 pb-14 pt-5 sm:px-6 sm:py-10">
+      {settings.presentation?.websiteTemplate==='abaza' && <AbazaPageTitle kind="booking" title={bookingTitle}/>}
       <div className="booking-shell mx-auto">
-        <Link
+        {settings.presentation?.websiteTemplate!=='abaza' && <><Link
           href={currentCar ? vehicleDetailPath(currentCar) : "/stock"}
           className="inline-flex min-h-11 items-center gap-2 text-sm text-muted-foreground hover:text-primary"
         >
@@ -487,8 +489,9 @@ export function TestDriveBooking({
           <p className="mt-3 max-w-lg text-base leading-7 text-muted-foreground">
             {websiteText(settings, "viewingDescription")}
           </p>
-        </header>
-        {previewOnly && <p className="customer-preview-note">Private preview. You can choose a car and time here. Booking confirmation is disabled.</p>}
+        </header></>}
+        {settings.presentation?.websiteTemplate==='abaza' && <p className="az-service-intro">{websiteText(settings,'viewingDescription')}</p>}
+        {previewOnly && <p className="customer-preview-note">{import.meta.env.VITE_ABAZA_TEST_SITE === 'true' ? 'Test showroom.' : 'Private preview.'} You can choose a car and time here. Booking confirmation is disabled.</p>}
         {vehicle?.inventoryStatus === "reserved" && <p role="status" className="mb-4">
           {vehicleDisplayTitle(vehicle)} is reserved. <Link className="underline" href={`/enquire?type=general&vehicleId=${encodeURIComponent(vehicle.id)}`}>Ask about availability</Link> or choose another car below.
         </p>}

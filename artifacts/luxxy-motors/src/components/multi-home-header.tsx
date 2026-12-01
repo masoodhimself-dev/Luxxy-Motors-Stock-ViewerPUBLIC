@@ -1,3 +1,4 @@
+import { AbazaHeader } from './website-templates/abaza-chrome';
 import { AbazaSymbol } from '@/components/website-templates/abaza-assets';
 import { forwardRef, useEffect, useState, type MouseEvent } from "react";
 import { Link } from "wouter";
@@ -80,6 +81,7 @@ export const MultiHomeHeader = forwardRef<
     setDrawerOpen(false);
     setServicesOpen(false);
   }
+  if (abaza) return <AbazaHeader headerRef={ref} settings={settings} logo={fittedLogo} book={testDriveHref} enquiries={enquiriesEnabled} saved={savedCount} />;
   return (
     <header ref={ref} data-site-header className="multi-home-header">
       <div className="multi-home-header__inner">

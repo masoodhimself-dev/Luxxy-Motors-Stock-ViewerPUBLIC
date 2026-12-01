@@ -7,7 +7,7 @@ import { CustomerTemplateVehicle } from './vehicle-template';
 vi.mock('@/components/vehicle-call', () => ({ VehicleCall: () => <button type="button">Call us</button> }));
 const show = (car: Car) => render(<CustomerTemplateVehicle template="panorama" car={car} identity={<h1>Test vehicle</h1>} gallery={<Gallery customerView hideInlineThumbnails images={car.images} heroImage={car.heroImage}/>} price={<p>Ask for price</p>} registration={null} facts={null} mot={null} actions={null} highlights={null} reservation={null} photoRequest={null}/>);
 
-it.each(['showroom', 'brierfield', 'abaza'] as const)('reads the %s gallery, price and reply action before the specifications', template => {
+it.each(['showroom', 'brierfield'] as const)('reads the %s gallery, price and reply action before the specifications', template => {
   render(<CustomerTemplateVehicle template={template} car={{ id: 'showroom-order' } as Car} identity={<h1>Test vehicle</h1>} gallery={<div role="region" aria-label="Car photographs"/>} price={<p>£10,000</p>} actions={<button>Ask about this car</button>} facts={<dl><dt>Mileage</dt><dd>50,000 miles</dd></dl>} registration={null} mot={null} highlights={null} reservation={null} photoRequest={null}/>);
   const gallery = screen.getByRole('region', { name: 'Car photographs' }), price = screen.getByText('£10,000'), action = screen.getByRole('button', { name: 'Ask about this car' }), mileage = screen.getByText('50,000 miles');
   expect(gallery.compareDocumentPosition(price) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -53,4 +53,12 @@ it('does not create a second gallery from a duplicate of the only photograph', (
   expect(container.querySelector('.ct-vehicle-companion')).toBeNull();
   expect(screen.getByText('1 / 1')).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'View photo' })).toBeInTheDocument();
+});
+
+it('places Abaza vehicle actions directly below the gallery and above the title and price', () => {
+  render(<CustomerTemplateVehicle template="abaza" car={{id:'order'} as Car} identity={<h1>Vehicle title</h1>} gallery={<div role="region" aria-label="Gallery"/>} price={<p>£9,000</p>} actions={<button>Vehicle enquiry</button>} facts={null} registration={null} mot={null} highlights={null} reservation={null} photoRequest={null}/>);
+  const action = screen.getByRole('button', {name:'Vehicle enquiry'});
+  expect(screen.getByRole('region').compareDocumentPosition(action) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(action.compareDocumentPosition(screen.getByRole('heading')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(screen.getByText('£9,000')).toBeVisible();
 });

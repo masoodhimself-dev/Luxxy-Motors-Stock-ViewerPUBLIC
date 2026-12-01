@@ -109,15 +109,16 @@ export default function Enquire() {
 
   return (
     <div className={`friendly-page friendly-enquire luxxy-shell min-h-screen bg-background pb-20 pt-4 sm:pt-8 md:pt-12 ${isPartExchange ? 'friendly-part-exchange' : 'friendly-message'}${graphite ? ` gr-enquire${isPartExchange ? ' gr-part-exchange' : ''}` : ''}`}>
+        {abaza && <AbazaPageTitle kind={isPartExchange ? 'part-exchange' : 'enquiry'} title={copy.title} />}
       <div className="container enquiry-page-container mx-auto px-4 sm:px-6 lg:px-8">
-        <Link
+        {!abaza && <Link
           href={isCarMessage ? vehicleDetailPath(vehicle!) : '/'}
           className="enquiry-back-link inline-flex min-h-11 items-center gap-3 font-display text-[12px] font-normal text-primary transition-colors hover:text-accent group"
         >
           <ArrowLeft className="h-4 w-4 group-hover:-translate-x-1 transition-transform" />
           {isCarMessage ? 'Back to car' : 'Back to showroom'}
-        </Link>
-        {abaza && <AbazaPageTitle kind={isPartExchange ? 'part-exchange' : 'enquiry'} title={copy.title} />}
+        </Link>}
+
         <div className={`enquiry-page-layout mt-3 grid items-start gap-5 sm:mt-5 sm:gap-6 xl:gap-12 ${isPartExchange ? "part-exchange-page-layout" : "lg:grid-cols-[320px_minmax(0,1fr)]"}`}>
           <section className="enquiry-introduction flex flex-col">
             <div className="friendly-banner">

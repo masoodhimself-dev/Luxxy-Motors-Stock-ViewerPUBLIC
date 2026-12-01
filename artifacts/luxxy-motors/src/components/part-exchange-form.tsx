@@ -33,7 +33,7 @@ type MessageDraft = { text: string; source: string; edited: boolean };
 const emptyMessage: MessageDraft = { text: '', source: '', edited: false };
 const phoneValid = (value: string) => /^\+?\d{7,15}$/.test(value.replace(/[\s().\-/]/g, ''));
 
-export function PartExchangeForm({ vehicle, stockCars }: { vehicle?: Car; stockCars: Car[] }) {
+export function PartExchangeForm({ vehicle, stockCars, previewOnly = false }: { vehicle?: Car; stockCars: Car[]; previewOnly?: boolean }) {
   const { settings } = useDealerSettings();
   const features = useDealerFeatures();
   const mutation = useCreateEnquiry();
@@ -153,7 +153,7 @@ export function PartExchangeForm({ vehicle, stockCars }: { vehicle?: Car; stockC
     if (step === 0) { setStep(1); setFurthestStep(1); return; }
     const phoneInput = event.currentTarget.elements.namedItem('partExchangePhone') as HTMLInputElement;
     if (!phoneValid(details.phone)) { phoneInput.setCustomValidity('Enter a valid phone number with 7–15 digits.'); phoneInput.reportValidity(); return; }
-    if (!ready || !reviewed) return;
+    if (previewOnly || !ready || !reviewed) return;
     const customerName = details.name.trim();
     if (customerName.length < 2) {
       setNameError('Enter your name using at least two characters.');
@@ -181,6 +181,7 @@ export function PartExchangeForm({ vehicle, stockCars }: { vehicle?: Car; stockC
   if (!settings.partExchange?.enabled || !features.enabled('partExchange')) return <FeatureUnavailable title="Online part-exchange requests are currently unavailable" loading={features.isLoading} error={features.isError} retry={() => void features.refetch()} />;
 
   return <form onSubmit={submit} className="part-exchange-form space-y-6" data-testid="form-part-exchange">
+    {previewOnly && <p className="customer-preview-note">{import.meta.env.VITE_ABAZA_TEST_SITE === "true" ? "Test showroom." : "Private preview."} Sending a valuation request is disabled.</p>}
     {draftRestored && <div className="part-exchange-draft-notice" role="status"><p>{hasCurrentCar ? 'Your unfinished part-exchange answers were restored.' : 'Your unfinished part-exchange enquiry was restored. Find your car again to check its details, or choose manual entry.'}</p><button type="button" className="text-link min-h-11" onClick={discardDraft}>Discard draft</button></div>}
     <fieldset disabled={mutation.isPending} className="min-w-0 space-y-6"><legend className="sr-only">Part-exchange enquiry</legend>
       <nav className="part-exchange-steps" aria-label="Part-exchange steps">{steps.map((label, index) => <button key={label} type="button" disabled={!canVisitStep(index)} aria-current={step === index ? 'step' : undefined} onClick={event => { if (index <= step || event.currentTarget.form?.reportValidity()) setStep(index); }}><span>{index + 1}</span>{label}</button>)}</nav>
@@ -266,7 +267,7 @@ export function PartExchangeForm({ vehicle, stockCars }: { vehicle?: Car; stockC
         <p className="text-xs text-muted-foreground">We’ll call during opening hours to talk through what your car could be worth. Any offer depends on seeing your car.</p>
         {mutation.isError && <p role="alert">We couldn’t confirm receipt. Your answers are still here. Please contact the showroom before sending again so we can check whether your enquiry arrived.</p>}
       </div>}
-      {hasCurrentCar && <div className="part-exchange-actions">{step > 0 && <Button type="button" variant="ghost" onClick={() => setStep(step - 1)}><ArrowLeft className="h-4 w-4" aria-hidden="true" />Back</Button>}<Button type="submit" disabled={mutation.isPending || !carDetailsReady || (step === 1 && !ready)} data-testid="button-part-exchange-continue">{step === 1 ? <><MessageSquare className="h-4 w-4" aria-hidden="true" />{mutation.isPending ? 'Sending details…' : 'Ask for a part-exchange quote'}</> : <>Continue<ArrowRight className="h-4 w-4" aria-hidden="true" /></>}</Button></div>}
+      {hasCurrentCar && <div className="part-exchange-actions">{step > 0 && <Button type="button" variant="ghost" onClick={() => setStep(step - 1)}><ArrowLeft className="h-4 w-4" aria-hidden="true" />Back</Button>}<Button type="submit" disabled={mutation.isPending || !carDetailsReady || (step === 1 && (!ready || previewOnly))} data-testid="button-part-exchange-continue">{step === 1 ? <><MessageSquare className="h-4 w-4" aria-hidden="true" />{mutation.isPending ? 'Sending details…' : 'Ask for a part-exchange quote'}</> : <>Continue<ArrowRight className="h-4 w-4" aria-hidden="true" /></>}</Button></div>}
     </fieldset>
     {hasCurrentCar && <p className="part-exchange-draft-help">Unsent answers are kept in this browser tab for 30 minutes.</p>}
   </form>;

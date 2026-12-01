@@ -8,6 +8,7 @@ import { MultiStockFilters } from '@/components/multi-stock-filters';
 import { StockSearchRecovery } from '@/components/stock-search-recovery';
 import { StockAlertOffer } from '@/components/stock-alert-signup';
 import { StockPromiseAd } from '@/components/stock-promise-ad';
+import { AbazaStock } from '@/components/website-templates/abaza-stock';
 import { useStockSearch } from '@/features/stock-search/use-stock-search';
 import { applyStockFilters } from '@/features/stock-search/apply-filters';
 import { createStockFilters } from '@/features/stock-search/url';
@@ -426,8 +427,8 @@ export default function Home({ browseStock = false }: { browseStock?: boolean })
   const homeTemplate = selectedWebsiteTemplate(dealerConfig.presentation);
   const Homepage = modernShowroom ? ModernShowroomHomepage : homeTemplate === null ? GraphiteHomepage : DealershipHomepage;
   if (!browseStock && location === '/') return <Homepage settings={dealerConfig} cars={publicCars} isLoading={isLoading} error={error} publicEnquiriesEnabled={publicEnquiriesEnabled} filters={filters} setFilters={setFilters} onSearch={next => {
-    const queryKeys = homeTemplate === 'autodeal' ? ['make', 'model', 'maxPrice', 'bodyType', 'year'] as const : ['make', 'model', 'maxPrice'] as const;
-    const count = homeTemplate === 'autodeal' ? applyStockFilters(publicCars, { ...createStockFilters(), ...next }).items.length
+    const queryKeys = homeTemplate === 'autodeal' ? ['make', 'model', 'maxPrice', 'bodyType', 'year'] as const : homeTemplate === 'abaza' ? ['make','model','minPrice','maxPrice'] as const : ['make', 'model', 'maxPrice'] as const;
+    const count = homeTemplate === 'autodeal' || homeTemplate === 'abaza' ? applyStockFilters(publicCars, { ...createStockFilters(), ...next }).items.length
       : publicCars.filter(car => (!next.make || car.make === next.make) && (!next.model || car.model === next.model) && (!next.maxPrice || (car.price != null && car.price > 0 && car.price <= Number(next.maxPrice)))).length;
     setFilters(next);
     saveBrowseSession({ filters: next, showAll: true, scrollY: 0 });
@@ -502,6 +503,10 @@ export default function Home({ browseStock = false }: { browseStock?: boolean })
     </CollapsibleContent>
   </Collapsible>;
 
+  if (browseStock && stockTemplate === 'abaza') return <AbazaStock cars={publicCars} results={filteredCars} filters={stockSearch.filters} onChange={stockSearch.onChange} clear={stockSearch.clear} location={[dealerConfig.address?.city,dealerConfig.address?.region].filter(Boolean).join(', ')} dealer={dealerConfig.identity.name} error={error} retry={retryStock} view={selectedStockView || 'compact'} setView={setStockView} compare={car=>({selected:comparison.selectedIds.includes(car.id),disabled:comparison.selectedIds.length>=MAX_COMPARISON_CARS && !comparison.selectedIds.includes(car.id),toggle:()=>comparison.toggle(car.id)})}>
+    {!error && <CarComparisonTray cars={comparison.comparedCars} onRemove={comparison.toggle} onClear={comparison.clear} onCompare={()=>{comparisonShare.reset();comparison.setOpen(true);}}/>}
+    <CarComparison cars={comparison.comparedCars} open={comparison.open && comparison.comparedCars.length>=2 && !error} onOpenChange={comparison.setOpen} onShare={ids=>void comparisonShare.share(ids)} shareStatus={comparisonShare.shareStatus} copyLink={comparisonShare.copyLink} returnSource="stock"/>
+  </AbazaStock>;
   const FullTemplateStock = modernShowroom ? ModernShowroomStockPage : stockTemplate === null ? GraphiteStockPage : GrandTouringStockPage;
   if (browseStock && (stockTemplate === null || stockTemplate === 'grand-touring')) return <FullTemplateStock
     title={websiteText(dealerConfig, 'stockTitle')}
