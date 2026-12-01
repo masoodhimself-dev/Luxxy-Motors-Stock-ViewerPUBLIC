@@ -25,4 +25,5 @@ export const DealerPresentationWebsiteTemplate = {
   panorama: 'panorama',
   'regent-lane': 'regent-lane',
   borz: 'borz',
+  brierfield: 'brierfield',
 } as const;

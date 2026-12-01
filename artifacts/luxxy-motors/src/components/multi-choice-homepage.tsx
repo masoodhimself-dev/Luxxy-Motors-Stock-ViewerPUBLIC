@@ -41,6 +41,7 @@ import { selectedWebsiteTemplate } from '@/lib/website-template';
 import { CustomerTemplateHomeHero } from './website-templates/home-hero';
 import { GrandTouringHomepage } from './website-templates/grand-touring-home';
 import { AutoDealHomeHero } from './website-templates/auto-deal-home';
+import './website-templates/brierfield.css';
 import { RegentLaneHero, RegentLaneVisitFeature } from './website-templates/regent-lane-home';
 
 type HomeSettings = DealerConfig & Partial<Pick<DealerSettings, 'testDriveBooking'>>;
@@ -332,6 +333,7 @@ export function DealershipHomepage({ settings, cars: suppliedCars, isLoading, er
     { question: 'Where can I see the car?', answer: location.isSample || !location.lines.length ? 'Contact us to confirm the showroom address and arrange your visit.' : `${settings.identity.name} is at ${location.lines.join(', ')}. Check our opening times and confirm your visit before travelling.`, href: sections.visit ? '#find-us' : '/contact', label: 'Plan your visit' },
   ];
   const template = selectedWebsiteTemplate(settings.presentation);
+  const brierfield = template === 'brierfield';
   const autoDeal = template === 'autodeal';
   const regentLane = template === 'regent-lane';
   const autoDealHeadline = customerDefaultCopy(headline, city ? `Used cars in ${city}` : 'Used cars for sale', ['Used cars for sale']);
@@ -365,9 +367,46 @@ export function DealershipHomepage({ settings, cars: suppliedCars, isLoading, er
       {['', ...exploreTypes.map(type => type.label)].map(label => <button key={label} type="button" aria-pressed={activeType === label} onClick={() => setExploreType(label)}>{label || 'All cars'}</button>)}
     </div>}
     heading={regentLane ? customerDefaultCopy(featuredHeading, 'Explore our cars', ['Featured cars']) : featuredHeading} />;
+  const brierfieldServices = brierfield ? [
+    ...(canBook && publicEnquiriesEnabled ? [{ title: 'Viewings', label: 'Arrange a visit', href: '/enquire?type=viewing' }] : []),
+    ...(sections.warranty ? [{ title: 'Warranty', label: 'Explore warranty', href: '/warranty' }] : []),
+    ...(sections.partExchange && publicEnquiriesEnabled ? [{ title: 'Part exchange', label: 'Start a valuation', href: '/enquire?type=part_exchange' }] : []),
+  ] : [];
   const reviewsSection = sections.reviews && <MultiHomeReviews reviews={reviews} reviewsUrl={reviewsUrl} heading={settings.presentation?.websiteCopy?.reviewsHeading?.trim() || 'What our customers say'} />;
   return <div className={`multi-home${autoDeal ? ' autodeal-home' : regentLane ? ' regent-lane-home' : ''}`} data-testid="multi-choice-homepage" data-dealership-homepage>
-    {regentLane ? <RegentLaneHero
+    {brierfield ? <>
+      <section className="bf-hero" aria-labelledby="home-heading">
+        {photo && <img className="bf-hero-photo" src={photo} alt="" fetchPriority="high" />}
+        <div className="mh-container bf-hero-copy">
+          <p className="bf-place">{city ? `Used cars in ${city}` : 'Used cars'}</p>
+          <h1 id="home-heading" tabIndex={-1}>{settings.identity.name}<span aria-hidden="true">.</span></h1>
+          {settings.presentation?.showHeroDescription && settings.hero.subcopy && <p>{settings.hero.subcopy}</p>}
+          <div className="bf-actions">
+            <Link href="/stock">Explore the stock</Link>
+            {canBook && publicEnquiriesEnabled && <Link href="/enquire?type=viewing">Arrange a viewing</Link>}
+          </div>
+        </div>
+      </section>
+      <section className="bf-finder"><div className="mh-container"><h2>Find your next car</h2>
+        <StockSearch cars={cars} isLoading={isLoading} error={error} filters={filters} setFilters={setFilters} onSearch={onSearch} />
+      </div></section>
+      {featuredEnabled && <div className="mh-container">{featuredStock}</div>}
+      {!error && types.length > 0 && <section className="mh-container mh-section" aria-labelledby="bf-body-heading">
+        <h2 id="bf-body-heading">Shop by body type</h2>
+        <div className="mh-body-grid">{types.map(type =>
+          <Link key={type.label} href={`/stock?bodyType=${encodeURIComponent(type.label)}`}><MultiBodyShape type={type.label} /><span>{type.label}</span></Link>
+        )}</div>
+      </section>}
+      {brierfieldServices.length > 0 && <nav className="bf-services" aria-label="Showroom services">
+        {brierfieldServices.map((service, index) => {
+          const image = getThumbnailUrl(heroCars[index]);
+          return <Link key={service.href} href={service.href}>
+            {image && <img src={image} alt="" loading="lazy" />}
+            <h2>{service.title}</h2><span>{service.label} ↗</span>
+          </Link>;
+        })}
+      </nav>}
+    </> : regentLane ? <RegentLaneHero
       headline={customerDefaultCopy(settings.hero.copy, 'Find your next car', ['Find Your Next Car', 'Find your next car.'])}
       place={[city, multiChoice && 'Visits by appointment'].filter(Boolean).join(' · ')}
       description={settings.presentation?.showHeroDescription ? settings.hero.subcopy : undefined}
@@ -399,8 +438,8 @@ export function DealershipHomepage({ settings, cars: suppliedCars, isLoading, er
     </>}
     {sections.partExchange && <section id="part-exchange" className="mh-px-strip"><div className="mh-container mh-px-strip-layout"><div><h2 id="part-exchange-heading" tabIndex={-1}>Part exchange</h2><p>Find your car by registration and ask us for a valuation.</p></div><PartExchangeStart id="strip" /></div></section>}
     <div className="mh-container">
-      {(!regentLane || !featuredEnabled) && !error && types.length > 0 && <section className="mh-section mh-body-types" aria-labelledby="mh-body-heading"><h2 id="mh-body-heading">Browse by body type</h2><div className="mh-body-grid">{types.map(type => <Link key={type.label} href={`/stock?bodyType=${encodeURIComponent(type.label)}`} aria-label={type.label}><MultiBodyShape type={type.label} /><span>{type.label}</span></Link>)}</div></section>}
-      {!regentLane && featuredStock}
+      {!brierfield && (!regentLane || !featuredEnabled) && !error && types.length > 0 && <section className="mh-section mh-body-types" aria-labelledby="mh-body-heading"><h2 id="mh-body-heading">Browse by body type</h2><div className="mh-body-grid">{types.map(type => <Link key={type.label} href={`/stock?bodyType=${encodeURIComponent(type.label)}`} aria-label={type.label}><MultiBodyShape type={type.label} /><span>{type.label}</span></Link>)}</div></section>}
+      {!regentLane && !brierfield && featuredStock}
       <AiCarFinder cars={cars} collapsible />
       <section className="mh-section mh-faqs" aria-labelledby="mh-faq-heading"><h2 id="mh-faq-heading">Buying and visiting</h2>{faqs.map(faq => <details key={faq.question} id={faq.id} ref={faq.id === 'delivery' ? deliveryFaq : undefined}><summary>{faq.question}<ChevronDown size={20} aria-hidden="true" /></summary><div><p>{faq.answer}</p>{faq.id === 'delivery' && settings.deliveryPricing?.enabled && <DeliveryEstimator expanded customerEnquiries={publicEnquiriesEnabled} />}<a href={faq.href} className="mh-text-link">{faq.label}<ArrowRight size={16} /></a></div></details>)}</section>
       {sections.visit && <MultiHomeVisit settings={settings} />}

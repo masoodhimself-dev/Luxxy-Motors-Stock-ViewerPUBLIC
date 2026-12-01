@@ -3,6 +3,7 @@ import { customerThemeVariables } from './customer-theme';
 import type { CustomerWebsiteTemplate } from './website-template';
 
 export const websiteTemplatePalettes = {
+  brierfield: { ink: '#eff2ed', muted: '#adb4aa', action: '#9aef55', canvas: '#10120f', line: '#393e38', surface: '#1b1e19' },
   showroom: { ink: '#1d2733', muted: '#596574', action: '#233b53', canvas: '#f2f4f7', line: '#d3dae2', surface: '#ffffff' },
   'grand-touring': { ink: '#172033', muted: '#596576', action: '#10183e', canvas: '#f5f6f7', line: '#d5dce6', surface: '#ffffff' },
   forecourt: { ink: '#28272a', muted: '#625e63', action: '#773d46', canvas: '#f3f3f4', line: '#d8d8dd', surface: '#ffffff' },
@@ -19,9 +20,11 @@ export function websiteTemplateThemeVariables(template: CustomerWebsiteTemplate 
   if (!template) return {};
   const autoDeal = template === 'autodeal';
   const regentLane = template === 'regent-lane';
-  const templateUiFont = template === 'grand-touring' ? "'Manrope', ui-sans-serif, system-ui, sans-serif"
+  const brierfield = template === 'brierfield';
+  const actionText = brierfield ? '105 36% 10%' : '0 0% 100%';
+  const templateUiFont = brierfield ? "'Space Grotesk', Inter, sans-serif" : template === 'grand-touring' ? "'Manrope', ui-sans-serif, system-ui, sans-serif"
     : regentLane ? "'Poppins', 'DM Sans', ui-sans-serif, system-ui, sans-serif" : uiFont;
-  const templateHeadingFont = template === 'grand-touring' ? "'Manrope', ui-sans-serif, sans-serif" : autoDeal ? "'Outfit', ui-sans-serif, system-ui, sans-serif" : templateUiFont;
+  const templateHeadingFont = brierfield ? "'Orbitron', 'Space Grotesk', sans-serif" : template === 'grand-touring' ? "'Manrope', ui-sans-serif, sans-serif" : autoDeal ? "'Outfit', ui-sans-serif, system-ui, sans-serif" : templateUiFont;
   const p = websiteTemplatePalettes[template];
   const subtle = regentLane ? '#f8f8f8' : p.canvas;
   const tint = regentLane ? '#eaebf0' : p.canvas;
@@ -52,15 +55,15 @@ export function websiteTemplateThemeVariables(template: CustomerWebsiteTemplate 
     '--ct-font-ui': templateUiFont,
     '--ct-font-heading': templateHeadingFont,
     '--app-font-sans': templateUiFont, '--font-display': templateHeadingFont, '--font-body': templateUiFont,
-    '--dealer-primary': action, '--dealer-primary-foreground': '0 0% 100%',
-    '--dealer-accent': action, '--dealer-accent-foreground': '0 0% 100%',
+    '--dealer-primary': action, '--dealer-primary-foreground': actionText,
+    '--dealer-accent': action, '--dealer-accent-foreground': actionText,
     '--dealer-muted': p.muted, '--premium-muted': p.muted, '--premium-border': p.line,
     '--muted-foreground': muted, '--secondary': hexColourToHsl(subtle),
     '--muted': hexColourToHsl(subtle), '--border': hexColourToHsl(p.line),
-    '--primary': action, '--primary-foreground': '0 0% 100%',
-    '--accent': action, '--accent-foreground': '0 0% 100%', '--ring': action,
-    '--premium-accent': p.action, '--premium-accent-foreground': '#ffffff',
-    '--contact': action, '--contact-foreground': '0 0% 100%', '--dealer-whatsapp-icon': p.ink,
+    '--primary': action, '--primary-foreground': actionText,
+    '--accent': action, '--accent-foreground': actionText, '--ring': action,
+    '--premium-accent': p.action, '--premium-accent-foreground': brierfield ? '#142210' : '#ffffff',
+    '--contact': action, '--contact-foreground': actionText, '--dealer-whatsapp-icon': p.ink,
     '--customer-positive': p.ink, '--customer-positive-soft': p.canvas, '--customer-positive-border': p.line,
     '--mh-primary': p.ink, '--mh-text': p.ink, '--mh-accent': p.action, '--mh-accent-dark': p.ink,
     '--mh-bg': p.canvas, '--mh-hero-bg': subtle, '--mh-surface': p.surface,

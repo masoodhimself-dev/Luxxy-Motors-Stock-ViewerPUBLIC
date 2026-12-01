@@ -26,6 +26,18 @@ const motReply = (registration = 'AB12CDE') => ({ status: 'estimated', registrat
 beforeEach(() => { sessionStorage.clear(); clearHomepagePartExchangeLookup(); events.search.mockReset(); events.analytics.mockReset(); events.lookup.mockReset(); events.lookup.mockImplementation((url: string) => Promise.resolve(motReply(new URL(url, window.location.origin).searchParams.get('registration')!))); window.history.replaceState({}, '', '/'); const meta = document.createElement('meta'); meta.name = 'luxxy-canonical-origin'; meta.content = 'https://multichoicemotors.co.uk'; meta.setAttribute('data-page-meta', ''); meta.setAttribute('data-homepage-test', ''); document.head.append(meta); });
 afterEach(() => { cleanup(); document.querySelectorAll('[data-homepage-test]').forEach(node => node.remove()); });
 
+it('opens Brierfield with this dealer’s identity, stock and cash prices', () => {
+  document.querySelector<HTMLMetaElement>('[data-homepage-test]')!.content = 'https://harbour.example';
+  const config: DealerConfig = { ...settings(), identity: { name: 'Harbour Motors' }, presentation: { websiteTemplate: 'brierfield', heroImageUrl: '/harbour.jpg' } };
+  const { container } = render(<Harness config={config} />);
+  expect(screen.getByRole('heading', { level: 1, name: 'Harbour Motors' })).toBeInTheDocument();
+  expect(container.querySelector('.bf-hero-photo')).toHaveAttribute('src', '/harbour.jpg');
+  expect(screen.getByRole('link', { name: 'Explore the stock' })).toHaveAttribute('href', '/stock');
+  expect(screen.getByRole('form', { name: 'Search used cars' })).toBeInTheDocument();
+  expect(container.querySelector('.mh-featured')).toHaveTextContent('£');
+  expect(container.textContent).not.toMatch(/finance|monthly payments|representative APR/i);
+});
+
 it('uses the shared homepage with only another dealership’s published content and neutral fallback reasons', () => {
   document.querySelector<HTMLMetaElement>('[data-homepage-test]')!.content = 'https://shoredrive.uk';
   const config: DealerConfig = { ...settings(), identity: { name: 'Shore Drive' }, contact: { phone: '02079460123', email: 'hello@shoredrive.uk' }, address: { street: '10 Shore Road', city: 'Brighton', postcode: 'BN1 1AA' }, presentation: { heroImageUrl: '/shore-showroom.jpg', heroImageAlt: 'Shore Drive showroom' }, trustItems: [], whyBuy: [{ title: 'Our published approach', description: 'Ask about the vehicle records before your visit.' }] };

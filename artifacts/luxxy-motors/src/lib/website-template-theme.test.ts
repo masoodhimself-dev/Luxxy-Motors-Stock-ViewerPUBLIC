@@ -31,7 +31,7 @@ describe('customer template presentation tokens', () => {
         expect(hexColourContrast(palette.muted, surface)).toBeGreaterThanOrEqual(4.5);
         expect(hexColourContrast(palette.action, surface)).toBeGreaterThanOrEqual(4.5);
       }
-      expect(hexColourContrast('#ffffff', palette.action)).toBeGreaterThanOrEqual(4.5);
+      expect(hexColourContrast(id === 'brierfield' ? '#142210' : '#ffffff', palette.action)).toBeGreaterThanOrEqual(4.5);
     });
     it(`${id} carries the same action and body font through shared pages and dialogs`, () => {
       const variables = websiteTemplateThemeVariables(id as keyof typeof websiteTemplatePalettes);

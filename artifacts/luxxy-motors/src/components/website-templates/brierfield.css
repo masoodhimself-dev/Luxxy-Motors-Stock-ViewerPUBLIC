@@ -1,0 +1,77 @@
+@font-face {
+  font-family: 'Orbitron';
+  src: url('/fonts/brierfield/orbitron-latin.woff2') format('woff2');
+  font-weight: 400 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Space Grotesk';
+  src: url('/fonts/brierfield/space-grotesk-latin.woff2') format('woff2');
+  font-weight: 300 700;
+  font-display: swap;
+}
+.website-template--brierfield .multi-home { background: var(--ct-paper); color: var(--ct-ink); }
+.website-template--brierfield :is(h1,h2) { font-family: var(--ct-font-heading); }
+.bf-hero {
+  display: grid;
+  align-items: center;
+  position: relative;
+  isolation: isolate;
+  min-height: clamp(420px,36vw,620px);
+  background: #1b1e19;
+  color: #eff2ed;
+}
+.bf-hero-photo { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+.bf-hero::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg,#080c08f0,#080c08ba 46%,transparent); }
+.bf-hero-copy { padding-block: 40px; width: 100%; }
+.bf-place { color: #9aef55; font-weight: 700; }
+.bf-hero h1 { max-width: 13ch; margin: 14px 0 24px; color: white; font-size: clamp(2.65rem,5.5vw,6.7rem); line-height: 1.02; letter-spacing: -.055em; }
+.bf-actions { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+.bf-actions a { padding: 12px 0; color: white; text-decoration: underline; }
+.bf-actions a:first-child { padding: 12px 20px; background: #9aef55; color: #142210; text-decoration: none; font-weight: 700; border-radius: 3px; }
+.bf-finder { background: var(--ct-surface); border-bottom: 1px solid var(--ct-line); padding: 26px 0; }
+.bf-finder h2 { font-size: 1.4rem; margin-bottom: 14px; }
+@media(max-width:640px) {
+  .bf-hero { min-height: 460px; align-items: start; }
+  .bf-hero-photo { height: 65%; top: auto; bottom: 0; }
+  .bf-hero::before { background: linear-gradient(180deg,#141814 15%,#141814f0 38%,transparent 72%); }
+}
+
+.website-template--brierfield .multi-home,
+.website-template--brierfield .multi-home h3,
+.website-template--brierfield.customer-site .ct-vehicle { font-family: var(--ct-font-ui); }
+.website-template--brierfield .multi-home :is(h1,h2) { font-family: var(--ct-font-heading); }
+.website-template--brierfield .bf-hero h1 { line-height: 1; font-weight: 800; }
+.website-template--brierfield .bf-hero h1 span,
+.website-template--brierfield .bf-hero .bf-place { color: var(--ct-accent); }
+.bf-hero-copy > p:not(.bf-place) { color: #eff2ed; max-width: 40ch; margin-block: 12px; }
+.bf-services { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(280px,100%),1fr)); }
+.bf-services a { position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: end; min-height: 240px; padding: clamp(22px,3vw,50px); background: #1b1e19; }
+.bf-services a::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg,#080c08ed,transparent); }
+.bf-services img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+.bf-services a span { margin-top: 12px; text-decoration: underline; text-underline-offset: .25em; }
+.website-template--brierfield .multi-home :is(.mh-button,.mh-car-link) { background: var(--ct-accent); color: #142210; }
+.website-template--brierfield .multi-home :is(.mh-button,.mh-car-link):hover { background: #b4ff78; }
+.website-template--brierfield .multi-home :is(.mh-car-card,.mh-empty,.mh-carousel-controls button,.mh-reasons-grid li,.mh-body-grid a,.mh-contact-grid a) { background: var(--ct-surface); color: var(--ct-ink); }
+.website-template--brierfield.customer-site .ct-vehicle.ct-vehicle-showroom .ct-vehicle-price-panel,
+.website-template--brierfield .stock-redesign.stock-refined.stock-sidebar-layout .stock-filter-sidebar { background: var(--ct-surface); }
+.website-template--brierfield.customer-site .stock-photo-badge { color: var(--ct-paper); }
+@media (min-width: 760px) {
+  .bf-finder .mh-buy-form .mh-search-fields { grid-template-columns: repeat(3,minmax(0,1fr)) minmax(140px, .7fr); align-items: stretch; }
+  .bf-finder .mh-search-fields :is(.mh-search-budget,.mh-button) { grid-column: auto; margin: 0; }
+}
+
+.website-template--brierfield header.multi-home-header { background: var(--ct-paper); color: var(--ct-ink); }
+.website-template--brierfield .multi-home-header__inner {
+  position: relative; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; column-gap: 6px;
+  padding-inline: clamp(12px,4vw,64px);
+}
+.website-template--brierfield .multi-home-header__desktop,
+.website-template--brierfield .multi-home-header__saved { display: none; }
+.website-template--brierfield .multi-home-header__brand { grid-column: 2; grid-row: 1; justify-self: center; width: clamp(125px,15vw,205px); max-width: 42vw; }
+.website-template--brierfield .multi-home-header__actions { display: contents; }
+.website-template--brierfield .multi-home-header__phone { grid-column: 1; grid-row: 1; justify-self: start; color: var(--ct-ink); background: transparent; }
+.website-template--brierfield .multi-home-header__menu,
+.website-template--brierfield .bf-header-search { display: grid; place-items: center; grid-column: 3; grid-row: 1; justify-self: end; width: 44px; height: 44px; color: var(--ct-ink); }
+.website-template--brierfield .bf-header-search { margin-right: 44px; }
+.website-template--brierfield .multi-home-header__menu svg { width: 24px; height: 24px; }

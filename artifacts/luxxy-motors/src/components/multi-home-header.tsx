@@ -8,7 +8,7 @@ import { isMultiChoiceWebsite } from "@/lib/multi-home-scope";
 import { homeSectionHref } from "@/lib/private-website-preview";
 import { getFittedShoreDriveLogo } from "@/lib/shore-drive-wordmark";
 import { DealerWordmark } from "./brand/wordmark";
-import { Menu, Phone, ChevronDown, Heart } from "lucide-react";
+import { Menu, Phone, ChevronDown, Heart, Search } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
 import {
   Sheet,
@@ -51,6 +51,7 @@ export const MultiHomeHeader = forwardRef<
   const sections = multiChoiceHomeSections(settings),
     phoneHref = getPhoneHref(settings),
     phone = formatPhoneDisplay(settings.contact.phone ?? "");
+  const brierfield = settings.presentation?.websiteTemplate === "brierfield";
   const canBook = Boolean(settings.testDriveBooking?.enabled);
   const sectionHref = (id: string) => homeSectionHref(id, isHomepage);
   const partExchangeHref =
@@ -67,12 +68,12 @@ export const MultiHomeHeader = forwardRef<
     savedCount > 0 ? `Saved cars (${savedCount})` : "Saved cars";
   useEffect(() => {
     const resize = () => {
-      if (window.innerWidth >= 1100) setDrawerOpen(false);
+      if (window.innerWidth >= 1100 && !brierfield) setDrawerOpen(false);
       else setServicesOpen(false);
     };
     window.addEventListener("resize", resize);
     return () => window.removeEventListener("resize", resize);
-  }, []);
+  }, [brierfield]);
   function close() {
     setDrawerOpen(false);
     setServicesOpen(false);
@@ -164,6 +165,7 @@ export const MultiHomeHeader = forwardRef<
           </ContactLink>
         </nav>
         <div className="multi-home-header__actions">
+          {brierfield && <Link href="/stock" className="bf-header-search" aria-label="Search stock"><Search aria-hidden="true" /></Link>}
           <Link
             href="/saved"
             className="multi-home-header__saved"

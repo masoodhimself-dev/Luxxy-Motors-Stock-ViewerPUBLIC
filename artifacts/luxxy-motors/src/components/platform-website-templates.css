@@ -155,3 +155,9 @@
 .website-template-drawing--borz .website-template-drawing-copy em {
   background: #b51f2a;
 }
+
+.website-template-drawing--brierfield { background: #10120f; color: #eff2ed; }
+.website-template-drawing--brierfield .website-template-drawing-nav,
+.website-template-drawing--brierfield .website-template-drawing-copy { background: #1b1e19; }
+.website-template-drawing--brierfield .website-template-drawing-copy b { background: #eff2ed; }
+.website-template-drawing--brierfield .website-template-drawing-copy em { background: #9aef55; }
