@@ -453,7 +453,7 @@ export function Gallery({
         {!regent && inlineShortcuts}
       </div>
       <DialogContent
-        className={cn('vehicle-lightbox', customerView && 'customer-vehicle-lightbox', showroom && 'showroom-inline-lightbox', overview && 'is-gallery-overview', zoomed && 'is-gallery-zoomed')}
+        className={cn('vehicle-lightbox', abaza && 'abaza-photo-dialog', customerView && 'customer-vehicle-lightbox', showroom && 'showroom-inline-lightbox', overview && 'is-gallery-overview', zoomed && 'is-gallery-zoomed')}
         overlayClassName={customerView ? 'vehicle-gallery-backdrop' : undefined}
         onCloseAutoFocus={event => {
           const trigger = galleryReturnFocusRef.current;
@@ -576,7 +576,7 @@ export function Gallery({
             className={arrowClass}
             disabled={allImages.length < 2}
           >
-            <ChevronLeft className="h-5 w-5" />
+            {abaza ? <AbazaSymbol name="previous"/> : <ChevronLeft className="h-5 w-5" />}
           </button>
           <p className="text-center text-sm" aria-live="polite">
             {!customerView && <span>{index + 1} / {allImages.length}</span>}
@@ -585,14 +585,14 @@ export function Gallery({
             </span>
           </p>
           <button type="button" onClick={next} aria-label="Next photograph" className={arrowClass} disabled={allImages.length < 2}>
-            <ChevronRight className="h-5 w-5" />
+            {abaza ? <AbazaSymbol name="next"/> : <ChevronRight className="h-5 w-5" />}
           </button>
         </div>
         </>}
         {car && <div className="vehicle-lightbox-contact" aria-label="Contact about this vehicle">
           <VehicleCall car={car} buttonLabel="Call us" className="vehicle-lightbox-contact-button" />
           {(!customerActions || customerActions.enquiryHref || customerActions.onEnquiry) && <Link href={customerActions?.enquiryHref ?? `/enquire?type=general&vehicleId=${encodeURIComponent(car.id)}`} className="vehicle-lightbox-contact-button" onClick={requestEnquiry}>
-            <Mail className="h-5 w-5" /> Message
+            {abaza ? <AbazaSymbol name="mail"/> : <Mail className="h-5 w-5" />} Message
           </Link>}
         </div>}
       </DialogContent>

@@ -36,3 +36,14 @@ export function AbazaSymbol({ name }: {name: keyof typeof symbols}) {
 export function AbazaPageTitle({kind, title}: {kind: 'stock' | 'warranty' | 'contact' | 'enquiry' | 'booking' | 'delivery' | 'compare' | 'saved' | 'part-exchange'; title: string}) {
   return <header className={'abaza-page-title abaza-page-title--' + kind}><h1>{title}</h1><nav className="az-breadcrumb" aria-label="Breadcrumb"><Link href="/">Home</Link><span aria-hidden="true">/</span><span aria-current="page">{title}</span></nav></header>;
 }
+
+// Some supplier titles omit the decimal or the opening bracket. Use the recorded capacity.
+export function abazaDerivative(value: string | null | undefined, engine: string | null | undefined) {
+  let text = value?.trim() || '';
+  const litres = engine?.trim().match(/^(\d)\.(\d)\s*l$/i);
+  if (litres && text.startsWith(litres[1] + litres[2] + ' ')) {
+    text = litres[1] + '.' + litres[2] + text.slice(2);
+  }
+  if (text.endsWith(']') && !text.includes('[')) text = text.slice(0, -1);
+  return text;
+}

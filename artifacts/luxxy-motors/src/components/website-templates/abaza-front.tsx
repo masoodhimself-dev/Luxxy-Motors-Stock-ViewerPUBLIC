@@ -1,3 +1,4 @@
+import { abazaDerivative } from "./abaza-assets";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Link } from "wouter";
 import { vehicleDetailPath } from "@workspace/vehicle-meta";
@@ -18,7 +19,7 @@ import type { FilterState } from "../filters";
 
 const photos = "/brand/abaza/photos/";
 const titleFor = (car: Car) =>
-  [vehicleDisplayTitle(car), stockVariant(car)].filter(Boolean).join(" ");
+  [vehicleDisplayTitle(car), abazaDerivative(stockVariant(car), car.engineSize)].filter(Boolean).join(" ");
 
 function Ribbon({
   label,

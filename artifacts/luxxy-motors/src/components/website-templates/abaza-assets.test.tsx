@@ -1,3 +1,4 @@
+import { abazaDerivative } from "./abaza-assets";
 import { render } from '@testing-library/react';
 import { expect, it } from 'vitest';
 import { MakeLogo } from '../make-logo';
@@ -15,4 +16,9 @@ it('uses the supplied logos on light and dark surfaces and the corresponding ico
   ]);
   rerender(<AbazaDesign.Provider value={false}><MakeLogo make="Land Rover" /><VehicleFactIcon label="Transmission" value="Automatic" /></AbazaDesign.Provider>);
   expect(container.querySelector('[src*="/brand/abaza/"]')).toBeNull();
+});
+
+it('renders a malformed imported derivative using the recorded engine size', () => {
+  expect(abazaDerivative('30 D-4D Invincible 5dr Auto 173]', '3.0L')).toBe('3.0 D-4D Invincible 5dr Auto 173');
+  expect(abazaDerivative('30 TFSI [Sport]', '1.0L')).toBe('30 TFSI [Sport]');
 });

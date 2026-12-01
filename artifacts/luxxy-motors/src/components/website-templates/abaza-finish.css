@@ -565,7 +565,7 @@
   font:
     700 clamp(20px, 2vw, 30px)/1.2 Sora,
     sans-serif;
-  text-transform: uppercase;
+  text-transform: none;
 }
 .az-site .az-detail-heading .vehicle-price-block {
   flex-shrink: 0;
@@ -816,3 +816,11 @@
 .az-location-map img { width:100%; height:clamp(235px,32vw,460px); object-fit:cover; }
 .az-location-map figcaption { position:absolute; bottom:0; right:0; background:#fffe; color:#303030; padding:2px 6px; font-size:11px; }
 .az-location-map figcaption a { text-decoration:underline; }
+
+/* The full-screen gallery is portalled outside the storefront shell. */
+.abaza-photo-dialog.customer-vehicle-lightbox { background:#17191c; color:white; font-family:Sora,sans-serif; border-radius:0; }
+.abaza-photo-dialog.customer-vehicle-lightbox :is(.vehicle-gallery-toolbar,.vehicle-lightbox-contact) { background:#17191c; color:white; }
+.abaza-photo-dialog.customer-vehicle-lightbox :is(.vehicle-gallery-overview-toggle,[data-popup-close],.vehicle-lightbox-navigation button) { background:#2c2e31; color:white; border-radius:0; }
+.abaza-photo-dialog.customer-vehicle-lightbox .vehicle-lightbox-contact-button { border-radius:0; border:0; color:white; background:#d91b25; font-weight:700; }
+.abaza-photo-dialog.customer-vehicle-lightbox .vehicle-gallery-overview-photo { border-radius:0; }
+.abaza-photo-dialog.customer-vehicle-lightbox :focus-visible { outline:3px solid white; outline-offset:-3px; }

@@ -1,4 +1,4 @@
-import { AbazaPageTitle } from '@/components/website-templates/abaza-assets';
+import { AbazaPageTitle, abazaDerivative } from '@/components/website-templates/abaza-assets';
 import { AbazaCarRibbon } from '@/components/website-templates/abaza-front';
 import { AbazaFormBand } from '@/components/website-templates/abaza-form-band';
 import { AbazaVehicleSections } from '@/components/website-templates/abaza-vehicle-sections';
@@ -618,7 +618,7 @@ export default function CarDetail() {
     <div className="abaza-gallery">{templateGallery}</div><div className="az-content">
     <div className="az-detail-actions">{enquiriesEnabled&&<a className="az-primary" href="#vehicle-enquiry" onClick={e=>{e.preventDefault();openVehicleEnquiry();}}>Vehicle enquiry</a>}{bookingAction&&<Link className="az-primary" href={bookingHref}>Book a test drive</Link>}{enquiriesEnabled&&dealerConfig.partExchange?.enabled&&<Link href={getEnquiryHref('part_exchange',car)}>Part exchange</Link>}
     <div><SaveCarButton car={car} variant="inline"/><Link href="/compare">Compare vehicles</Link><button onClick={()=>window.print()}>Print</button></div></div>
-    <div className="az-detail-heading"><h1>{[vehicleLabel,vehicleTrim].filter(Boolean).join(' ')}</h1>{templatePrice}</div>
+    <div className="az-detail-heading"><h1>{[car.year, vehicleLabel, abazaDerivative(vehicleTrim, car.engineSize)].filter(Boolean).join(' ')}</h1>{templatePrice}</div>
     <AbazaVehicleSections key={car.id} sections={[
      {label:'Vehicle Information',body:<><AbazaFacts car={car} full/><div className="az-record-extras">{registrationDetails}{templateMot}{templateHighlights}</div>{includedItems.length>0&&<p>Included: {includedItems.join(' · ')}</p>}</>},
      {label:'Technical Specification',body:technicalPanel||<p>Ask the showroom for further specifications.</p>},

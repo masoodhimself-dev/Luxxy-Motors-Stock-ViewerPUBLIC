@@ -1,3 +1,4 @@
+import { abazaDerivative } from "./abaza-assets";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link } from "wouter";
 import { vehicleDetailPath } from "@workspace/vehicle-meta";
@@ -79,7 +80,7 @@ function Listing({
   const href = vehicleDetailPath(car),
     title = vehicleDisplayTitle(car),
     photo = getThumbnailUrl(car);
-  const variant = stockVariant(car),
+  const variant = abazaDerivative(stockVariant(car), car.engineSize),
     logo = abazaMakeLogo(car.make);
   const description = vehicleContent(car).description?.trim();
   const record = () => rememberStockPosition(car.id);
