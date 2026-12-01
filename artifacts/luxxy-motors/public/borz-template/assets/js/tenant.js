@@ -57,6 +57,7 @@
       maps: secureUrl(address.mapsUrl) || (mapQuery ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(mapQuery) : ''),
       facebook: secureUrl(social.facebook),
       instagram: secureUrl(social.instagram),
+      warranty: settings.warranty?.enabled ? route('/warranty') : '',
       privacy: secureUrl(settings.legal?.privacyUrl),
     };
     if (config.readOnly) {
@@ -74,6 +75,7 @@
       if (!href) continue;
       anchor.href = href;
       anchor.hidden = false;
+      if (anchor.dataset.borzHref === 'warranty') anchor.closest('[data-borz-warranty]')?.removeAttribute('hidden');
     }
     for (const area of all('[data-borz-location]')) area.hidden = !values.city;
     if (hrefs.whatsapp) for (const dock of all('[data-borz-whatsapp-dock]')) dock.hidden = false;

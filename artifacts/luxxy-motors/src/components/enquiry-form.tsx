@@ -612,7 +612,7 @@ export function EnquiryForm({
       {!embedded && <nav className="customer-enquiry-topic flex flex-wrap gap-x-5 gap-y-1" aria-label="Other enquiries">
           {(Object.entries(typeLabels) as Array<[EnquiryType, string]>).filter(([value]) => value !== type
             && (value !== 'part_exchange' || (dealerConfig.partExchange?.enabled && features.enabled('partExchange')))
-            && (value !== 'viewing' || (dealerConfig.testDriveBooking?.enabled && features.enabled('testDriveBookings')))).map(([value, label]) =>
+            && (value !== 'viewing' || (vehicle?.inventoryStatus !== 'reserved' && dealerConfig.testDriveBooking?.enabled && features.enabled('testDriveBookings')))).map(([value, label]) =>
             <Link key={value} href={`/enquire?type=${value}${vehicle ? `&vehicleId=${encodeURIComponent(vehicle.id)}` : ''}`} aria-disabled={mutation.isPending || undefined} onClick={event => { event.preventDefault(); changeType(value); }} className="inline-flex min-h-11 items-center text-sm underline underline-offset-4">{label}</Link>
           )}
       </nav>}

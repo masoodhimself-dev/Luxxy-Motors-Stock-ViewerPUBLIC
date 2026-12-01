@@ -131,6 +131,9 @@ export function TestDriveBooking({
   } = useDealerSettings();
   const [bookingNow, setBookingNow] = useState(() => new Date());
   useEffect(() => { const timer = window.setInterval(() => setBookingNow(new Date()), 60000); return () => window.clearInterval(timer); }, []);
+  const configuredTitle = websiteText(settings, "viewingTitle");
+  const bookingTitle = settings.presentation?.websiteTemplate === "borz" && configuredTitle.toLowerCase() === "book a test drive"
+    ? "Arrange a viewing or test drive" : configuredTitle;
   const config = settings.testDriveBooking ?? defaultBookingSettings;
   const cars = stockCars.filter(
     (car) =>
@@ -475,12 +478,15 @@ export function TestDriveBooking({
         <header className="booking-intro mb-6 mt-3 sm:mb-8">
           <p className="luxxy-kicker">Visit {settings.identity.name}</p>
           <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
-            {websiteText(settings, "viewingTitle")}
+            {bookingTitle}
           </h1>
           <p className="mt-3 max-w-lg text-base leading-7 text-muted-foreground">
             {websiteText(settings, "viewingDescription")}
           </p>
         </header>
+        {vehicle?.inventoryStatus === "reserved" && <p role="status" className="mb-4">
+          {vehicleDisplayTitle(vehicle)} is reserved. <Link className="underline" href={`/enquire?type=general&vehicleId=${encodeURIComponent(vehicle.id)}`}>Ask about availability</Link> or choose another car below.
+        </p>}
         <div className={`booking-layout ${!pickingCar && !mutation.isSuccess && !isLoading && !settingsLoading && !error && !settingsError && config.enabled ? 'booking-layout-active' : ''}`}>
           {!pickingCar && !mutation.isSuccess && !isLoading && !settingsLoading && !error && !settingsError && config.enabled && <aside className="booking-context" aria-label="Your selected car and showroom">
             {selectedCarCard}

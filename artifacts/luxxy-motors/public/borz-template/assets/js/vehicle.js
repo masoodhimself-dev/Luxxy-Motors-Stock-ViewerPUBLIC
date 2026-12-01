@@ -22,7 +22,7 @@ window.BORZ_READY.then(function ({ vehicle, settings, publicFeatures }) {
   const mileage = v.miles === null ? '' : v.miles.toLocaleString('en-GB') + ' miles';
   document.title = `${name} | ${document.title.split('|').pop().trim()}`;
   set('crumb', name);
-  set('kicker', [v.year, v.body].filter(Boolean).join(' · '));
+  set('kicker', [v.tag, v.year, v.body].filter(Boolean).join(' · '));
   set('title', name);
   set('deriv', v.deriv);
   set('price', price(v));
@@ -65,9 +65,10 @@ window.BORZ_READY.then(function ({ vehicle, settings, publicFeatures }) {
   const enquiryHref = type => route((readOnly ? '/contact?' : '/enquire?') + new URLSearchParams({ type, vehicleId: v.id }).toString());
   document.querySelectorAll('.vd-panel [data-borz-enquiry]').forEach(anchor => {
     const type = anchor.dataset.borzEnquiry;
-    if (type === 'viewing' && (settings?.testDriveBooking?.enabled === false || !canEnquire)) {
+    if (type === 'viewing' && (v.tag === 'Reserved' || settings?.testDriveBooking?.enabled === false || !canEnquire)) {
       anchor.remove();
     } else {
+      if (type === 'general' && v.tag === 'Reserved') anchor.textContent = 'Ask about availability';
       anchor.href = canEnquire ? enquiryHref(type) : route('/contact');
     }
   });
