@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import express from 'express';
-import { GetDealerSettingsResponse, GetPlatformDealerWebsiteTemplateResponse, GetStockResponse, UpdateDealerSettingsBody, UpdatePlatformDealerWebsiteTemplateResponse } from '@workspace/api-zod';
+import { GetDealerSettingsResponse, GetEnquiryAvailabilityResponse, GetPlatformDealerWebsiteTemplateResponse, GetStockResponse, UpdateDealerSettingsBody, UpdatePlatformDealerWebsiteTemplateResponse } from '@workspace/api-zod';
 import { WEBSITE_TEMPLATES, isWebsiteTemplateId, resolveWebsiteTemplateId } from '@workspace/vehicle-meta/website-templates';
 import { db, pool, engine, dealerDemosTable, dealerDomainsTable, dealerSettingsTable, dealershipsTable, vehiclesTable } from './test/tenant-test-db';
 import { resolveTenant } from './middlewares/tenant';
@@ -149,7 +149,7 @@ test('per-dealer template previews and publications are private, scoped and revi
       const date = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
       const availability = await request(base + '/api/enquiries/availability?date=' + date);
       assert.equal(availability.status, 200, await availability.clone().text());
-      assert.equal((await availability.json()).date, date);
+      assert.equal(GetEnquiryAvailabilityResponse.parse(await availability.json()).date, date);
       assert.equal((await request(base + '/api/enquiries', { method: 'POST', body: {} })).status, 405);
       assert.equal((await request(base + '/api/enquiries')).status, 404);
       assert.equal((await request(previewPath + '/api/enquiries/availability?date=' + date)).status, 404);

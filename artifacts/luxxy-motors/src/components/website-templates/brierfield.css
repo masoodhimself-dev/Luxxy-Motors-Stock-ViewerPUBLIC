@@ -146,3 +146,13 @@ body[data-dealer-customer='true']:has(.website-template--brierfield) .multi-home
     grid-template-columns: minmax(0, .62fr) minmax(0, 1fr);
   }
 }
+
+.website-template--brierfield .vehicle-detail-gallery :is(.vehicle-photo-sections, .vehicle-photo-shortcuts) {
+  --gallery-ink: var(--ct-accent);
+  --gallery-muted: var(--ct-muted);
+  border-color: var(--ct-line);
+}
+.website-template--brierfield .vehicle-detail-gallery .vehicle-photo-sections button[aria-pressed="true"] {
+  color: var(--ct-accent);
+  border-color: currentColor;
+}
