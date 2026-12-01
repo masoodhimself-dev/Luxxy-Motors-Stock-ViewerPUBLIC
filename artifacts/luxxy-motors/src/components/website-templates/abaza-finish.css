@@ -818,9 +818,9 @@
 .az-location-map figcaption a { text-decoration:underline; }
 
 /* The full-screen gallery is portalled outside the storefront shell. */
-.abaza-photo-dialog.customer-vehicle-lightbox { background:#17191c; color:white; font-family:Sora,sans-serif; border-radius:0; }
-.abaza-photo-dialog.customer-vehicle-lightbox :is(.vehicle-gallery-toolbar,.vehicle-lightbox-contact) { background:#17191c; color:white; }
-.abaza-photo-dialog.customer-vehicle-lightbox :is(.vehicle-gallery-overview-toggle,[data-popup-close],.vehicle-lightbox-navigation button) { background:#2c2e31; color:white; border-radius:0; }
-.abaza-photo-dialog.customer-vehicle-lightbox .vehicle-lightbox-contact-button { border-radius:0; border:0; color:white; background:#d91b25; font-weight:700; }
-.abaza-photo-dialog.customer-vehicle-lightbox .vehicle-gallery-overview-photo { border-radius:0; }
-.abaza-photo-dialog.customer-vehicle-lightbox :focus-visible { outline:3px solid white; outline-offset:-3px; }
+.vehicle-lightbox.abaza-photo-dialog[role="dialog"] { background:#17191c; color:white; font-family:Sora,sans-serif; border-radius:0; }
+.vehicle-lightbox.abaza-photo-dialog[role="dialog"] :is(.vehicle-gallery-toolbar,.vehicle-lightbox-contact) { background:#17191c; color:white; }
+.vehicle-lightbox.abaza-photo-dialog[role="dialog"] :is(.vehicle-gallery-overview-toggle,[data-popup-close],.vehicle-lightbox-navigation button) { background:#2c2e31; color:white; border-radius:0; }
+.vehicle-lightbox.abaza-photo-dialog[role="dialog"] .vehicle-lightbox-contact-button { border-radius:0; border:0; color:white; background:#d91b25; font-weight:700; }
+.vehicle-lightbox.abaza-photo-dialog[role="dialog"] .vehicle-gallery-overview-photo { border-radius:0; }
+.vehicle-lightbox.abaza-photo-dialog[role="dialog"] :focus-visible { outline:3px solid white; outline-offset:-3px; }
