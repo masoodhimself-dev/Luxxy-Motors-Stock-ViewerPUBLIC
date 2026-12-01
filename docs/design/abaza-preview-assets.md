@@ -29,6 +29,6 @@ The artwork directory contains nine photographs from `original-assets/images/sit
 | b545e245 | About the dealership |
 | 09a7a776 | Expanded delivery information |
 
-The five text families include the character sets in the archive's Google Fonts stylesheets. Modern webfont formats cover the original duplicate legacy binaries. Font and carousel notices are in `artifacts/luxxy-motors/public/design/abaza/licenses/` and `public/fonts/abaza/`.
+The five text families include the character sets in the archive's Google Fonts stylesheets. Modern webfont formats cover the original duplicate legacy binaries. Font and carousel notices are in `artifacts/luxxy-motors/public/brand/abaza/licenses/` and `public/fonts/abaza/`.
 
 Finance pages, lender artwork, Abaza branding, sample and photographed Abaza stock, award and payment badges, other-dealer warranty terms, review identities, video thumbnails and captured map tiles are excluded. The ZIP contains no playable video. The photo tour advances through the selected vehicle's own gallery. Screenshots and placeholder illustrations served as design references.

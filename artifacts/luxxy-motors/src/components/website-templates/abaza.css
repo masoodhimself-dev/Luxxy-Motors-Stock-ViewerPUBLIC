@@ -142,11 +142,11 @@
 }
 .website-template--abaza.customer-site .multi-home .abaza-finder .mh-buy-form :is(label > span:first-child,.mh-search-more) { color: white; }
 
-@font-face { font-family: 'Abaza Slick'; src: url('/design/abaza/fonts/slick.woff') format('woff'); font-display: block; }
-@font-face { font-family: 'Abaza FA Regular'; src: url('/design/abaza/fonts/fa-regular-400.woff2') format('woff2'); font-display: block; }
-@font-face { font-family: 'Abaza FA Solid'; src: url('/design/abaza/fonts/fa-solid-900.woff2') format('woff2'); font-display: block; }
-@font-face { font-family: 'Abaza FA Brands'; src: url('/design/abaza/fonts/fa-brands-400.woff2') format('woff2'); font-display: block; }
-@font-face { font-family: 'Abaza FA Compat'; src: url('/design/abaza/fonts/fa-v4compatibility.woff2') format('woff2'); font-display: block; }
+@font-face { font-family: 'Abaza Slick'; src: url('/brand/abaza/fonts/slick.woff') format('woff'); font-display: block; }
+@font-face { font-family: 'Abaza FA Regular'; src: url('/brand/abaza/fonts/fa-regular-400.woff2') format('woff2'); font-display: block; }
+@font-face { font-family: 'Abaza FA Solid'; src: url('/brand/abaza/fonts/fa-solid-900.woff2') format('woff2'); font-display: block; }
+@font-face { font-family: 'Abaza FA Brands'; src: url('/brand/abaza/fonts/fa-brands-400.woff2') format('woff2'); font-display: block; }
+@font-face { font-family: 'Abaza FA Compat'; src: url('/brand/abaza/fonts/fa-v4compatibility.woff2') format('woff2'); font-display: block; }
 .abaza-symbol { font-style: normal; font-weight: 400; line-height: 1; font-size: 1.15em; display: inline-block; }
 .abaza-symbol--regular { font-family: 'Abaza FA Regular', 'Abaza FA Compat'; }
 .abaza-symbol--solid { font-family: 'Abaza FA Solid', 'Abaza FA Compat'; }
@@ -164,26 +164,26 @@
   .website-template--abaza .abaza-services a:hover img { transform: scale(1.03); }
 }
 .abaza-about-photo { width: 100%; max-height: 235px; object-fit: cover; object-position: center 56%; margin-bottom: 24px; }
-.website-template--abaza #delivery[open] > div { background: linear-gradient(90deg,#fff 45%,#fffd), url('/design/abaza/photos/delivery.webp') center/cover; }
+.website-template--abaza #delivery[open] > div { background: linear-gradient(90deg,#fff 45%,#fffd), url('/brand/abaza/photos/delivery.webp') center/cover; }
 .website-template--abaza.customer-site .stock-redesign .abaza-stock-banner { min-height: 158px; display: grid; align-content: center; }
 .website-template--abaza .abaza-stock-banner::before { background: #10121550; }
 .abaza-spec-icon { width: 19px; height: 19px; object-fit: contain; flex: none; }
 .website-template--abaza .vehicle-specs { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,95px),1fr)); gap: 3px; }
 .website-template--abaza .vehicle-specs > * { display:flex; justify-content:center; align-items:center; flex-direction:column; gap:5px; padding:8px 4px; background:#f2f3f4; color:#282b30; text-align:center; }
-.website-template--abaza .abaza-gallery .gallery-photo-loading { background: #f2f3f4 url('/design/abaza/icons/gallery-loading.gif') center/32px no-repeat; }
+.website-template--abaza .abaza-gallery .gallery-photo-loading { background: #f2f3f4 url('/brand/abaza/icons/gallery-loading.gif') center/32px no-repeat; }
 .website-template--abaza .abaza-photo-tour { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding-inline: 8px; font-size: 14px; font-weight: 600; }
 .website-template--abaza .abaza-gallery .vehicle-gallery-controls { display:flex; flex-wrap:wrap; gap:4px 10px; align-items:center; }
 .website-template--abaza .abaza-gallery .vehicle-gallery-caption { margin-right:auto; }
-.website-template--abaza .booking-date-heading h3::before { content:''; width:20px; height:20px; display:inline-block; margin-right:8px; vertical-align:text-bottom; background: url('/design/abaza/icons/calendar.svg') center/contain no-repeat; }
+.website-template--abaza .booking-date-heading h3::before { content:''; width:20px; height:20px; display:inline-block; margin-right:8px; vertical-align:text-bottom; background: url('/brand/abaza/icons/calendar.svg') center/contain no-repeat; }
 .website-template--abaza.customer-site main :is(.abaza-page-title,.booking-intro) {
   background: linear-gradient(#14151842,#14151870), var(--abaza-title-photo) center/cover, #282a2c;
   min-height: clamp(112px,11vw,168px); padding: clamp(20px,3.5vw,46px) 18px; margin-block: 8px 20px;
   text-align: center; display: grid; align-content: center; justify-items: center;
 }
-.abaza-page-title--warranty { --abaza-title-photo: url('/design/abaza/photos/warranty.webp'); }
-.abaza-page-title--enquiry { --abaza-title-photo: url('/design/abaza/photos/enquiry.jpg'); }
-.abaza-page-title--part-exchange { --abaza-title-photo: url('/design/abaza/photos/part-exchange.webp'); }
-.website-template--abaza .booking-intro { --abaza-title-photo: url('/design/abaza/photos/viewing.webp'); }
+.abaza-page-title--warranty { --abaza-title-photo: url('/brand/abaza/photos/warranty.webp'); }
+.abaza-page-title--enquiry { --abaza-title-photo: url('/brand/abaza/photos/enquiry.jpg'); }
+.abaza-page-title--part-exchange { --abaza-title-photo: url('/brand/abaza/photos/part-exchange.webp'); }
+.website-template--abaza .booking-intro { --abaza-title-photo: url('/brand/abaza/photos/viewing.webp'); }
 .website-template--abaza.customer-site main :is(.abaza-page-title,.booking-intro) h1 {
   color:white; font-family: var(--ct-font-heading); text-transform:uppercase; font-size:clamp(24px,3vw,38px); font-weight:700; line-height:1.15; margin:0;
 }

@@ -322,7 +322,7 @@ export function Gallery({
     {abaza && allImages.length > 1 && <button type="button" className="abaza-photo-tour" aria-pressed={playingTour} onClick={() => {
       if (!playingTour && index === allImages.length - 1) setActiveIndex(0);
       setPlayingTour(!playingTour);
-    }}><img src="/design/abaza/icons/play.svg" alt="" width="24" height="18" />{playingTour ? 'Pause photo tour' : 'Play photo tour'}</button>}
+    }}><img src="/brand/abaza/icons/play.svg" alt="" width="24" height="18" />{playingTour ? 'Pause photo tour' : 'Play photo tour'}</button>}
     {rail ? photoArrows : viewAll}
   </div>;
   const inlineFrame = (

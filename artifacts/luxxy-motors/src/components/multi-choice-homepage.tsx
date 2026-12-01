@@ -383,7 +383,7 @@ export function DealershipHomepage({ settings, cars: suppliedCars, isLoading, er
         search={<StockSearch cars={cars} isLoading={isLoading} error={error} filters={filters} setFilters={setFilters} onSearch={onSearch} />} />
       {!error && makes.length > 0 && <div className="mh-container abaza-makes"><FindByMake makes={makes} heading="Search manufacturers" initialCount={8} darkLogos /></div>}
       {showroomServices.length > 0 && <nav className="abaza-services" aria-label="Showroom services">{showroomServices.map(service => <Link href={service.href} key={service.href}>
-        <img src={'/design/abaza/photos/' + service.photo + '.webp'} alt="" loading="lazy" width="960" height="540" /><span>{service.title}</span>
+        <img src={'/brand/abaza/photos/' + service.photo + '.webp'} alt="" loading="lazy" width="960" height="540" /><span>{service.title}</span>
       </Link>)}</nav>}
       {featuredEnabled && <div className="mh-container">{featuredStock}</div>}
     </> : brierfield ? <>
@@ -436,7 +436,7 @@ export function DealershipHomepage({ settings, cars: suppliedCars, isLoading, er
     <div className="mh-container" id={showReassurance ? undefined : "about"}>
       {!regentLane && !autoDeal && !abaza && !error && makes.length > 0 && <FindByMake makes={makes} />}
       {showReassurance && <section id="about" className="mh-section mh-reasons" aria-labelledby="home-reassurance-heading">
-        {abaza && <img className="abaza-about-photo" src="/design/abaza/photos/about.webp" width="961" height="497" loading="lazy" alt="" />}
+        {abaza && <img className="abaza-about-photo" src="/brand/abaza/photos/about.webp" width="961" height="497" loading="lazy" alt="" />}
         <h2 id="home-reassurance-heading" tabIndex={-1}>Buying from {settings.identity.name}</h2>
         {reasons.length > 0 && <ul className="mh-reasons-grid" aria-label="Reasons to choose us">{reasons.map(({ title, text, Icon }) => <li key={title}>
           <Icon size={22} aria-hidden="true" /><div><h3>{title}</h3><p>{text}</p></div>

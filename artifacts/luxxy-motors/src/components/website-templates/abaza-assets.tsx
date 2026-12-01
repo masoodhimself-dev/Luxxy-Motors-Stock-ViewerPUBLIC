@@ -3,7 +3,7 @@ import { getMakeLogoSrc } from '@/lib/make-logo';
 
 export const AbazaDesign = createContext(false);
 export const useAbazaDesign = () => useContext(AbazaDesign);
-const base = '/design/abaza';
+const base = '/brand/abaza';
 const makes = new Set('audi bmw chevrolet fiat ford honda hyundai jaguar kia land-rover lexus mazda mercedes-benz mini mitsubishi nissan peugeot porsche renault seat skoda suzuki tesla toyota vauxhall volkswagen volvo'.split(' '));
 
 export function abazaMakeLogo(make: string | null | undefined, darkSurface = false) {

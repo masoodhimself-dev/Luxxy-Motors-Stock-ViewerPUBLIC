@@ -29,7 +29,7 @@ function ReviewCard({ review }: { review: Review }) {
   }, [expanded, review.review]);
   return <figure className="multi-home-reviews__card" aria-label={`Review by ${review.name}`}>
     <div className="multi-home-reviews__rating" role="img" aria-label={`${review.rating} out of 5 stars`}>
-      {Array.from({ length: 5 }, (_, index) => abaza ? <img key={index} src="/design/abaza/icons/star.svg" width="17" height="17" alt="" style={{opacity: index < review.rating ? 1 : .25}} /> : <Star key={index} size={17} strokeWidth={1.8} fill={index < review.rating ? 'currentColor' : 'none'} aria-hidden="true" />)}
+      {Array.from({ length: 5 }, (_, index) => abaza ? <img key={index} src="/brand/abaza/icons/star.svg" width="17" height="17" alt="" style={{opacity: index < review.rating ? 1 : .25}} /> : <Star key={index} size={17} strokeWidth={1.8} fill={index < review.rating ? 'currentColor' : 'none'} aria-hidden="true" />)}
     </div>
     <blockquote ref={text} id={textId} className="multi-home-reviews__text" data-expanded={expanded || undefined}>{review.review}</blockquote>
     {(overflows || expanded) && <button type="button" className="multi-home-reviews__expand" aria-expanded={expanded} aria-controls={textId} onClick={() => setExpanded(value => !value)}>{expanded ? 'Show less' : 'Read more'}</button>}

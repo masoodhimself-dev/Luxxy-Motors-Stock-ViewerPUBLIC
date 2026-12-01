@@ -30,7 +30,7 @@ it('opens Abaza with dealership photography, a stock search and cash prices', ()
   const config: DealerConfig = { ...settings(), identity: { name: 'Harbour Motors' }, presentation: { websiteTemplate: 'abaza', heroImageUrl: '/harbour.jpg' } };
   const { container } = render(<Harness config={config} />);
   expect(screen.getByRole('img', { name: 'Harbour Motors' })).toHaveAttribute('src', '/harbour.jpg');
-  expect(container.querySelector('.abaza-services a[href="/warranty"] img')).toHaveAttribute('src', '/design/abaza/photos/seats.webp');
+  expect(container.querySelector('.abaza-services a[href="/warranty"] img')).toHaveAttribute('src', '/brand/abaza/photos/seats.webp');
   expect(screen.getByRole('form', { name: 'Search used cars' })).toBeInTheDocument();
   expect(container.querySelector('.mh-featured')).toHaveTextContent('£');
   expect(container.textContent).not.toMatch(/finance|monthly payments|representative APR/i);

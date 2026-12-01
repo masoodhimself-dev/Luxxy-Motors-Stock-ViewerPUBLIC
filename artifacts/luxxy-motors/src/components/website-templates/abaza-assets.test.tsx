@@ -10,9 +10,9 @@ it('uses the supplied logos on light and dark surfaces and the corresponding ico
     <VehicleFactIcon label="Transmission" value="Automatic" /><VehicleFactIcon label="CO₂ emissions" />
   </AbazaDesign.Provider>);
   expect(Array.from(container.querySelectorAll('img'), image => image.getAttribute('src'))).toEqual([
-    '/design/abaza/makes/land-rover.png', '/design/abaza/makes/bmw.webp',
-    '/design/abaza/icons/spec/gearbox.svg', '/design/abaza/icons/spec/co2.svg',
+    '/brand/abaza/makes/land-rover.png', '/brand/abaza/makes/bmw.webp',
+    '/brand/abaza/icons/spec/gearbox.svg', '/brand/abaza/icons/spec/co2.svg',
   ]);
   rerender(<AbazaDesign.Provider value={false}><MakeLogo make="Land Rover" /><VehicleFactIcon label="Transmission" value="Automatic" /></AbazaDesign.Provider>);
-  expect(container.querySelector('[src*="/design/abaza/"]')).toBeNull();
+  expect(container.querySelector('[src*="/brand/abaza/"]')).toBeNull();
 });
