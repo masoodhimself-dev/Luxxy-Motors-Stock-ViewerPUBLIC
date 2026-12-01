@@ -1,3 +1,4 @@
+import { AbazaSpecIcon, useAbazaDesign } from '@/components/website-templates/abaza-assets';
 import {
   Armchair,
   AutomaticTransmission,
@@ -36,6 +37,7 @@ function recordedTransmissionIcon(value?: string | null) {
 
 /** Icons supplement readable labels; they never replace a vehicle fact. */
 export function VehicleFactIcon({ label, value: recordedValue, className = 'h-4 w-4 shrink-0 text-muted-foreground' }: { label: string; value?: string | null; className?: string }) {
+  if (useAbazaDesign()) return <AbazaSpecIcon label={label} />;
   const value = label.toLowerCase();
   // Specific facts come before broad matches such as history, cost and vehicle.
   const Icon = /owner|keeper/.test(value) ? UsersRound

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="24px" height="14px" viewBox="0 0 24 14" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>24/ Body Type Copy 4</title>
+    <defs>
+        <filter id="filter-1">
+            <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0.149020 0 0 0 0 0.149020 0 0 0 0 0.149020 0 0 0 1.000000 0"></feColorMatrix>
+        </filter>
+    </defs>
+    <g id="Symbols" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <g id="H4/-Desktop-/-Card-/--Land-" transform="translate(-1094.000000, -212.000000)">
+            <g id="24/-Body-Type-Copy-4" transform="translate(1094.000000, 207.000000)" filter="url(#filter-1)">
+                <g id="CO2" transform="translate(0.000000, 4.000000)" fill="#000000" fill-rule="nonzero">
+                    <path d="M20,7.2 L19.74,7.2 C19.9098915,6.51030826 19.9098915,5.78969174 19.74,5.1 C19.206379,2.59583335 16.9262805,0.854975989 14.37,1 C12.7206678,0.988087446 11.1601604,1.74615383 10.15,3.05 C9.6446197,2.83245806 9.10021243,2.72017406 8.55,2.72 C6.44439427,2.80305373 4.7298477,4.44044571 4.55,6.54 C4.51418547,6.77526954 4.4908196,7.01226617 4.48,7.25 C4.32109057,7.22414718 4.16082608,7.20745297 4,7.2 C1.82933143,7.19932156 0.0542666109,8.93000976 0,11.1 C0.0542666109,13.2699902 1.82933143,15.0006784 4,15.0000002 L20,15.0000002 C22.1706686,15.0006784 23.9457334,13.2699902 24,11.1 C23.9457334,8.93000976 22.1706686,7.19932156 20,7.2 Z" id="Path"></path>
+                </g>
+            </g>
+        </g>
+    </g>
+</svg>

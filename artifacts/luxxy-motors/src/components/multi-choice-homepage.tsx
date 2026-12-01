@@ -1,3 +1,4 @@
+import { AbazaSymbol } from '@/components/website-templates/abaza-assets';
 import { useEffect, useId, useRef, useState, type Dispatch, type FormEvent, type SetStateAction, type PointerEvent, type TouchEvent, type MouseEvent, type ReactNode } from 'react';
 import { Link, useLocation } from 'wouter';
 import { vehicleDetailPath } from '@workspace/vehicle-meta';
@@ -190,7 +191,7 @@ function FeaturedCard({ car, showSellingPoints }: { car: StockCar; showSellingPo
   </article>;
 }
 
-function FindByMake({ makes, heading = 'Find by Make', initialCount = 12 }: { makes: string[]; heading?: string; initialCount?: number }) {
+function FindByMake({ makes, heading = 'Find by Make', initialCount = 12, darkLogos = false }: { makes: string[]; heading?: string; initialCount?: number; darkLogos?: boolean }) {
   const [expanded, setExpanded] = useState(false);
   const id = useId();
   const visible = expanded ? makes : makes.slice(0, initialCount);
@@ -198,7 +199,7 @@ function FindByMake({ makes, heading = 'Find by Make', initialCount = 12 }: { ma
   return <section className="mh-section mh-makes" aria-labelledby="mh-makes-heading">
     <h2 id="mh-makes-heading">{heading}</h2>
     <div id={id}>{visible.map(name => <Link key={name} href={`/stock?make=${encodeURIComponent(name)}`} aria-label={`Used ${name}`}>
-      <MakeLogo make={name} size={24} className="mh-make-logo" /><span>{name}</span>
+      <MakeLogo make={name} darkSurface={darkLogos} size={24} className="mh-make-logo" /><span>{name}</span>
     </Link>)}</div>
     {makes.length > initialCount && <button type="button" className="mh-text-link mh-makes-toggle" aria-expanded={expanded} aria-controls={id} onClick={() => setExpanded(value => !value)}>{expanded ? 'Show fewer makes' : `Show all ${makes.length} makes`}<ChevronDown size={16} aria-hidden="true" /></button>}
   </section>;
@@ -371,20 +372,19 @@ export function DealershipHomepage({ settings, cars: suppliedCars, isLoading, er
     </div>}
     heading={regentLane ? customerDefaultCopy(featuredHeading, 'Explore our cars', ['Featured cars']) : featuredHeading} />;
   const showroomServices = brierfield || abaza ? [
-    ...(canBook && publicEnquiriesEnabled ? [{ title: 'Viewings', label: 'Arrange a visit', href: '/enquire?type=viewing' }] : []),
-    ...(sections.warranty ? [{ title: 'Warranty', label: 'Explore warranty', href: '/warranty' }] : []),
-    ...(sections.partExchange && publicEnquiriesEnabled ? [{ title: 'Part exchange', label: 'Start a valuation', href: '/enquire?type=part_exchange' }] : []),
+    ...(canBook && publicEnquiriesEnabled ? [{ title: 'Viewings', label: 'Arrange a visit', photo: 'viewing', href: '/enquire?type=viewing' }] : []),
+    ...(sections.warranty ? [{ title: 'Warranty', label: 'Explore warranty', photo: 'seats', href: '/warranty' }] : []),
+    ...(sections.partExchange && publicEnquiriesEnabled ? [{ title: 'Part exchange', label: 'Start a valuation', photo: 'interior', href: '/enquire?type=part_exchange' }] : []),
   ] : [];
   const reviewsSection = sections.reviews && <MultiHomeReviews reviews={reviews} reviewsUrl={reviewsUrl} heading={settings.presentation?.websiteCopy?.reviewsHeading?.trim() || 'What our customers say'} />;
   return <div className={`multi-home${autoDeal ? ' autodeal-home' : regentLane ? ' regent-lane-home' : ''}`} data-testid="multi-choice-homepage" data-dealership-homepage>
     {abaza ? <>
       <AbazaHomeIntro dealer={settings.identity.name} photo={photo} cars={heroCars}
         search={<StockSearch cars={cars} isLoading={isLoading} error={error} filters={filters} setFilters={setFilters} onSearch={onSearch} />} />
-      {!error && makes.length > 0 && <div className="mh-container abaza-makes"><FindByMake makes={makes} heading="Search manufacturers" initialCount={8} /></div>}
-      {showroomServices.length > 0 && <nav className="abaza-services" aria-label="Showroom services">{showroomServices.map((service, index) => {
-        const image = getThumbnailUrl(heroCars[index]);
-        return <Link href={service.href} key={service.href}>{image && <img src={image} alt="" loading="lazy" />}<span>{service.title}</span></Link>;
-      })}</nav>}
+      {!error && makes.length > 0 && <div className="mh-container abaza-makes"><FindByMake makes={makes} heading="Search manufacturers" initialCount={8} darkLogos /></div>}
+      {showroomServices.length > 0 && <nav className="abaza-services" aria-label="Showroom services">{showroomServices.map(service => <Link href={service.href} key={service.href}>
+        <img src={'/design/abaza/photos/' + service.photo + '.webp'} alt="" loading="lazy" width="960" height="540" /><span>{service.title}</span>
+      </Link>)}</nav>}
       {featuredEnabled && <div className="mh-container">{featuredStock}</div>}
     </> : brierfield ? <>
       <section className="bf-hero" aria-labelledby="home-heading">
@@ -436,6 +436,7 @@ export function DealershipHomepage({ settings, cars: suppliedCars, isLoading, er
     <div className="mh-container" id={showReassurance ? undefined : "about"}>
       {!regentLane && !autoDeal && !abaza && !error && makes.length > 0 && <FindByMake makes={makes} />}
       {showReassurance && <section id="about" className="mh-section mh-reasons" aria-labelledby="home-reassurance-heading">
+        {abaza && <img className="abaza-about-photo" src="/design/abaza/photos/about.webp" width="961" height="497" loading="lazy" alt="" />}
         <h2 id="home-reassurance-heading" tabIndex={-1}>Buying from {settings.identity.name}</h2>
         {reasons.length > 0 && <ul className="mh-reasons-grid" aria-label="Reasons to choose us">{reasons.map(({ title, text, Icon }) => <li key={title}>
           <Icon size={22} aria-hidden="true" /><div><h3>{title}</h3><p>{text}</p></div>
@@ -457,7 +458,7 @@ export function DealershipHomepage({ settings, cars: suppliedCars, isLoading, er
       {sections.visit && <MultiHomeVisit settings={settings} />}
       <section id="contact" className="mh-section mh-contact" aria-labelledby="mh-contact-heading"><h2 id="mh-contact-heading">Contact us</h2><div className="mh-contact-grid">{phone && <a href={phone} onClick={() => recordContactIntent({ channel: 'call', source: 'homepage' })}><Phone size={20} aria-hidden="true" /><span>Call the showroom<strong>{formatPhoneDisplay(settings.contact.phone!)}</strong></span></a>}{settings.contact.email && <a href={`mailto:${settings.contact.email}`}><Mail size={20} aria-hidden="true" /><span>Email<strong>{settings.contact.email}</strong></span></a>}{whatsapp && <a href={whatsapp} target="_blank" rel="noopener noreferrer" onClick={() => recordContactIntent({ channel: 'whatsapp', source: 'homepage' })}><SiWhatsapp size={20} aria-hidden="true" /><span>Message us<strong>WhatsApp</strong></span></a>}{!phone && !settings.contact.email && !whatsapp && <Link className="mh-button" href="/contact">Contact the dealership</Link>}</div></section>
     </div>
-    {whatsapp && <a className="mh-whatsapp-float" href={whatsapp} target="_blank" rel="noopener noreferrer" aria-label="Chat with us on WhatsApp" onClick={() => recordContactIntent({ channel: 'whatsapp', source: 'homepage' })}><SiWhatsapp size={27} /></a>}
+    {whatsapp && <a className="mh-whatsapp-float" href={whatsapp} target="_blank" rel="noopener noreferrer" aria-label="Chat with us on WhatsApp" onClick={() => recordContactIntent({ channel: 'whatsapp', source: 'homepage' })}>{abaza ? <AbazaSymbol name="whatsapp" /> : <SiWhatsapp size={27} />}</a>}
   </div>;
 }
 

@@ -1,3 +1,4 @@
+import { AbazaSymbol } from '@/components/website-templates/abaza-assets';
 import { forwardRef, useEffect, useState, type MouseEvent } from "react";
 import { Link } from "wouter";
 import type { DealerConfig } from "@/config/dealer";
@@ -8,7 +9,7 @@ import { isMultiChoiceWebsite } from "@/lib/multi-home-scope";
 import { homeSectionHref } from "@/lib/private-website-preview";
 import { getFittedShoreDriveLogo } from "@/lib/shore-drive-wordmark";
 import { DealerWordmark } from "./brand/wordmark";
-import { Menu, Phone, ChevronDown, Heart, Search, Mail } from "lucide-react";
+import { Menu, Phone, ChevronDown, Heart, Search } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
 import {
   Sheet,
@@ -168,14 +169,14 @@ export const MultiHomeHeader = forwardRef<
           </ContactLink>
         </nav>
         <div className="multi-home-header__actions">
-          {abaza && enquiriesEnabled && <Link href="/enquire" className="abaza-header-enquiry" aria-label="Message the showroom"><Mail aria-hidden="true" /><span>Get in touch</span></Link>}
+          {abaza && enquiriesEnabled && <Link href="/enquire" className="abaza-header-enquiry" aria-label="Message the showroom"><AbazaSymbol name="mail" /><span>Get in touch</span></Link>}
           {brierfield && <Link href="/stock" className="bf-header-search" aria-label="Search stock"><Search aria-hidden="true" /></Link>}
           <Link
             href="/saved"
             className="multi-home-header__saved"
             aria-label={savedLabel}
           >
-            <Heart aria-hidden="true" />
+            {abaza ? <AbazaSymbol name="heart" /> : <Heart aria-hidden="true" />}
             {savedCount > 0 && <span aria-hidden="true">{savedCount}</span>}
           </Link>
           {phoneHref && (
@@ -184,7 +185,7 @@ export const MultiHomeHeader = forwardRef<
               className="multi-home-header__phone"
               aria-label={`Call ${settings.identity.name} on ${phone}`}
             >
-              <Phone aria-hidden="true" />
+              {abaza ? <AbazaSymbol name="phone" /> : <Phone aria-hidden="true" />}
               <span>{phone}</span>
             </a>
           )}
@@ -195,7 +196,7 @@ export const MultiHomeHeader = forwardRef<
                 className="multi-home-header__menu"
                 aria-label="Open navigation menu"
               >
-                <Menu aria-hidden="true" />
+                {abaza ? <AbazaSymbol name="menu" /> : <Menu aria-hidden="true" />}
               </button>
             </SheetTrigger>
             <SheetContent side="right" className="multi-home-drawer">

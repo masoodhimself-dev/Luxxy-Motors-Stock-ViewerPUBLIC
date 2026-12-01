@@ -586,7 +586,7 @@ export default function Home({ browseStock = false }: { browseStock?: boolean })
       />}
 
       {browseStock && <section className={cn("stock-page-intro", stockTemplate === 'abaza' && 'abaza-stock-banner')} aria-labelledby="vehicle-results-heading">
-        {stockTemplate === 'abaza' && heroPhotoSource && <img className="abaza-stock-banner-photo" src={heroPhotoSource} alt="" />}
+        {stockTemplate === 'abaza' && <img className="abaza-stock-banner-photo" src="/design/abaza/photos/stock.jpg" alt="" />}
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           {autoDealStock && <nav className="autodeal-stock-breadcrumb" aria-label="Breadcrumb"><Link href="/">Home</Link><span aria-hidden="true">/</span><span aria-current="page">Browse stock</span></nav>}
           <div className="stock-heading-row">

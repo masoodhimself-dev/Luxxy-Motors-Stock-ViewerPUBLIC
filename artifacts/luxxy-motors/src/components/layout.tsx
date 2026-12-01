@@ -1,3 +1,4 @@
+import { AbazaDesign } from '@/components/website-templates/abaza-assets';
 import { isVehiclePagePath } from '@workspace/vehicle-meta';
 import { useStock } from '@/lib/stock-context';
 import { websiteText } from "@/lib/website-content";
@@ -244,6 +245,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
   </div>;
 
   return (
+    <AbazaDesign.Provider value={isCustomerWebsite && websiteTemplate === 'abaza'}>
     <div id={isHomePage ? 'top' : undefined} style={brandStyle} data-dealer-brand={isMultiChoiceBrand ? "multi-choice" : undefined} data-website-template={modernShowroom ? 'modern-showroom' : websiteTemplate ?? undefined} data-default-website-design={graphiteWebsite && !modernShowroom ? 'graphite' : undefined} className={`luxxy-shell min-h-[100dvh] flex flex-col bg-background font-sans text-foreground${isPremiumShowroom ? ' premium-showroom' : ''}${isStaff ? ' premium-portal' : ' customer-site'}${isCustomerWebsite ? ' dealer-site-theme showroom-navy-site' : ''}${graphiteWebsite ? graphiteThemeClass : ''}${isSharedPortal ? ' dealer-portal-theme' : ''}${isHomePage ? ' multi-home-shell' : ''}${websiteTemplate ? ` website-template website-template--${websiteTemplate}` : ''}${websiteTemplate === 'grand-touring' ? ` gt-design${isVehiclePage ? ' gt-vehicle-shell' : ''}` : ''}`}>
       <a href="#main-content" className="fixed left-4 top-3 z-[100] -translate-y-24 rounded-md bg-primary px-5 py-3 text-primary-foreground focus:translate-y-0">Skip to content</a>
       {isCustomerWebsite && (graphiteWebsite ? <DealerHeader ref={headerRef} settings={dealerConfig} savedCount={savedCount} testDriveHref={testDriveHref} isHomepage={isHomePage} enquiriesEnabled={publicEnquiriesEnabled} onLogoClick={isHomePage ? undefined : handleLogoClick} /> : websiteTemplate === 'grand-touring' ? <ShowroomHeader ref={headerRef} settings={dealerConfig} savedCount={savedCount} testDriveHref={testDriveHref} isHomepage={isHomePage} enquiriesEnabled={publicEnquiriesEnabled} onLogoClick={isHomePage ? undefined : handleLogoClick} /> : <MultiHomeHeader ref={headerRef} settings={dealerConfig} savedCount={savedCount} testDriveHref={testDriveHref} contactHref={vehicleContactHref} isHomepage={isHomePage} enquiriesEnabled={publicEnquiriesEnabled} onLogoClick={isHomePage ? undefined : handleLogoClick} />)}
@@ -428,5 +430,6 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <div data-home-scroll-spacer aria-hidden="true" className="bg-primary" />
 
     </div>
+    </AbazaDesign.Provider>
   );
 }

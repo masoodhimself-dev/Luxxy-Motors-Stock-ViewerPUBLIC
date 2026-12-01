@@ -1,3 +1,4 @@
+import { AbazaSymbol } from './website-templates/abaza-assets';
 import { VehicleCall } from '@/components/vehicle-call';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { responsiveVehicleImage, retryOriginalImage } from "@/lib/responsive-vehicle-image";
@@ -67,10 +68,20 @@ export function Gallery({
   );
   const allImages = useMemo(() => selectedGroup === 'All' ? availableImages : availableImages.filter(image => photoGroup(image) === selectedGroup), [availableImages, selectedGroup]);
   const index = Math.min(activeIndex, Math.max(0, allImages.length - 1));
+  const [playingTour, setPlayingTour] = useState(false);
   const [loadedUrl, setLoadedUrl] = useState('');
   const [photoRatio, setPhotoRatio] = useState<number>();
   const activeUrl = getSafeImageUrl(allImages[index]);
+  useEffect(() => {
+    if (!abaza || !playingTour || open || !allImages.length) return;
+    const timer = window.setTimeout(() => {
+      if (index + 1 >= allImages.length) setPlayingTour(false);
+      else setActiveIndex(index + 1);
+    }, 3500);
+    return () => window.clearTimeout(timer);
+  }, [abaza, playingTour, open, index, allImages.length]);
   const selectPhoto = (target: number) => {
+    if (abaza) setPlayingTour(false);
     setZoomed(false);
     pinch.current = null;
     pan.current = null;
@@ -290,10 +301,10 @@ export function Gallery({
     );
   const photoArrows = allImages.length > 1 && <div className="vehicle-gallery-inline-arrows">
     <button type="button" onClick={previous} aria-label="Previous photograph">
-      <span className="vehicle-gallery-arrow-face" aria-hidden="true"><ChevronLeft className="h-5 w-5" /></span>
+      <span className="vehicle-gallery-arrow-face" aria-hidden="true">{abaza ? <AbazaSymbol name="previous" /> : <ChevronLeft className="h-5 w-5" />}</span>
     </button>
     <button type="button" onClick={next} aria-label="Next photograph">
-      <span className="vehicle-gallery-arrow-face" aria-hidden="true"><ChevronRight className="h-5 w-5" /></span>
+      <span className="vehicle-gallery-arrow-face" aria-hidden="true">{abaza ? <AbazaSymbol name="next" /> : <ChevronRight className="h-5 w-5" />}</span>
     </button>
   </div>;
   const viewAll = <button type="button" className="vehicle-gallery-view-all" onClick={event => {
@@ -308,6 +319,10 @@ export function Gallery({
       {(!open || !customerView) && <span id={counterId} className="vehicle-gallery-position" aria-live="polite" aria-atomic="true">{index + 1} / {allImages.length}</span>}
       {!showroom && imageCaption(allImages[index]) && <span className="vehicle-photo-caption">{imageCaption(allImages[index])}</span>}
     </div>
+    {abaza && allImages.length > 1 && <button type="button" className="abaza-photo-tour" aria-pressed={playingTour} onClick={() => {
+      if (!playingTour && index === allImages.length - 1) setActiveIndex(0);
+      setPlayingTour(!playingTour);
+    }}><img src="/design/abaza/icons/play.svg" alt="" width="24" height="18" />{playingTour ? 'Pause photo tour' : 'Play photo tour'}</button>}
     {rail ? photoArrows : viewAll}
   </div>;
   const inlineFrame = (
@@ -364,6 +379,7 @@ export function Gallery({
   return (
     <Dialog open={open} onOpenChange={value => {
       setOpen(value);
+      if (value && abaza) setPlayingTour(false);
       if (!value) { setZoomed(false); setOverview(false); swiped.current = false; touchStart.current = null; pinch.current = null; pan.current = null; }
     }}>
       <div className={cn("vehicle-photo-gallery min-w-0", customerView && "is-customer-gallery", showroom && "showroom-inline-gallery", regent && 'regent-gallery')}>

@@ -1,3 +1,4 @@
+import { AbazaSpecIcon, useAbazaDesign } from '@/components/website-templates/abaza-assets';
 import { vehicleDetailPath } from '@workspace/vehicle-meta';
 import { UKNumberPlate } from '@/components/uk-number-plate';
 import { HoverHelp, TermHelp, VehicleTerm } from './customer-help';
@@ -111,7 +112,8 @@ export function CarCard({
   const photoSwipe = usePhotoSwipe(canBrowsePhotos, changePhoto);
 
   const vehicleLabel = vehicleDisplayTitle(car);
-  const showMakeLogo = Boolean(getMakeLogoSrc(car.make));
+  const abaza = useAbazaDesign();
+  const showMakeLogo = abaza ? Boolean(car.make) : Boolean(getMakeLogoSrc(car.make));
   const registration = vehicleRegistration(car);
   const registrationYear = stockRegistrationYear(car);
   const detailSource = stockDetails ? 'stock' : savedDetails ? 'saved' : null;
@@ -316,7 +318,7 @@ export function CarCard({
             </div>}
             <div className={cn("vehicle-specs mb-3 mt-2", savedDetails && "saved-car-specs")} aria-label={savedDetails ? 'Vehicle specifications' : undefined}>
               {(retailer ? visibleSpecs.filter(({ label }) => ['Year', 'Mileage', 'Fuel', 'Gearbox'].includes(label)) : visibleSpecs).map((spec) => (
-                <VehicleTerm key={spec.label} label={spec.label} value={spec.value} className={cn("inline-flex min-w-0 items-center gap-1.5 [overflow-wrap:anywhere]", retailer && `autodeal-listing-fact--${spec.label.toLowerCase()}`)} ariaLabel={`${spec.label}: ${spec.value}`}>{savedDetails ? <span><span className="saved-spec-label">{spec.label}</span><span className="saved-spec-value">{spec.value}</span></span> : <>{retailer && <VehicleFactIcon label={spec.label} value={spec.value} className="autodeal-listing-fact-icon" />}{spec.value}</>}</VehicleTerm>
+                <VehicleTerm key={spec.label} label={spec.label} value={spec.value} className={cn("inline-flex min-w-0 items-center gap-1.5 [overflow-wrap:anywhere]", retailer && `autodeal-listing-fact--${spec.label.toLowerCase()}`)} ariaLabel={`${spec.label}: ${spec.value}`}>{savedDetails ? <span><span className="saved-spec-label">{spec.label}</span><span className="saved-spec-value">{spec.value}</span></span> : <>{abaza && <AbazaSpecIcon label={spec.label} />}{retailer && <VehicleFactIcon label={spec.label} value={spec.value} className="autodeal-listing-fact-icon" />}{spec.value}</>}</VehicleTerm>
               ))}
             </div>
             {!retailer && <VehicleSellingPoints car={car} compact omitMileage />}

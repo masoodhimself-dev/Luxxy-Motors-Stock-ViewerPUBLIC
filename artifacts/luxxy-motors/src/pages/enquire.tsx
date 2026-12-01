@@ -1,3 +1,4 @@
+import { AbazaPageTitle, useAbazaDesign } from '@/components/website-templates/abaza-assets';
 import { customerDefaultCopy, websiteText } from "@/lib/website-content";
 import { vehicleDetailPath } from '@workspace/vehicle-meta';
 import './customer-workflows.css';
@@ -33,6 +34,7 @@ function vehicleName(vehicle: { title: string | null; make: string | null; model
 export default function Enquire() {
   const [, setLocation] = useLocation();
   const { stock, isLoading, error } = useStock();
+  const abaza = useAbazaDesign();
   const { settings: dealerConfig } = useDealerSettings();
   const search = useSearch();
   const params = useMemo(() => new URLSearchParams(search), [search]);
@@ -115,10 +117,11 @@ export default function Enquire() {
           <ArrowLeft className="h-4 w-4 group-hover:-translate-x-1 transition-transform" />
           {isCarMessage ? 'Back to car' : 'Back to showroom'}
         </Link>
+        {abaza && <AbazaPageTitle kind={isPartExchange ? 'part-exchange' : 'enquiry'} title={copy.title} />}
         <div className={`enquiry-page-layout mt-3 grid items-start gap-5 sm:mt-5 sm:gap-6 xl:gap-12 ${isPartExchange ? "part-exchange-page-layout" : "lg:grid-cols-[320px_minmax(0,1fr)]"}`}>
           <section className="enquiry-introduction flex flex-col">
             <div className="friendly-banner">
-              <h1 className="heading-2 text-primary">{copy.title}</h1>
+              {!abaza && <h1 className="heading-2 text-primary">{copy.title}</h1>}
               {copy.description && <p className="mt-3 text-sm font-normal leading-relaxed text-primary/70 sm:mt-6 sm:text-[15px]">{copy.description}</p>}
             </div>
             {isPartExchange && <p className="part-exchange-intro-note">You can get a quote before choosing your next car.</p>}

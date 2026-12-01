@@ -241,7 +241,7 @@ export default function CarDetail() {
   const vehicleLabel = vehicleDisplayTitle(car);
   const vehicleTrim = suppliedVehicleDetail(car.variant) || suppliedVehicleDetail(car.trim);
   const stockStatus = vehicleAvailability(car.inventoryStatus);
-  const showMakeLogo = !autoDeal && Boolean(getMakeLogoSrc(car.make));
+  const showMakeLogo = !autoDeal && Boolean(websiteTemplate === 'abaza' ? car.make : getMakeLogoSrc(car.make));
   const vehicleRunningCostFacts = getVehicleRunningCosts(car);
   const sourceReport = readVehicleSourceReport(car);
   const originalAdvertDescriptions = Array.isArray(car.sourceExtras?.originalAdvertDescriptions)

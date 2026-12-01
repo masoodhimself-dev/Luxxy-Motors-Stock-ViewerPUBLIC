@@ -1,3 +1,4 @@
+import { AbazaPageTitle, useAbazaDesign } from '@/components/website-templates/abaza-assets';
 import { customerDefaultCopy, websiteText } from "@/lib/website-content";
 import './warranty.css';
 import { useEffect, useState } from 'react';
@@ -32,6 +33,7 @@ export default function Warranty() {
   useEffect(() => { setVehicleId(new URLSearchParams(search).get('vehicleId') || ''); }, [search]);
   const vehicle = stock?.cars.find(car => car.id === vehicleId);
   const unavailableVehicle = Boolean(vehicleId && !vehicle && !stockLoading && !stockError);
+  const abaza = useAbazaDesign();
   const phoneHref = getPhoneHref(settings);
   const whatsappHref = vehicle
     ? getVehicleWhatsAppHref(vehicle, 'ask about the warranty options', settings)
@@ -70,10 +72,11 @@ export default function Warranty() {
             </div>
           </section>
         ) : <>
+          {abaza && <AbazaPageTitle kind="warranty" title={title} />}
           <header className="warranty-introduction friendly-banner grid items-start gap-7 py-7 sm:py-10 lg:grid-cols-2 lg:gap-14">
             <div className="min-w-0">
               {eyebrow && <p className="luxxy-kicker mb-3">{eyebrow}</p>}
-              <h1 className="max-w-lg font-display text-3xl font-semibold leading-tight tracking-tight sm:text-4xl lg:text-[2.75rem]">{title}</h1>
+              {!abaza && <h1 className="max-w-lg font-display text-3xl font-semibold leading-tight tracking-tight sm:text-4xl lg:text-[2.75rem]">{title}</h1>}
               <p className="mt-5 max-w-lg whitespace-pre-line text-base leading-7 text-muted-foreground">{warrantySummary(settings)}</p>
               <section className="mt-6 border-t border-border pt-4 text-sm leading-6 text-muted-foreground" aria-labelledby="warranty-help-heading">
                 <h2 id="warranty-help-heading" className="font-semibold text-foreground">Help with an existing warranty</h2>

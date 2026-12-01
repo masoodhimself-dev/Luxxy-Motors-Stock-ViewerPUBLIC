@@ -1,6 +1,7 @@
+import { AbazaSymbol } from '@/components/website-templates/abaza-assets';
 import { useId, useState, type ReactNode } from 'react';
 import { Link } from 'wouter';
-import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { vehicleDetailPath } from '@workspace/vehicle-meta';
 import type { Car } from '@/lib/stock-context';
 import { getThumbnailUrl, vehicleDisplayTitle } from '@/lib/utils';
@@ -29,9 +30,9 @@ export function AbazaHomeIntro({ dealer, photo, cars, search }: Props) {
         <img src={cover.src} alt={cover.label} fetchPriority="high" onError={() => setFailed(previous => [...previous, cover.src])} />
       </Link>
       {covers.length > 1 && <div className="abaza-cover-controls">
-        <button type="button" aria-label="Previous photograph" onClick={() => setSlide((index + covers.length - 1) % covers.length)}><ChevronLeft /></button>
+        <button type="button" aria-label="Previous photograph" onClick={() => setSlide((index + covers.length - 1) % covers.length)}><AbazaSymbol name="previous" /></button>
         <span aria-live="polite">{index + 1} / {covers.length}</span>
-        <button type="button" aria-label="Next photograph" onClick={() => setSlide((index + 1) % covers.length)}><ChevronRight /></button>
+        <button type="button" aria-label="Next photograph" onClick={() => setSlide((index + 1) % covers.length)}><AbazaSymbol name="next" /></button>
       </div>}
     </section>}
     <section className="abaza-finder"><div className="mh-container">
