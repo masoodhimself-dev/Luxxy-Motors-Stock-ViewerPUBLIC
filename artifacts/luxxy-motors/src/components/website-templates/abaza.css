@@ -126,17 +126,7 @@
   .website-template--abaza.customer-site .abaza-vehicle .abaza-gallery .vehicle-gallery-image-stage { aspect-ratio: 4/3; }
 }
 
-.abaza-peek { display: none; }
-@media (min-width: 768px) {
-  .website-template--abaza .abaza-gallery-frame { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,2.7fr) minmax(0,1fr); gap: 5px; }
-  .abaza-gallery-frame .vehicle-gallery-image-stage { grid-area: 1 / 2; }
-  .website-template--abaza.customer-site .abaza-vehicle .abaza-gallery-frame .vehicle-gallery-image-stage { aspect-ratio: 1.65; }
-  .abaza-peek { display: block; position: relative; overflow: hidden; background: var(--abaza-panel); }
-  .abaza-peek--previous { grid-area: 1 / 1; }
-  .abaza-peek--next { grid-area: 1 / 3; }
-  .abaza-peek-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .85; }
-  .abaza-peek:hover img,.abaza-peek:focus-visible img { opacity: 1; }
-}
+
 .website-template--abaza.customer-site .template-stock-page .abaza-stock-banner .stock-heading-actions :is(.stock-saved-link,.stock-options-trigger,.stock-options-trigger svg) {
   color: #fff; background-color: #2c2e31;
 }

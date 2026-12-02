@@ -1,3 +1,4 @@
+import { isMultiChoiceWebsite } from "@/lib/multi-home-scope";
 import { abazaDerivative } from "./abaza-assets";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Link } from "wouter";
@@ -279,7 +280,7 @@ export function AbazaFront({
           aria-label="Browse our cars"
         >
           <img
-            src={photo || photos + "hero.webp"}
+            src={photo || (isMultiChoiceWebsite() ? "/brand/multi-choice-motors/abaza-hero.webp" : photos + "hero.webp")}
             alt={dealer}
             width="1920"
             height="825"

@@ -1,3 +1,4 @@
+import { AbazaPhotoTrack } from './website-templates/abaza-photo-track';
 import { AbazaSymbol } from './website-templates/abaza-assets';
 import { VehicleCall } from '@/components/vehicle-call';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
@@ -301,10 +302,10 @@ export function Gallery({
     );
   const photoArrows = allImages.length > 1 && <div className="vehicle-gallery-inline-arrows">
     <button type="button" onClick={previous} aria-label="Previous photograph">
-      <span className="vehicle-gallery-arrow-face" aria-hidden="true">{abaza ? <AbazaSymbol name="previous" /> : <ChevronLeft className="h-5 w-5" />}</span>
+      <span className="vehicle-gallery-arrow-face" aria-hidden="true"><ChevronLeft className="h-5 w-5" /></span>
     </button>
     <button type="button" onClick={next} aria-label="Next photograph">
-      <span className="vehicle-gallery-arrow-face" aria-hidden="true">{abaza ? <AbazaSymbol name="next" /> : <ChevronRight className="h-5 w-5" />}</span>
+      <span className="vehicle-gallery-arrow-face" aria-hidden="true"><ChevronRight className="h-5 w-5" /></span>
     </button>
   </div>;
   const viewAll = <button type="button" className="vehicle-gallery-view-all" onClick={event => {
@@ -325,15 +326,18 @@ export function Gallery({
     }}><img src="/brand/abaza/icons/play.svg" alt="" width="24" height="18" />{playingTour ? 'Pause photo tour' : 'Play photo tour'}</button>}
     {rail ? photoArrows : viewAll}
   </div>;
-  const inlineFrame = (
-    <div className={cn("vehicle-gallery-frame", abaza && allImages.length >= 3 && "abaza-gallery-frame")}>
-      {abaza && allImages.length >= 3 && ([-1, 1] as const).map(direction => {
-        const target = (index + direction + allImages.length) % allImages.length;
-        return <button type="button" key={direction} className={`abaza-peek abaza-peek--${direction < 0 ? 'previous' : 'next'}`}
-          aria-label={`Show photograph ${target + 1} of ${allImages.length}`} onClick={() => selectPhoto(target)}>
-          {renderImage(target, 'abaza-peek-photo', false, '(min-width: 768px) 20vw, 1px')}
-        </button>;
-      })}
+  const abazaTrack = (fullscreen: boolean) => <AbazaPhotoTrack key={selectedGroup}
+    urls={allImages.map(image => getSafeImageUrl(image))} index={index} reducedMotion={Boolean(reduceMotion)}
+    onSelect={selectPhoto} onOpen={fullscreen ? undefined : button => {
+      galleryReturnFocusRef.current = button;
+      setPlayingTour(false);
+      setOverview(false);
+      setOpen(true);
+    }} renderPhoto={position => renderImage(position, 'az-carousel-image', false,
+      fullscreen ? '100vw' : '(min-width: 840px) max(755px, 51vw), 100vw',
+      position === index || position === (index + 1) % allImages.length || position === (index + allImages.length - 1) % allImages.length)}/>;
+  const inlineFrame = abaza ? abazaTrack(false) : (
+    <div className="vehicle-gallery-frame">
       <div
         className={cn('vehicle-gallery-image-stage relative aspect-[4/3] overflow-hidden rounded-sm bg-muted', !regent && 'touch-pan-y touch-pinch-zoom')}
         {...(!regent ? touchHandlers : {})}
@@ -461,7 +465,10 @@ export function Gallery({
           if (!messageRequested.current) {
             if (trigger?.isConnected) {
               event.preventDefault();
-              trigger.focus({ preventScroll: true });
+              const selected = trigger.matches('.az-carousel-target')
+                ? trigger.closest('.az-carousel')?.querySelector<HTMLButtonElement>('[data-active="true"] .az-carousel-target')
+                : null;
+              (selected ?? trigger).focus({ preventScroll: true });
             }
             return;
           }
@@ -566,7 +573,7 @@ export function Gallery({
             if (event.currentTarget.hasPointerCapture?.(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
           }}
           onPointerCancel={() => { pan.current = null; }}>
-          <div className="vehicle-photo-zoom-stage" style={{ width: `${zoomScale * 100}%`, height: `${zoomScale * 100}%` }}>{renderImage(index, 'h-full max-h-full w-full object-contain', true, zoomed ? '200vw' : '100vw')}</div>
+          {abaza && !zoomed ? abazaTrack(true) : <div className="vehicle-photo-zoom-stage" style={{ width: `${zoomScale * 100}%`, height: `${zoomScale * 100}%` }}>{renderImage(index, 'h-full max-h-full w-full object-contain', true, zoomed ? '200vw' : '100vw')}</div>}
         </div>
         <div className="vehicle-lightbox-navigation flex items-center justify-between gap-3">
           <button

@@ -26,6 +26,15 @@ const motReply = (registration = 'AB12CDE') => ({ status: 'estimated', registrat
 beforeEach(() => { sessionStorage.clear(); clearHomepagePartExchangeLookup(); events.search.mockReset(); events.analytics.mockReset(); events.lookup.mockReset(); events.lookup.mockImplementation((url: string) => Promise.resolve(motReply(new URL(url, window.location.origin).searchParams.get('registration')!))); window.history.replaceState({}, '', '/'); const meta = document.createElement('meta'); meta.name = 'luxxy-canonical-origin'; meta.content = 'https://multichoicemotors.co.uk'; meta.setAttribute('data-page-meta', ''); meta.setAttribute('data-homepage-test', ''); document.head.append(meta); });
 afterEach(() => { cleanup(); document.querySelectorAll('[data-homepage-test]').forEach(node => node.remove()); });
 
+it('uses the MultiChoice plate on the default Abaza hero for its dealership', () => {
+  const config: DealerConfig = { ...settings(), presentation: { websiteTemplate: 'abaza' } };
+  const { container, rerender } = render(<Harness config={config}/>);
+  expect(container.querySelector('.abaza-cover-link img')).toHaveAttribute('src', '/brand/multi-choice-motors/abaza-hero.webp');
+  document.querySelector<HTMLMetaElement>('[data-homepage-test]')!.content = 'https://harbour.example';
+  rerender(<Harness config={{ ...config, identity: { name: 'Harbour Motors' } }}/>);
+  expect(container.querySelector('.abaza-cover-link img')).toHaveAttribute('src', '/brand/abaza/photos/hero.webp');
+});
+
 it('opens Abaza with dealership photography, a stock search and cash prices', () => {
   const config: DealerConfig = { ...settings(), identity: { name: 'Harbour Motors' }, presentation: { websiteTemplate: 'abaza', heroImageUrl: '/harbour.jpg' } };
   const { container } = render(<Harness config={config} />);

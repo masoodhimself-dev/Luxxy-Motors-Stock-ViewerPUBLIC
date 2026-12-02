@@ -1,0 +1,82 @@
+.az-carousel {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+.az-carousel-window {
+  width: 100%;
+  overflow: hidden;
+}
+.az-carousel-track {
+  display: flex;
+  touch-action: pan-y pinch-zoom;
+}
+.az-carousel-slide {
+  position: relative;
+  flex: 0 0 100%;
+  min-width: 0;
+  aspect-ratio: 4 / 3;
+  background: #17191c;
+}
+.az-carousel-slide img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.az-carousel-target {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+.az-carousel-slide[data-active="true"] .az-carousel-target {
+  cursor: zoom-in;
+}
+.az-carousel .az-carousel-target:focus-visible {
+  outline-offset: -4px;
+}
+.az-carousel-nav {
+  position: absolute;
+  inset: 50% 10px auto;
+  transform: translateY(-50%);
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.az-carousel-nav button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  background: rgb(255 255 255 / 0.8);
+  color: #17191c;
+  border: 0;
+  border-radius: 50%;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.az-carousel-nav button:hover,
+.az-carousel-nav button:focus-visible {
+  background: white;
+}
+.az-carousel[data-fullscreen="true"],
+.az-carousel[data-fullscreen="true"]
+  :is(.az-carousel-window, .az-carousel-track, .az-carousel-slide) {
+  height: 100%;
+}
+.az-carousel[data-fullscreen="true"] .az-carousel-slide {
+  background: transparent;
+  aspect-ratio: auto;
+}
+@media (min-width: 755px) {
+  .az-carousel[data-peek="true"] .az-carousel-slide {
+    flex-basis: max(min(755px, 90%), 51%);
+    margin-inline: 5px;
+  }
+  .az-carousel[data-peek="false"][data-fullscreen="false"] .az-carousel-slide {
+    aspect-ratio: auto;
+    height: min(70vh, 566px);
+  }
+}
