@@ -66,7 +66,9 @@ export function PartExchangeForm({ vehicle, stockCars, initialRegistration, find
   const minimumMileage = partExchangeMinimumMileage(gate?.mode === 'lookup' && hasCurrentCar ? gate.result.mot : null);
   const mileageTooLow = details.mileage !== '' && Number(details.mileage) < minimumMileage;
   const mileageValid = details.mileage !== '' && Number.isInteger(Number(details.mileage)) && Number(details.mileage) >= minimumMileage && Number(details.mileage) <= 1000000;
-  const carDetailsReady = hasCurrentCar && Boolean(details.makeModel.trim()) && mileageValid && !serverMileageError;
+  const missingBorzModel = borz && gate?.mode === 'lookup' && !gate.result.vehicle.model;
+  const hasModel = !missingBorzModel || details.makeModel.trim().toLowerCase() !== gate.result.vehicle.make?.trim().toLowerCase();
+  const carDetailsReady = hasCurrentCar && hasModel && Boolean(details.makeModel.trim()) && mileageValid && !serverMileageError;
   const lookupMot = hasCurrentCar && gate?.mode === 'lookup' ? gate.result.mot : null;
   const mileageEstimated = exchangeMileageIsEstimated(answers);
   const generatedMessage = targetReady ? buildPartExchangeMessage(details, selectedVehicle, settings.identity.name, { mileageEstimated, mot: lookupMot }) : '';
@@ -148,6 +150,7 @@ export function PartExchangeForm({ vehicle, stockCars, initialRegistration, find
     if (activePlate.current !== result.registration) return;
     setAnswers(current => {
       const next = applyPartExchangeMotDetails(current, result);
+      if (borz && !result.vehicle.model) return next;
       return { ...next, details: { ...next.details, makeModel: dvsaVehicleName(result.vehicle) } };
     });
     setGate({ registration: result.registration, mode: 'lookup', result }); setLookupNotice(''); setReviewed(false);
@@ -232,7 +235,7 @@ export function PartExchangeForm({ vehicle, stockCars, initialRegistration, find
         />
         {lookupNotice && <p role="alert" className="text-sm">{lookupNotice}</p>}
         {hasCurrentCar && <div className="part-exchange-car-answers">
-          {gate?.mode === 'manual' && <label className="part-exchange-manual-model">
+          {(gate?.mode === 'manual' || missingBorzModel) && <label className="part-exchange-manual-model">
             <span className="field-label">Make and model</span>
             <Input required maxLength={100} value={details.makeModel} onChange={event => update('makeModel', event.target.value)} placeholder="e.g. Ford Focus" data-testid="input-part-exchange-model" />
           </label>}

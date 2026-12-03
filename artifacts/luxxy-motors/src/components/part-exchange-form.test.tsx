@@ -397,3 +397,15 @@ it('shows an invalid incoming plate for correction without looking up or restori
   expect(screen.queryByTestId('part-exchange-found-model')).not.toBeInTheDocument();
   expect(state.lookup).not.toHaveBeenCalled();
 });
+
+it('lets Borz customers add the model when DVLA only supplies the make', () => {
+  const found = result();
+  state.result = { ...found, vehicle: { ...found.vehicle, model: null } };
+  render(<PartExchangeForm borz stockCars={[]} initialRegistration="AB12CDE" />);
+  fireEvent.click(screen.getByRole('button', { name: 'Find my car' }));
+  expect(screen.getByTestId('input-part-exchange-model')).toHaveValue('Honda');
+  expect(screen.getByTestId('button-part-exchange-continue')).toBeDisabled();
+  input('input-part-exchange-model', 'Honda Civic');
+  next();
+  expect(messageValue()).toContain('Honda Civic');
+});

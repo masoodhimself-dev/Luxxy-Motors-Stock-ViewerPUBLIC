@@ -403,3 +403,17 @@ it('renders a retained matching lookup after remount without fetching or repeati
   expect(screen.queryByText(/Last recorded mileage/)).not.toBeInTheDocument();
   expect(state.fetch).toHaveBeenCalledTimes(1); expect(onDetails).toHaveBeenCalledTimes(1);
 });
+
+it.each([
+  ['prefers the public DVSA history date', reply({ vehicle: { make: 'FORD', year: 2012, fuel: 'PETROL', motExpiry: '2027-05-01' } }), 'DVSA', '1 Jun 2027'],
+  ['falls back to the DVLA expiry without MOT history', reply({ vehicle: { make: 'FORD', year: 2012, fuel: 'PETROL', motExpiry: '2027-05-01' }, mot: null }), 'DVLA', '1 May 2027'],
+])('Borz %s', async (_description, body, source, date) => {
+  state.fetch.mockResolvedValue(body);
+  render(<PartExchangeMotDetails borz registration="AB12CDE" onDetails={vi.fn()} onManualEntry={vi.fn()} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Find my car' }));
+  await flush();
+  expect(screen.getByLabelText('DVLA vehicle details')).toHaveTextContent('Petrol');
+  expect(screen.getByLabelText('MOT expiry')).toHaveTextContent(date);
+  expect(screen.getByLabelText('MOT expiry')).toHaveTextContent(source);
+  expect(screen.queryByText(/Last recorded mileage/)).not.toBeInTheDocument();
+});

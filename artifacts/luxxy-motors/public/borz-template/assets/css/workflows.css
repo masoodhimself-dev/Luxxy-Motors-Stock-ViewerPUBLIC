@@ -142,7 +142,6 @@ body[data-borz-workflow]:has(.borz-valuation-panel) { min-width: 0; }
 }
 .borz-valuation-panel .part-exchange-mot-details__actions { gap: 10px; }
 .borz-valuation-panel .plate input::placeholder { color: #574615; opacity: 1; }
-.borz-valuation-panel .part-exchange-mot-details__facts { font-size: .9rem; }
 .borz-valuation-panel .part-exchange-form .part-exchange-registration { width: min(100%, 226px); }
 .borz-valuation-panel .plate { width: 100%; height: 50px; }
 .borz-valuation-panel .plate .gb { width: 36px; }
@@ -189,3 +188,38 @@ body[data-borz-workflow]:has(.borz-valuation-panel) { min-width: 0; }
   .borz-valuation-panel .part-exchange-actions { display: flex; flex-wrap: wrap; }
   .borz-valuation-panel .part-exchange-actions > button[type="submit"] { flex: 1; }
 }
+
+.borz-valuation-panel .part-exchange-vehicle-record { margin-top: 16px; }
+.borz-vehicle-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 72px), 1fr));
+  gap: 10px 12px;
+  margin: 16px 0 0;
+}
+.borz-vehicle-summary dt, .borz-mot-source {
+  color: var(--muted);
+  font-size: .72rem;
+  font-weight: 600;
+}
+.borz-vehicle-summary dd {
+  margin: 2px 0 0;
+  color: var(--ink);
+  font-size: .9rem;
+  font-weight: 600;
+}
+.borz-mot-expiry {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--white);
+  color: var(--ink);
+}
+.borz-mot-expiry svg { color: var(--action); }
+.borz-mot-expiry strong { display: block; font-size: .76rem; }
+.borz-mot-expiry p { margin-top: 1px; font-size: .94rem; font-variant-numeric: tabular-nums; }
+.borz-mot-expiry time { font-weight: 700; }

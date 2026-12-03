@@ -3,6 +3,7 @@ import { isUKNumberPlate } from "@workspace/vehicle-meta";
 import { Button } from "./ui/button";
 import { dvsaVehicleName } from '@/lib/dvsa-vehicle-name';
 import { MakeLogo } from './make-logo';
+import { CalendarDays } from 'lucide-react';
 import { Search } from './icons';
 import { lookupPartExchangeCar, type PartExchangeMotDetailsResult } from '@/lib/part-exchange-lookup';
 export type { PartExchangeMotDetailsResult } from '@/lib/part-exchange-lookup';
@@ -30,6 +31,11 @@ function VehicleFacts({ details, borz }: { details: PartExchangeMotDetailsResult
     ['Road tax', vehicle.taxStatus],
     ['Tax due', vehicle.taxStatus === 'Taxed' && vehicle.taxDueDate ? dateLabel(vehicle.taxDueDate) : null],
   ].filter(([, value]) => Boolean(value));
+  const summary = [
+    vehicle.year && ['Year built', vehicle.year],
+    vehicle.fuel && ['Fuel', readable(vehicle.fuel)],
+    vehicle.colour && ['Colour', readable(vehicle.colour)],
+  ].filter((fact): fact is [string, string | number] => Array.isArray(fact));
   const specifications = facts.length > 0 && <dl className="part-exchange-vehicle-record__details">
     {facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
   </dl>;
@@ -38,8 +44,11 @@ function VehicleFacts({ details, borz }: { details: PartExchangeMotDetailsResult
       <MakeLogo make={vehicle.make} size={32} />
       <h3 data-testid="part-exchange-found-model">{dvsaVehicleName(vehicle)}</h3>
     </header>
+    {borz && summary.length > 0 && <dl className="borz-vehicle-summary" aria-label="DVLA vehicle details">
+      {summary.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+    </dl>}
     {!borz && specifications}
-    <MotFacts details={details} />
+    <MotFacts details={details} borz={borz} />
     {borz && specifications && <details className="borz-valuation-specs">
       <summary>Vehicle details</summary>
       {specifications}
@@ -47,7 +56,7 @@ function VehicleFacts({ details, borz }: { details: PartExchangeMotDetailsResult
   </section>;
 }
 
-function MotFacts({ details }: { details: PartExchangeMotDetailsResult }) {
+function MotFacts({ details, borz }: { details: PartExchangeMotDetailsResult; borz: boolean }) {
   const mot = details.mot;
   const parts = new Intl.DateTimeFormat("en-GB", {
     timeZone: "Europe/London",
@@ -73,6 +82,23 @@ function MotFacts({ details }: { details: PartExchangeMotDetailsResult }) {
           unit: "MI" as const,
         }
       : null);
+  if (borz) {
+    // DVSA history supplies the latest test outcome and expiry where available.
+    const expiry = due ?? details.vehicle.motExpiry;
+    const failed = mot?.latestTestResult === "FAILED";
+    const label = failed ? 'MOT needs checking'
+      : expiry && expiry < today ? (first ? 'First MOT was due' : 'MOT expired')
+      : first && due ? 'First MOT due' : 'MOT expiry';
+    return <div className="borz-mot-expiry" aria-label="MOT expiry">
+      <CalendarDays size={20} aria-hidden="true" />
+      <div>
+        <strong>{label}</strong>
+        {expiry ? <p>{failed && 'Last recorded expiry: '}<time dateTime={expiry}>{dateLabel(expiry)}</time></p>
+          : <p>Expiry date unavailable</p>}
+      </div>
+      {expiry && <span className="borz-mot-source">{due ? 'DVSA' : 'DVLA'}</span>}
+    </div>;
+  }
   return (
     <div className="part-exchange-mot-details__facts" aria-label="MOT history">
       <strong>{mot ? 'DVSA MOT history' : 'MOT'}</strong>
