@@ -51,41 +51,30 @@
 <main>
 <p data-borz-status class="shell borz-status" role="status" hidden></p>
 
-<section class="wm-hero" data-watermark="VALUE"><div class="shell"><div class="inner">
-  <span class="kicker">Sell your car</span><h1>Sell your car, <em>the<br>simple way</em></h1>
-  <p class="lead">Whether you're part-exchanging against one of ours or just want a clean sale, we make it easy — a fair valuation, fast payment and none of the usual hassle. Enter your registration for a free, no-obligation figure.</p>
+<section class="wm-hero borz-valuation-hero" data-watermark="VALUE"><div class="shell"><div class="inner">
+  <h1>Sell or <em>part exchange</em></h1>
+  <p class="lead">Tell us about your car and we’ll call you to discuss a free, no-obligation valuation.</p>
 </div></div></section>
-<section class="sec white"><div class="shell split">
-  <div class="rv">
-    <div class="sec-head left" style="margin-bottom:0"><span class="kicker">How we buy</span><h2>Fast, fair &amp; <em>dealer-backed</em></h2><span class="rule left"></span>
-    <p>We keep the process quick, clear and dealer-backed so you can move on your next vehicle without unnecessary delays.</p></div>
-    <div class="val-steps-cards">
-      <div class="val-step-card"><span class="badge">01</span><div><h3>Tell us about your car</h3><p>Enter your registration and current mileage.</p></div></div>
-      <div class="val-step-card"><span class="badge">02</span><div><h3>Leave your contact details</h3><p>Check the details you entered, then tell us how to reach you.</p></div></div>
-      <div class="val-step-card"><span class="badge">03</span><div><h3>Receive a fair offer</h3><p>Our team reviews your request and contacts you with valuation guidance and next-step options.</p></div></div>
+<section class="sec white borz-valuation-section"><div class="shell split borz-valuation-layout">
+  <section id="valuation" class="cform borz-valuation-panel" aria-labelledby="valuation-title">
+    <div class="cform-top borz-valuation-top"><h2 id="valuation-title">Request a valuation</h2></div>
+    <div class="cform-body">
+      <div data-borz-valuation></div>
+      <noscript>Please enable JavaScript to request a valuation online, or contact the showroom.</noscript>
     </div>
-    <div class="why-box"><h3>Why sell to <span data-borz-text="brand">Car dealership</span>?</h3><ul><li><i>✓</i>Professional, friendly and hassle-free process</li><li><i>✓</i>Dealer-backed valuation from an experienced local team</li><li><i>✓</i>Part exchange options available</li><li><i>✓</i>Appointment-led handover planning</li></ul></div>
-  </div>
-  <form class="val-form rv rv-d1" data-valuation method="post" data-borz-contact="part_exchange">
-    <h2>Vehicle valuation request</h2><p class="intro">Three quick steps for a dealer-backed offer from <span data-borz-text="brand">Car dealership</span>.</p>
-    <div class="stepper"><span class="on" data-st="1" aria-current="step"><i>1</i>Your car</span><hr><span data-st="2"><i>2</i>Review</span><hr><span data-st="3"><i>3</i>Contact</span></div>
-    <div data-pane="1"><h3 tabindex="-1">What car are you selling?</h3><p>Enter your registration and the mileage shown on your dashboard.</p>
-      <div class="val-fields"><div><label for="valuation-reg">Registration</label><div class="plate"><span class="gb" aria-hidden="true">UK</span><input id="valuation-reg" name="registration" placeholder="AB12 CDE" maxlength="9" autocapitalize="characters" spellcheck="false" required></div></div>
-      <div><label for="valuation-mileage">Current mileage</label><span class="miles"><input id="valuation-mileage" name="mileage" inputmode="numeric" placeholder="65,432" required><span aria-hidden="true">miles</span></span></div></div>
-      <button class="btn-soft" type="button" data-next>Review car details →</button></div>
-    <div data-pane="2" hidden><h3 tabindex="-1">Check your car details</h3>
-      <dl class="val-review"><div><dt>Registration</dt><dd data-valuation-reg></dd></div><div><dt>Current mileage</dt><dd data-valuation-mileage></dd></div></dl>
-      <div class="val-actions"><button class="btn-soft" type="button" data-next>Continue →</button><button class="val-back" type="button" data-back>Edit car details</button></div></div>
-    <div data-pane="3" hidden><h3 tabindex="-1">Your contact details</h3><div class="cfields"><div><label for="borz-contact-name">Full name</label><input id="borz-contact-name" name="customerName" minlength="2" maxlength="120" autocomplete="name" required></div><div><label for="borz-contact-phone">Phone</label><input id="borz-contact-phone" name="phone" type="tel" autocomplete="tel" required></div><div class="full"><label for="borz-contact-email">Email</label><input id="borz-contact-email" name="email" type="email" autocomplete="email"></div></div><button class="btn-soft" type="submit" disabled>Send my request →</button></div>
-  </form>
+  </section>
+  <aside class="borz-valuation-guide" aria-labelledby="valuation-guide-title">
+    <div class="sec-head left"><h2 id="valuation-guide-title">How it <em>works</em></h2><span class="rule left"></span></div>
+    <ol>
+      <li><h3>Find your car</h3><p>Enter your registration and check the mileage. You can also enter the details yourself.</p></li>
+      <li><h3>Review your request</h3><p>Add your contact details and choose a car from our stock if you have one in mind.</p></li>
+      <li><h3>Speak to our team</h3><p>We’ll call during opening hours. Any offer depends on seeing your car.</p></li>
+    </ol>
+  </aside>
 </div></section>
-<section class="sec" style="background:#fff;padding-top:0"><div class="shell">
-  <div class="sec-head rv"><span class="kicker">Simple and quick</span><h2>How it <i>works</i></h2><span class="rule"></span></div>
-  <div class="step-cards"><div class="step-card rv"><span class="num">1</span><h3>Send your details</h3><p>Enter your reg and mileage, or send us a few photos on WhatsApp. It takes a minute.</p></div><div class="step-card rv"><span class="num">2</span><h3>Get your offer</h3><p>We value your car against live market data and come back with a fair, firm figure.</p></div><div class="step-card rv"><span class="num">3</span><h3>Get paid</h3><p>Happy with the offer? Bring the car in, we handle the paperwork and pay you fast.</p></div></div>
-</div></section>
-<section class="cta-band"><div class="shell"><span class="kicker">Ready to sell?</span><h2>Get a fair price,<br><em>today</em></h2>
-  <p>Send your details for a quick valuation, or give us a call to talk it through. There's no obligation either way.</p>
-  <div class="btn-row"><a class="btn" data-borz-href="whatsapp" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.07L2 22l5.05-1.32A10 10 0 1 0 12 2zm5.5 12.4c-.3-.15-1.7-.84-2-.94-.26-.1-.46-.15-.65.15-.2.3-.74.94-.9 1.13-.17.2-.33.22-.62.07-.3-.15-1.26-.46-2.4-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.33.44-.5.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.65-1.57-.9-2.15-.24-.56-.48-.48-.65-.49h-.56c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.7.63.71.23 1.36.2 1.87.12.57-.08 1.7-.7 1.95-1.36.24-.67.24-1.24.17-1.36-.07-.12-.27-.2-.56-.34z"/></svg>Get a valuation</a><a class="btn btn-ghost" data-borz-href="phone" hidden>Call <span data-borz-text="phone"></span></a></div></div></section>
+<section class="cta-band"><div class="shell"><h2>Prefer to <em>talk it through?</em></h2>
+  <p>Call the showroom to discuss selling or part-exchanging your car.</p>
+  <div class="btn-row"><a class="btn" data-borz-href="phone" hidden>Call <span data-borz-text="phone"></span></a></div></div></section>
 </main>
 <footer class="footer">
   <div class="shell">
@@ -120,6 +109,5 @@
 <script src="assets/js/stock.js"></script>
 <script src="assets/js/tenant.js"></script>
 <script src="assets/js/main.js"></script>
-<script src="assets/js/valuation.js"></script>
 </body>
 </html>

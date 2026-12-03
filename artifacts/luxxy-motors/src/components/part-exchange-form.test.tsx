@@ -358,3 +358,42 @@ it('carries existing enquiry contacts and exchange details without bypassing the
   input('input-part-exchange-model', 'Honda Civic'); review();
   expect(screen.getByTestId('input-customer-name')).toHaveValue('Earlier Buyer'); expect(screen.getByTestId('input-customer-email')).toHaveValue('earlier@example.test'); expect(mutation.mutate).not.toHaveBeenCalled();
 });
+
+it('carries the Borz registration and selected stock car through review without a storage handoff', () => {
+  const blocked = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw Error('Unavailable'); });
+  try {
+    render(<PartExchangeForm vehicle={car} stockCars={[car]} initialRegistration="ab12 cde" />);
+    expect(screen.getByTestId('input-part-exchange-registration')).toHaveValue('AB12CDE');
+    expect(state.lookup).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Find my car' }));
+    next(); contacts(); confirm(); next();
+    expect(mutation.mutate.mock.calls[0][0].data).toMatchObject({
+      type: 'part_exchange', vehicleId: car.id, partExchange: { registration: 'AB12CDE', mileage: 65000 },
+    });
+  } finally { blocked.mockRestore(); }
+});
+
+it('allows read-only Borz review without saving a draft or submitting even with Enter', () => {
+  render(<PartExchangeForm vehicle={car} stockCars={[car]} initialRegistration="ab12 cde" readOnly />);
+  manual(); next(); contacts(); confirm();
+  expect(screen.getByTestId('button-part-exchange-continue')).toBeDisabled();
+  fireEvent.submit(screen.getByTestId('form-part-exchange'));
+  expect(mutation.mutate).not.toHaveBeenCalled();
+  expect(readPartExchangeDraft(partExchangeDraftKey(car.id))).toBeNull();
+});
+
+it('performs a single lookup for a submitted Borz plate, including in Strict Mode', async () => {
+  render(<StrictMode><PartExchangeForm stockCars={[]} initialRegistration="ab12 cde" findOnArrival /></StrictMode>);
+  await waitFor(() => expect(state.lookup).toHaveBeenCalledTimes(1));
+  expect(screen.getByTestId('input-part-exchange-mileage')).toHaveValue(65000);
+  expect(mutation.mutate).not.toHaveBeenCalled();
+});
+
+it('shows an invalid incoming plate for correction without looking up or restoring another car', () => {
+  prepareHomepagePartExchange('AB12CDE'); retainHomepagePartExchangeLookup(result());
+  render(<PartExchangeForm stockCars={[]} initialRegistration="ZZZZ" findOnArrival />);
+  expect(screen.getByTestId('input-part-exchange-registration')).toHaveValue('ZZZZ');
+  expect(screen.getByRole('alert')).toHaveTextContent('Enter your complete UK registration');
+  expect(screen.queryByTestId('part-exchange-found-model')).not.toBeInTheDocument();
+  expect(state.lookup).not.toHaveBeenCalled();
+});

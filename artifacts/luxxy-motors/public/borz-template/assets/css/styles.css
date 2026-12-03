@@ -704,46 +704,6 @@ body.menu-open, body.borz-modal-open { overflow: hidden; }
 .calc .fine { margin-top: 14px; font-size: .74rem; line-height: 1.6; color: var(--muted); }
 .disclaimer { max-width: 760px; margin: 0 auto; text-align: center; font-size: .84rem; color: var(--muted); }
 
-/* ---------- Sell-your-car valuation widget ---------- */
-.val-steps-cards { display: grid; gap: 12px; margin-top: 22px; }
-.val-step-card { display: grid; grid-template-columns: auto 1fr; gap: 16px; padding: 18px 20px; background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 10px 30px -24px rgba(0,0,0,.4); }
-.val-step-card .badge { width: 36px; height: 30px; display: grid; place-items: center; font-family: var(--font-head); font-size: .82rem; font-weight: 700; color: var(--red); background: rgba(var(--red-rgb), .1); border-radius: 8px; }
-.val-step-card h3 { font-size: 1.05rem; }
-.val-step-card p { margin-top: 3px; font-size: .9rem; line-height: 1.5; color: var(--muted); }
-.why-box { margin-top: 22px; padding: 22px 20px; background: linear-gradient(135deg, rgba(var(--red-rgb), .1), #fff 70%); border: 1px solid rgba(var(--red-rgb), .22); border-radius: 14px; }
-.why-box h3 { font-size: 1rem; margin-bottom: 12px; }
-.why-box li { display: flex; align-items: center; gap: 10px; padding: 5px 0; font-size: .92rem; color: var(--ink); }
-.why-box li i { width: 18px; height: 18px; display: grid; place-items: center; font-style: normal; font-size: .6rem; color: var(--red); background: rgba(var(--red-rgb), .14); border-radius: 50%; }
-.val-form h2 { font-size: clamp(1.45rem, 2.5vw, 2rem); }
-.val-form .intro { margin-top: 8px; font-size: .95rem; color: var(--muted); }
-.stepper { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 16px; font-size: .9rem; color: var(--text); }
-.stepper span { display: inline-flex; align-items: center; gap: 8px; }
-.stepper i { width: 22px; height: 22px; display: grid; place-items: center; font-style: normal; font-size: .72rem; font-weight: 700; color: var(--muted); background: var(--off); border: 1px solid var(--line); border-radius: 50%; }
-.stepper .on i { color: #fff; background: var(--red); border-color: var(--red); }
-.stepper .on { color: var(--ink); font-weight: 600; }
-.stepper hr { width: 40px; border: 0; border-top: 1px solid var(--line); }
-.val-form h3 { margin-top: 26px; font-size: 1.2rem; }
-.val-form h3 + p { margin-top: 8px; font-size: .95rem; color: var(--muted); }
-.val-fields { display: grid; grid-template-columns: 1.3fr 1fr; gap: 12px; margin-top: 18px; }
-.val-fields label:not(.plate) { display: block; margin-bottom: 6px; font-family: var(--font-head); font-size: .6rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--ink); }
-.val-fields .plate { width: 100%; height: 50px; border-radius: 6px; }
-.val-fields .plate input { width: 100%; font-size: 1.25rem; letter-spacing: .14em; }
-.miles { display: flex; align-items: center; height: 50px; padding: 0 14px; background: #fff; border: 1px solid var(--line); border-radius: 6px; }
-.miles input { flex: 1; min-width: 0; border: 0; font-size: 1rem; color: var(--ink); background: transparent; }
-.miles input:focus { outline: 0; }
-.val-fields :is(.miles, .plate):focus-within { outline: 2px solid var(--red); outline-offset: 2px; }
-.miles span { font-size: .88rem; color: var(--muted); }
-.btn-soft { display: inline-flex; align-items: center; gap: 8px; margin-top: 18px; padding: 11px 18px; font-size: .92rem; font-weight: 700; color: #fff; background: var(--action); border-radius: 8px; }
-.btn-soft:hover { background: var(--action-hover); }
-.val-review { margin: 14px 0 0; }
-.val-review div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; padding-block: 10px; border-bottom: 1px solid var(--line); }
-.val-review dt { color: var(--muted); }
-.val-review dd { margin: 0; font-weight: 700; }
-.val-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 18px; }
-.val-actions .btn-soft { margin-top: 0; }
-.val-back { min-height: 44px; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
-@media (max-width: 480px) { .val-fields { grid-template-columns: 1fr; } }
-
 /* ---------- Contact page ---------- */
 .ctc-split { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 4.6vw, 52px); align-items: start; }
 .ctc-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }

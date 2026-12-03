@@ -74,29 +74,12 @@ window.BORZ_READY.then(function ({ vehicle, settings, publicFeatures }) {
   });
   const plateForm = $('.vd-body form.plate-form');
   if (plateForm) {
-    if (settings?.partExchange?.enabled === false) {
+    if (!canExchange) {
       plateForm.closest('.vd-block')?.remove();
     } else {
-      plateForm.addEventListener('submit', event => {
-        event.preventDefault();
-        if (!canExchange) {
-          location.assign(route('/sell-your-car'));
-          return;
-        }
-        const registration = (plateForm.querySelector('input')?.value || '').replace(/\s+/g, '').toUpperCase();
-        if (/^[A-Z0-9]{3,9}$/.test(registration) && !readOnly) {
-          const details = {
-            registration, makeModel: '', mileage: '', condition: '', conditionNotes: '', keys: '',
-            v5: '', serviceHistory: '', name: '', phone: '', email: '',
-          };
-          try {
-            sessionStorage.setItem('luxxy.part-exchange-draft:' + v.id, JSON.stringify({
-              savedAt: Date.now(), data: { details, vehicleId: v.id, delivery: 'website' },
-            }));
-          } catch { /* The native form can ask for the registration again. */ }
-        }
-        location.assign(enquiryHref('part_exchange'));
-      });
+      const target = plateForm.elements.namedItem('vehicleId');
+      target.value = v.id;
+      target.disabled = false;
     }
   }
 

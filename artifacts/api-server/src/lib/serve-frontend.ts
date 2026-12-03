@@ -99,7 +99,7 @@ export function serveFrontend(app: Express, directory: string, options: Frontend
           featuresUrl: basePath + '/api/features',
           ...(vehicleId ? { vehicleId, vehicleUrl: basePath + '/api/vehicles/' + encodeURIComponent(vehicleId) } : {}),
         };
-        const markup = workflowPath ? renderBorzWorkflow(source, html, config) : renderBorzPage(source, config);
+        const markup = workflowPath || borzFile === 'sell-your-car.html' ? renderBorzWorkflow(source, html, config) : renderBorzPage(source, config);
         res.status(seo.status).type('html').send(renderPublicPageSeo(markup, seo));
         return;
       }

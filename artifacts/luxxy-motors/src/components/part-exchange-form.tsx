@@ -33,9 +33,10 @@ type MessageDraft = { text: string; source: string; edited: boolean };
 const emptyMessage: MessageDraft = { text: '', source: '', edited: false };
 const phoneValid = (value: string) => /^\+?\d{7,15}$/.test(value.replace(/[\s().\-/]/g, ''));
 
-export function PartExchangeForm({ vehicle, stockCars }: { vehicle?: Car; stockCars: Car[] }) {
+export function PartExchangeForm({ vehicle, stockCars, initialRegistration, findOnArrival = false, readOnly = false, borz = false }: { vehicle?: Car; stockCars: Car[]; initialRegistration?: string; findOnArrival?: boolean; readOnly?: boolean; borz?: boolean }) {
   const { settings } = useDealerSettings();
   const features = useDealerFeatures();
+  const available = settings.partExchange?.enabled && features.enabled('partExchange') && features.enabled('publicEnquiries');
   const mutation = useCreateEnquiry();
   const submitting = useRef(false);
   const [answers, setAnswers] = useState<PartExchangeAnswers>({ details: { ...emptyDetails } });
@@ -76,12 +77,12 @@ export function PartExchangeForm({ vehicle, stockCars }: { vehicle?: Car; stockC
 
   useEffect(() => {
     skipDraftSave.current = true; submitting.current = false; mutation.reset();
-    const draft = readPartExchangeDraft(draftKey);
-    const enquiry = readEnquiryDraft(enquiryDraftKey(vehicle?.id, 'part_exchange')) ?? readEnquiryDraft(enquiryDraftKey(vehicle?.id, 'general'));
+    const draft = readOnly ? null : readPartExchangeDraft(draftKey);
+    const enquiry = readOnly ? null : readEnquiryDraft(enquiryDraftKey(vehicle?.id, 'part_exchange')) ?? readEnquiryDraft(enquiryDraftKey(vehicle?.id, 'general'));
     let restored: PartExchangeAnswers = { details: draft?.details ?? { ...emptyDetails, name: enquiry?.customerName ?? '', email: enquiry?.email ?? '', phone: enquiry?.phone ?? '', registration: enquiry?.hasPartExchange ? enquiry.exchange.registration : '', mileage: enquiry?.hasPartExchange ? enquiry.exchange.mileage : '', conditionNotes: enquiry?.hasPartExchange ? enquiry.exchange.notes : '' }, autofill: draft?.autofill };
     if (homepageSeed.current?.key !== draftKey) homepageSeed.current = null;
     let seed = !vehicle?.id && homepageSeed.current?.key === draftKey ? homepageSeed.current : null;
-    if (!vehicle?.id && !seed) {
+    if (!readOnly && !vehicle?.id && !seed) {
       const carried = readHomepagePartExchangeRegistration();
       if (carried && isUKNumberPlate(carried)) {
         seed = { key: draftKey, registration: carried, result: readHomepagePartExchangeLookup(carried) };
@@ -89,27 +90,48 @@ export function PartExchangeForm({ vehicle, stockCars }: { vehicle?: Car; stockC
         clearHomepagePartExchangeLookup();
       }
     }
+    const plateFromForm = normaliseExchangeRegistration(initialRegistration ?? '');
+    if (plateFromForm) {
+      seed = { key: draftKey, registration: plateFromForm.length <= 10 ? plateFromForm : '', result: null };
+    }
+    const changedCar = Boolean(seed && normaliseExchangeRegistration(restored.details.registration) !== seed.registration);
     if (seed) restored = updatePartExchangeAnswer(restored, 'registration', seed.registration);
     if (seed?.result) restored = applyPartExchangeMotDetails(restored, seed.result);
     setAnswers(restored);
     const restoredPlate = normaliseExchangeRegistration(restored.details.registration);
     const manual = new URLSearchParams(window.location.search).get('manual') === 'true' && isUKNumberPlate(restoredPlate);
     setGate(seed?.result ? { registration: restoredPlate, mode: 'lookup', result: seed.result } : manual ? { registration: restoredPlate, mode: 'manual' } : null);
-    setVehicleId(draft ? (draft.vehicleId || null) : vehicle?.id ?? null);
-    setMessageDraft(draft?.message ?? emptyMessage); setLookupNotice(''); setNameError('');
+    const restoredTarget = draft ? draft.vehicleId || null : vehicle?.id ?? null;
+    setVehicleId(initialRegistration !== undefined && vehicle ? vehicle.id : restoredTarget);
+    setMessageDraft(changedCar ? emptyMessage : draft?.message ?? emptyMessage);
+    setLookupNotice(plateFromForm && !isUKNumberPlate(plateFromForm) ? 'Enter your complete UK registration to find your car.' : ''); setNameError('');
     vehicleTouched.current = Boolean(draft); setDraftRestored(Boolean(draft) && !seed);
     setReviewed(false); setStep(0); setFurthestStep(0);
-  }, [draftKey]);
+  }, [draftKey, initialRegistration, readOnly]);
   useEffect(() => {
+    if (readOnly) return;
     if (skipDraftSave.current) { skipDraftSave.current = false; return; }
     if (mutation.isSuccess) { discardPartExchangeDraft(draftKey); return; }
     if (Object.values(details).some(value => value.trim())) savePartExchangeDraft(draftKey, { details, vehicleId, delivery: 'website', autofill, message: { ...messageDraft, text: message } });
     else discardPartExchangeDraft(draftKey);
-  }, [draftKey, details, vehicleId, autofill, messageDraft, message, mutation.isSuccess]);
+  }, [draftKey, details, vehicleId, autofill, messageDraft, message, mutation.isSuccess, readOnly]);
   useEffect(() => { if (!vehicleTouched.current && vehicle?.id) setVehicleId(vehicle.id); }, [vehicle?.id]);
   useEffect(() => { if (hasMounted.current) heading.current?.focus(); hasMounted.current = true; }, [step, mutation.isSuccess]);
   useEffect(() => { setReviewed(false); }, [generatedMessage]);
 
+
+  const arrivalLookupStarted = useRef(false);
+  useEffect(() => {
+    if (!findOnArrival || readOnly || arrivalLookupStarted.current || !isUKNumberPlate(registration) ||
+        registration !== normaliseExchangeRegistration(initialRegistration ?? '')) return;
+    const timer = window.setTimeout(() => {
+      if (lookupButton.current && !lookupButton.current.disabled) {
+        arrivalLookupStarted.current = true;
+        lookupButton.current.click();
+      }
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [findOnArrival, readOnly, registration, initialRegistration]);
 
   const update = (key: keyof PartExchangeDetails, value: string) => {
     if (key === 'registration' && normaliseExchangeRegistration(value) !== registration) { homepageSeed.current = null; setGate(null); setStep(0); setFurthestStep(0); setLookupNotice(''); }
@@ -147,13 +169,13 @@ export function PartExchangeForm({ vehicle, stockCars }: { vehicle?: Car; stockC
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!settings.partExchange?.enabled || !features.enabled('partExchange') || mutation.isPending || submitting.current) return;
+    if (!available || mutation.isPending || submitting.current) return;
     if (!hasCurrentCar) { if (!isUKNumberPlate(registration)) setLookupNotice('Enter your complete UK registration to find your car.'); else lookupButton.current?.click(); return; }
     if (!carDetailsReady) return;
     if (step === 0) { setStep(1); setFurthestStep(1); return; }
     const phoneInput = event.currentTarget.elements.namedItem('partExchangePhone') as HTMLInputElement;
     if (!phoneValid(details.phone)) { phoneInput.setCustomValidity('Enter a valid phone number with 7–15 digits.'); phoneInput.reportValidity(); return; }
-    if (!ready || !reviewed) return;
+    if (readOnly || !ready || !reviewed) return;
     const customerName = details.name.trim();
     if (customerName.length < 2) {
       setNameError('Enter your name using at least two characters.');
@@ -178,24 +200,32 @@ export function PartExchangeForm({ vehicle, stockCars }: { vehicle?: Car; stockC
   if (mutation.isSuccess) {
     return <div className="space-y-5" data-testid="status-part-exchange-success"><h2 ref={heading} tabIndex={-1} id="enquiry-form-heading" className="font-display text-2xl font-semibold outline-none">Thanks, we’ve got your enquiry</h2><p>We’ll give you a call during opening hours.</p><p>We’ll let you know how to share photos if needed.</p>{phoneHref && <a href={phoneHref} className="text-link min-h-11">Call us</a>}</div>;
   }
-  if (!settings.partExchange?.enabled || !features.enabled('partExchange')) return <FeatureUnavailable title="Online part-exchange requests are currently unavailable" loading={features.isLoading} error={features.isError} retry={() => void features.refetch()} />;
+  if (!available) return <FeatureUnavailable title="Online part-exchange requests are currently unavailable" loading={features.isLoading} error={features.isError} retry={() => void features.refetch()} />;
 
   return <form onSubmit={submit} className="part-exchange-form space-y-6" data-testid="form-part-exchange">
+    {readOnly && <p role="note">Read-only preview. You can enter details manually and review the request. Live lookups and sending are disabled.</p>}
     {draftRestored && <div className="part-exchange-draft-notice" role="status"><p>{hasCurrentCar ? 'Your unfinished part-exchange answers were restored.' : 'Your unfinished part-exchange enquiry was restored. Find your car again to check its details, or choose manual entry.'}</p><button type="button" className="text-link min-h-11" onClick={discardDraft}>Discard draft</button></div>}
     <fieldset disabled={mutation.isPending} className="min-w-0 space-y-6"><legend className="sr-only">Part-exchange enquiry</legend>
       <nav className="part-exchange-steps" aria-label="Part-exchange steps">{steps.map((label, index) => <button key={label} type="button" disabled={!canVisitStep(index)} aria-current={step === index ? 'step' : undefined} onClick={event => { if (index <= step || event.currentTarget.form?.reportValidity()) setStep(index); }}><span>{index + 1}</span>{label}</button>)}</nav>
       <h2 ref={heading} tabIndex={-1} id="enquiry-form-heading" className="part-exchange-step-heading">
-        {step === 1 ? 'Where can we reach you?' : hasCurrentCar ? 'Check your car details' : 'Find your car'}
+        {step === 1 ? (borz ? 'Review your request' : 'Where can we reach you?') : hasCurrentCar ? 'Check your car details' : 'Find your car'}
       </h2>
       {step === 0 && <div className="part-exchange-current-car">
         <PartExchangeMotDetails
           registration={details.registration}
+          borz={borz}
           registrationField={<label className="part-exchange-registration">
             <span className="field-label">Your registration</span>
-            <UKNumberPlate value={details.registration} editable size="sm" onChange={value => update('registration', value)}
-              testId="visual-uk-number-plate" inputTestId="input-part-exchange-registration" />
+            {borz ? <span className="plate" data-testid="visual-uk-number-plate">
+              <span className="gb" aria-hidden="true">UK</span>
+              <input aria-label="Your registration" data-testid="input-part-exchange-registration"
+                value={details.registration} placeholder="ENTER REG" maxLength={10} autoCapitalize="characters"
+                spellCheck={false} onChange={event => update('registration', event.target.value.toUpperCase())} />
+            </span> : <UKNumberPlate value={details.registration} editable size="sm" onChange={value => update('registration', value)}
+              testId="visual-uk-number-plate" inputTestId="input-part-exchange-registration" />}
           </label>}
           lookupButtonRef={lookupButton}
+          lookupEnabled={!readOnly}
           initialResult={hasCurrentCar && gate?.mode === 'lookup' ? gate.result : undefined}
           onDetails={foundCar}
           onManualEntry={manualEntry}
@@ -266,8 +296,8 @@ export function PartExchangeForm({ vehicle, stockCars }: { vehicle?: Car; stockC
         <p className="text-xs text-muted-foreground">We’ll call during opening hours to talk through what your car could be worth. Any offer depends on seeing your car.</p>
         {mutation.isError && <p role="alert">We couldn’t confirm receipt. Your answers are still here. Please contact the showroom before sending again so we can check whether your enquiry arrived.</p>}
       </div>}
-      {hasCurrentCar && <div className="part-exchange-actions">{step > 0 && <Button type="button" variant="ghost" onClick={() => setStep(step - 1)}><ArrowLeft className="h-4 w-4" aria-hidden="true" />Back</Button>}<Button type="submit" disabled={mutation.isPending || !carDetailsReady || (step === 1 && !ready)} data-testid="button-part-exchange-continue">{step === 1 ? <><MessageSquare className="h-4 w-4" aria-hidden="true" />{mutation.isPending ? 'Sending details…' : 'Ask for a part-exchange quote'}</> : <>Continue<ArrowRight className="h-4 w-4" aria-hidden="true" /></>}</Button></div>}
+      {hasCurrentCar && <div className="part-exchange-actions">{step > 0 && <Button type="button" variant="ghost" onClick={() => setStep(step - 1)}><ArrowLeft className="h-4 w-4" aria-hidden="true" />Back</Button>}<Button type="submit" className={borz ? 'btn' : undefined} disabled={mutation.isPending || !carDetailsReady || (step === 1 && (!ready || readOnly))} data-testid="button-part-exchange-continue">{step === 1 ? <><MessageSquare className="h-4 w-4" aria-hidden="true" />{mutation.isPending ? 'Sending details…' : borz ? 'Send valuation request' : 'Ask for a part-exchange quote'}</> : <>Continue<ArrowRight className="h-4 w-4" aria-hidden="true" /></>}</Button></div>}
     </fieldset>
-    {hasCurrentCar && <p className="part-exchange-draft-help">Unsent answers are kept in this browser tab for 30 minutes.</p>}
+    {hasCurrentCar && !readOnly && <p className="part-exchange-draft-help">Unsent answers are kept in this browser tab for 30 minutes.</p>}
   </form>;
 }

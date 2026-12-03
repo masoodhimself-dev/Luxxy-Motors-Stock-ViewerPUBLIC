@@ -87,3 +87,105 @@ body[data-borz-workflow] #root {
 @media (max-width: 640px) {
   [data-borz-workflow] .wa-dock { display: none; }
 }
+
+/* Borz scales the page root, so the SPA minimum also scales past 320px. */
+body[data-borz-workflow]:has(.borz-valuation-panel) { min-width: 0; }
+
+.borz-valuation-hero { padding-block: clamp(28px, 4vw, 54px); }
+.borz-valuation-hero .inner { max-width: none; }
+.borz-valuation-hero .lead { margin-top: 12px; }
+.borz-valuation-section { padding-block: clamp(28px, 5vw, 72px); }
+.borz-valuation-layout { grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); }
+.borz-valuation-panel { min-width: 0; margin: 0; scroll-margin-top: 6rem; box-shadow: none; }
+.borz-valuation-panel .cform-body, .borz-valuation-top { padding: clamp(16px, 3vw, 32px); }
+.borz-valuation-top { background: var(--black); }
+.borz-valuation-top h2 { font-size: clamp(1.4rem, 2.6vw, 2rem); color: #fff; }
+.borz-valuation-guide .sec-head { margin-bottom: 16px; }
+.borz-valuation-guide ol { padding: 0; list-style: none; counter-reset: valuation-step; }
+.borz-valuation-guide li {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  gap: 5px 12px;
+  padding-block: 16px;
+  border-bottom: 1px solid var(--line);
+  counter-increment: valuation-step;
+}
+.borz-valuation-guide li::before {
+  content: counter(valuation-step, decimal-leading-zero);
+  grid-row: span 2;
+  color: var(--action);
+  font: 600 .8rem/1.6 var(--font-head);
+  font-variant-numeric: tabular-nums;
+}
+.borz-valuation-guide h3 { font-size: 1rem; }
+.borz-valuation-guide p { color: var(--muted); font-size: .9rem; line-height: 1.6; }
+
+.borz-valuation-panel #root { min-height: 0; }
+.borz-valuation-panel .part-exchange-form { min-width: 0; }
+.borz-valuation-panel .part-exchange-steps { gap: 16px; }
+.borz-valuation-panel .part-exchange-steps button {
+  font: 600 .75rem/1.4 var(--font-head);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.borz-valuation-panel .part-exchange-steps button[aria-current="step"] { border-color: var(--action); }
+.borz-valuation-panel #root .part-exchange-step-heading {
+  margin-top: 20px;
+  font-size: clamp(1.15rem, 2.1vw, 1.45rem);
+  scroll-margin-top: 6rem;
+}
+.borz-valuation-panel .part-exchange-form .field-label {
+  color: var(--ink);
+  font: 600 .75rem/1.4 var(--font-head);
+  letter-spacing: .07em;
+  text-transform: uppercase;
+}
+.borz-valuation-panel .part-exchange-mot-details__actions { gap: 10px; }
+.borz-valuation-panel .plate input::placeholder { color: #574615; opacity: 1; }
+.borz-valuation-panel .part-exchange-mot-details__facts { font-size: .9rem; }
+.borz-valuation-panel .part-exchange-form .part-exchange-registration { width: min(100%, 226px); }
+.borz-valuation-panel .plate { width: 100%; height: 50px; }
+.borz-valuation-panel .plate .gb { width: 36px; }
+.borz-valuation-panel .plate input { flex: 1; width: 0; min-width: 0; }
+.borz-valuation-panel .plate:focus-within { outline: 2px solid var(--action); outline-offset: 3px; }
+.borz-valuation-panel #root .btn {
+  min-height: 50px;
+  padding: 12px 18px;
+  font-size: .76rem;
+  letter-spacing: .12em;
+  white-space: normal;
+}
+.borz-valuation-panel #root :is(input:not([type="checkbox"]), textarea, select):not(.plate input) {
+  background: var(--white);
+  border-color: var(--line);
+}
+.borz-valuation-panel :is(.part-exchange-vehicle-record, .part-exchange-review-car, .part-exchange-selected-car) {
+  border: 0;
+  background: var(--off);
+  border-radius: 4px;
+}
+.borz-valuation-panel .part-exchange-vehicle-record__heading h3 { font-size: clamp(1rem, 1.8vw, 1.25rem); }
+.borz-valuation-panel .part-exchange-vehicle-record__details {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 0;
+}
+.borz-valuation-specs { margin-top: 8px; }
+.borz-valuation-specs summary { display: list-item; min-height: 44px; padding-block: 11px; cursor: pointer; }
+.borz-valuation-panel .part-exchange-mileage { align-items: start; }
+.borz-valuation-panel .part-exchange-actions { gap: 10px; }
+.borz-valuation-panel :is(button, summary, a):focus-visible { outline: 2px solid var(--action); outline-offset: 3px; }
+
+@media (max-width: 899px) {
+  .borz-valuation-layout { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 480px) {
+  .borz-valuation-hero h1 { font-size: clamp(1.48rem, 6.4vw, 1.8rem); }
+  .borz-valuation-hero .lead { font-size: .9rem; line-height: 1.6; }
+  .borz-valuation-panel .part-exchange-steps button { font-size: .68rem; }
+  .borz-valuation-panel .part-exchange-form .part-exchange-registration,
+  .borz-valuation-panel .part-exchange-mot-details__actions > button { width: 100%; }
+  .borz-valuation-panel .part-exchange-mileage .field-label { max-width: none; }
+  .borz-valuation-panel .part-exchange-mileage { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .borz-valuation-panel .part-exchange-actions { display: flex; flex-wrap: wrap; }
+  .borz-valuation-panel .part-exchange-actions > button[type="submit"] { flex: 1; }
+}

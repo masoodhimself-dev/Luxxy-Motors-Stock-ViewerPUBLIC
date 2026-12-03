@@ -26,7 +26,9 @@ export function isBorzWorkflowPath(pathname: string): boolean {
 }
 
 export function borzPage(pathname: string): string | undefined {
-  return isVehiclePagePath(pathname) ? 'vehicle.html' : pageFiles.get(pathname.replace(/\/$/, '') || '/');
+  const route = pathname.replace(/\/$/, '') || '/';
+  if (route === '/part-exchange') return 'sell-your-car.html';
+  return isVehiclePagePath(pathname) ? 'vehicle.html' : pageFiles.get(route);
 }
 
 /** Public resources do not contain dealer data. The HTML shells are selected after tenant resolution. */
@@ -78,8 +80,12 @@ export function renderBorzWorkflow(shell: string, app: string, config: BorzFront
   }
   const assets = shell.match(/<link\s+rel="(?:stylesheet|icon)"[^>]*>/gi) ?? [];
   const skipLink = '<a class="borz-skip-link" href="#main-content">Skip to content</a>';
-  const body = skipLink + shellBody.replace(/<main>[\s\S]*?<\/main>/i, () =>
-    '<main id="main-content" tabindex="-1">' + appBody + '</main>');
+  const slot = '<div data-borz-valuation></div>';
+  const main = '<main id="main-content" tabindex="-1">';
+  const body = skipLink + (shellBody.includes(slot)
+    ? shellBody.replace('<main>', main).replace(slot, () =>
+        `<div data-borz-valuation="${config.readOnly ? 'preview' : 'live'}">${appBody}</div>`)
+    : shellBody.replace(/<main>[\s\S]*?<\/main>/i, () => main + appBody + '</main>'));
   const document = app.replace(/<\/head>/i, () =>
     assets.join('\n') + '\n<link rel="stylesheet" href="assets/css/workflows.css">\n</head>')
     .replace(/<body\b[^>]*>[\s\S]*?<\/body>/i, () => '<body data-borz-workflow>' + body + '</body>');

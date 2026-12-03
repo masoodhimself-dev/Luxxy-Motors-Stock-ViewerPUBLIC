@@ -47,6 +47,7 @@ test('per-dealer template previews and publications are private, scoped and revi
   for (const name of ['index', 'used-cars', 'vehicle', 'finance', 'contact']) {
     await writeFile(join(directory, 'borz-template', name + '.html'), borzShell);
   }
+  await writeFile(join(directory, 'borz-template', 'sell-your-car.html'), '<html><head></head><body><main><h1>Sell your car</h1><div data-borz-valuation></div></main></body></html>');
   await writeFile(join(directory, 'borz-template', 'assets', 'css', 'styles.css'), 'body{color:black}');
   for (const file of (await readdir('../../lib/db/drizzle')).filter(name => /^\d+.*\.sql$/.test(name)).sort()) {
     await engine.exec(await readFile(join('../../lib/db/drizzle', file), 'utf8'));
@@ -210,6 +211,14 @@ test('per-dealer template previews and publications are private, scoped and revi
       assert.equal((await request(base + '/stock', { user: '' })).status, 403);
       assert.deepEqual(GetStockResponse.parse(await (await request(base + '/api/stock')).json()).cars.map(car => car.id), [carIds[0]]);
       assert.equal((await request(base + '/api/vehicles/' + carIds[1])).status, 404);
+      for (const route of ['/sell-your-car', '/part-exchange']) {
+        const live = await request(route, { host: `${borzTenant}.example.test` });
+        assert.equal(live.status, 200);
+        assert.match(await live.text(), /<div data-borz-valuation="live"><div id="root"><\/div>/);
+        const preview = await request(base + route);
+        assert.equal(preview.status, 200);
+        assert.match(await preview.text(), /<div data-borz-valuation="preview"><div id="root"><\/div>/);
+      }
       const publicBorz = await request('/stock', { host: `${borzTenant}.example.test` });
       assert.equal(publicBorz.status, 200, await publicBorz.clone().text());
       assert.ok((await publicBorz.text()).includes('"readOnly":false'));

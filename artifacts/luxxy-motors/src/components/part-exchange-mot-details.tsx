@@ -16,7 +16,7 @@ const dateLabel = (value: string) =>
 
 const readable = (value: string) => value[0].toUpperCase() + value.slice(1).toLowerCase();
 
-function VehicleFacts({ details }: { details: PartExchangeMotDetailsResult }) {
+function VehicleFacts({ details, borz }: { details: PartExchangeMotDetailsResult; borz: boolean }) {
   const { vehicle } = details;
   const facts = [
     vehicle.registrationDate
@@ -30,15 +30,20 @@ function VehicleFacts({ details }: { details: PartExchangeMotDetailsResult }) {
     ['Road tax', vehicle.taxStatus],
     ['Tax due', vehicle.taxStatus === 'Taxed' && vehicle.taxDueDate ? dateLabel(vehicle.taxDueDate) : null],
   ].filter(([, value]) => Boolean(value));
+  const specifications = facts.length > 0 && <dl className="part-exchange-vehicle-record__details">
+    {facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+  </dl>;
   return <section className="part-exchange-vehicle-record" aria-label="Your vehicle">
     <header className="part-exchange-vehicle-record__heading">
       <MakeLogo make={vehicle.make} size={32} />
       <h3 data-testid="part-exchange-found-model">{dvsaVehicleName(vehicle)}</h3>
     </header>
-    {facts.length > 0 && <dl className="part-exchange-vehicle-record__details">
-      {facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
-    </dl>}
+    {!borz && specifications}
     <MotFacts details={details} />
+    {borz && specifications && <details className="borz-valuation-specs">
+      <summary>Vehicle details</summary>
+      {specifications}
+    </details>}
   </section>;
 }
 
@@ -119,6 +124,8 @@ export function PartExchangeMotDetails({
   mileageEstimated,
   lookupButtonRef,
   initialResult,
+  lookupEnabled = true,
+  borz = false,
 }: {
   registration: string;
   onDetails: (details: PartExchangeMotDetailsResult) => void;
@@ -128,6 +135,8 @@ export function PartExchangeMotDetails({
   mileageEstimated?: boolean;
   lookupButtonRef?: Ref<HTMLButtonElement>;
   initialResult?: PartExchangeMotDetailsResult;
+  lookupEnabled?: boolean;
+  borz?: boolean;
 }) {
   const plate = normalise(registration),
     valid = plate.length <= 20 && isUKNumberPlate(plate);
@@ -158,7 +167,7 @@ export function PartExchangeMotDetails({
     busy = visible?.status === "loading";
   const verified = visible?.status === "ready" ? visible : retained;
   async function find() {
-    if (!valid || request.current) return;
+    if (!lookupEnabled || !valid || request.current) return;
     const controller = new AbortController();
     request.current = controller;
     setState({ plate, status: "loading" });
@@ -193,8 +202,9 @@ export function PartExchangeMotDetails({
         {registrationField}
         <Button
           ref={lookupButtonRef}
+          className={borz ? 'btn' : undefined}
           type="button"
-          disabled={!valid || busy}
+          disabled={!lookupEnabled || !valid || busy}
           onClick={() => void find()}
         >
           <Search size={17} aria-hidden="true" />
@@ -224,7 +234,7 @@ export function PartExchangeMotDetails({
         {visible?.status === "ready" && <p className="sr-only">Vehicle found. Check your car’s details below.</p>}
       </div>
       {verified && <>
-        <VehicleFacts details={verified.details} />
+        <VehicleFacts details={verified.details} borz={borz} />
         {!registrationField && (verified.details.mileage === undefined
           ? <p className="part-exchange-mot-details__status">Please enter your odometer reading.</p>
           : mileageEstimated !== false && (mileage === undefined || mileage === verified.details.mileage) &&

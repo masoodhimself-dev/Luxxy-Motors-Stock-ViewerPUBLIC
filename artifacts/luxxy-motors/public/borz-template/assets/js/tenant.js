@@ -186,7 +186,7 @@
       message.hidden = true;
       button.after(message);
       const showMessage = value => { message.textContent = value; message.hidden = false; };
-      const canSubmit = features.publicEnquiries === true && (mode !== 'part_exchange' || features.partExchange === true && settings?.partExchange?.enabled === true);
+      const canSubmit = features.publicEnquiries === true;
       if (config.readOnly) showMessage(previewMessage);
       else if (!canSubmit) showMessage('Online enquiries are currently unavailable. Please contact the showroom.');
       button.disabled = config.readOnly !== true && !canSubmit;
@@ -206,22 +206,12 @@
         const customerName = value('customerName');
         const phone = value('phone');
         const email = value('email');
-        const preferredContact = mode === 'part_exchange' ? 'phone' : value('preferredContact').toLowerCase() || 'email';
+        const preferredContact = value('preferredContact').toLowerCase() || 'email';
         if (customerName.length < 2 || preferredContact === 'email' && !email || preferredContact !== 'email' && !phone) {
           return showMessage('Enter your name and the contact details for your preferred contact method.');
         }
         const body = { type: 'general', vehicleId: null, customerName, phone: phone || null, email: email || null, preferredContact, message: value('message') };
-        if (mode === 'part_exchange') {
-          const registration = value('registration').toUpperCase().replace(/\s/g, '');
-          const mileageText = value('mileage').replaceAll(',', '');
-          const mileage = Number(mileageText);
-          if (!/^[A-Z0-9]{2,8}$/.test(registration) || !/^\d{1,7}$/.test(mileageText) || mileage > 1000000) {
-            return showMessage('Enter a registration and a mileage in whole miles.');
-          }
-          body.type = 'part_exchange';
-          body.message = 'Please contact me about a valuation for ' + registration + '.';
-          body.partExchange = { registration, mileage };
-        } else if (value('topic') && value('topic') !== 'General enquiry') {
+        if (value('topic') && value('topic') !== 'General enquiry') {
           body.message = value('topic') + '\n\n' + body.message;
         }
         button.disabled = true;
