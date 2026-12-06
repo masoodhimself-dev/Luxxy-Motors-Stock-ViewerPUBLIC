@@ -1,3 +1,4 @@
+import { websiteStockPhoto } from '../lib/multi-choice-website-media';
 import { officialCazooEnabled } from '../lib/cazoo-feed-apply';
 import { publicPriceReductions, recordMissingStockHistory, recordPublishedStockPrice, recordReappearedStockHistory } from '../lib/stock-price-history';
 import { descriptionDisclosures, descriptionMetadata, taxDescription, publishedDescription, retainedOriginals } from '../lib/published-vehicle-description';
@@ -430,8 +431,8 @@ export async function projectVehicles(vehicles: Vehicle[], executor: typeof db =
   }
   return vehicles.map((vehicle) => {
     const gallery = byVehicle.get(vehicle.id) ?? [];
-    const vehicleImages = gallery.map((image) => ({ url: image.sourceUrl, caption: image.caption }));
-    const hero = vehicle.websiteHeroImageOverride ?? gallery.find((image) => image.isHero)?.sourceUrl ?? null;
+    const vehicleImages = gallery.map((image) => ({ url: websiteStockPhoto(image.sourceUrl), caption: image.caption }));
+    const hero = websiteStockPhoto(vehicle.websiteHeroImageOverride ?? gallery.find((image) => image.isHero)?.sourceUrl ?? null);
     const raw = projectedStockSourceData(vehicle.rawSourceData, vehicle.auditMetadata);
     const imported = raw !== null && typeof raw === "object" && !Array.isArray(raw) ? raw as Record<string, unknown> : null;
     const specifications = vehicle.websiteDescription ? { ...(imported?.specifications as Record<string, unknown> ?? {}), description: publishedDescription(vehicle.websiteDescription, vehicle) } : imported?.specifications;

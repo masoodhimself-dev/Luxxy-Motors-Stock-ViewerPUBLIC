@@ -1,3 +1,4 @@
+import { publishedWebsiteBranding } from '../lib/multi-choice-website-media';
 import { normalisePostcode, validPostcodeSyntax } from '../lib/postcodes';
 import { postcodeService, persistDealerLocation, settingsPostcode } from '../lib/postcode-storage';
 import { bookingSettingsUpdate } from '../lib/booking-settings-update';
@@ -126,7 +127,7 @@ export async function settingsSnapshot(): Promise<{ config: Settings; revision: 
         : [],
     });
     const cleaned = await cleanFeaturedVehicles(parsed);
-    return { config: cleaned, revision: existing.revision };
+    return { config: publishedWebsiteBranding(cleaned), revision: existing.revision };
   }
   if (multiTenantEnabled()) throw new Error("Dealership settings must be provisioned before activation.");
   await db.insert(dealerSettingsTable).values({ dealerId: id, config: defaultSettings }).onConflictDoNothing();
@@ -167,7 +168,7 @@ async function validatePublication(input: Record<string, unknown>, previous: Rec
   if (compatible.contact.googleReviewUrl && !googleReviewUrl(compatible.contact.googleReviewUrl)) throw new SettingsVersionError('Use a valid HTTPS Google review link from your Business Profile.',400);
   const reservationError = bookingPolicyError(compatible.testDriveBooking);
   if (reservationError) throw new SettingsVersionError(reservationError, 400);
-  const published=await cleanFeaturedVehicles(compatible, client) as Record<string,unknown>;
+  const published=publishedWebsiteBranding(await cleanFeaturedVehicles(compatible, client)) as Record<string,unknown>;
   // Preserve private settings managed separately, including when restoring older website settings.
   for(const key of ['onlineReservation','recentHandovers','publicOnlineReservations']){delete published[key];if(Object.prototype.hasOwnProperty.call(previous,key))published[key]=previous[key];}
   return published;

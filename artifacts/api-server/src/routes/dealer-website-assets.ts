@@ -1,3 +1,4 @@
+import { retiredWebsiteAsset } from '../lib/multi-choice-website-media';
 import { Router } from 'express';
 import { z } from 'zod/v4';
 import { requirePermission, requireStaff } from '../middlewares/staff-auth';
@@ -33,6 +34,11 @@ router.get('/website-assets/:id', async (req, res) => {
   res.set({ 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'; sandbox" });
   if (!uuid.safeParse(req.params.id).success) { res.set('Cache-Control', 'no-store').status(404).end(); return; }
   try {
+    const replacement = retiredWebsiteAsset(req.params.id);
+    if (replacement) {
+      res.set('Cache-Control', 'no-store').redirect(302, replacement);
+      return;
+    }
     const image = await readDealerWebsiteAsset(req.params.id);
     if (!image) { res.set('Cache-Control', 'no-store').status(404).end(); return; }
     const extension = image.mimeType === 'image/jpeg' ? 'jpg' : image.mimeType.slice('image/'.length);

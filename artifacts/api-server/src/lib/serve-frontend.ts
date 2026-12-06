@@ -1,3 +1,4 @@
+import { publishedWebsiteBranding } from './multi-choice-website-media';
 import { isVehiclePagePath, vehicleDetailPath } from '@workspace/vehicle-meta';
 import express, { type Express } from 'express';
 import path from 'node:path';
@@ -15,7 +16,8 @@ type FrontendOptions = { loadPageData?: (pathname: string, tenant: TenantContext
 async function loadPublicPageData(pathname: string, tenant: TenantContext | undefined): Promise<FrontendPageData> {
   if (!tenant && !publicSeoOrigin(process.env.PUBLIC_SITE_URL)) return {};
   const { pool } = await import('@workspace/db');
-  const settings = (await pool.query('SELECT config FROM dealer_settings WHERE dealer_id=$1', [tenant?.dealerId ?? currentDealerId()])).rows[0]?.config;
+  const stored = (await pool.query('SELECT config FROM dealer_settings WHERE dealer_id=$1', [tenant?.dealerId ?? currentDealerId()])).rows[0]?.config;
+  const settings = stored && publishedWebsiteBranding(stored);
   if (!isVehiclePagePath(pathname)) return { settings };
   const { findPublicVehicleByPath } = await import('../routes/stock');
   return { settings, vehicle: await findPublicVehicleByPath(pathname) };
