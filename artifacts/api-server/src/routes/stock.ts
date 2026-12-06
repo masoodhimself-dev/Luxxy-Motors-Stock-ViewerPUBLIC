@@ -1,4 +1,5 @@
-import { websiteStockPhoto } from '../lib/multi-choice-website-media';
+import { stockPhotoDigest } from '../lib/stock-photo-digest';
+import { refreshedStockPhotos, websiteStockPhoto } from '../lib/multi-choice-website-media';
 import { officialCazooEnabled } from '../lib/cazoo-feed-apply';
 import { publicPriceReductions, recordMissingStockHistory, recordPublishedStockPrice, recordReappearedStockHistory } from '../lib/stock-price-history';
 import { descriptionDisclosures, descriptionMetadata, taxDescription, publishedDescription, retainedOriginals } from '../lib/published-vehicle-description';
@@ -424,6 +425,8 @@ export async function projectVehicles(vehicles: Vehicle[], executor: typeof db =
   const publicLinks = ids.length ? await executor.select().from(vehiclePublicLinksTable).where(inArray(vehiclePublicLinksTable.vehicleId, ids)) : [];
   const publicCodes = new Map(publicLinks.map(link => [link.vehicleId, link.code]));
   const images = ids.length ? await executor.select().from(vehicleImagesTable).where(and(inArray(vehicleImagesTable.vehicleId, ids), eq(vehicleImagesTable.isActive, true))).orderBy(vehicleImagesTable.sortOrder) : [];
+  const refreshed = await refreshedStockPhotos([...images.map(image => image.sourceUrl), ...vehicles.map(vehicle => vehicle.websiteHeroImageOverride)], stockPhotoDigest);
+  const publicPhoto = (url: string | null) => url && refreshed.has(url) ? refreshed.get(url) ?? null : websiteStockPhoto(url);
   const byVehicle = new Map<string, VehicleImage[]>();
   for (const image of images) {
     const gallery = byVehicle.get(image.vehicleId);
@@ -431,8 +434,12 @@ export async function projectVehicles(vehicles: Vehicle[], executor: typeof db =
   }
   return vehicles.map((vehicle) => {
     const gallery = byVehicle.get(vehicle.id) ?? [];
-    const vehicleImages = gallery.map((image) => ({ url: websiteStockPhoto(image.sourceUrl), caption: image.caption }));
-    const hero = websiteStockPhoto(vehicle.websiteHeroImageOverride ?? gallery.find((image) => image.isHero)?.sourceUrl ?? null);
+    const vehicleImages = gallery.flatMap(image => {
+      const url = publicPhoto(image.sourceUrl);
+      return url ? [{ url, caption: image.caption }] : [];
+    });
+    const heroSource = vehicle.websiteHeroImageOverride ?? gallery.find(image => image.isHero)?.sourceUrl ?? null;
+    const hero = publicPhoto(heroSource) ?? (heroSource ? vehicleImages[0]?.url ?? null : null);
     const raw = projectedStockSourceData(vehicle.rawSourceData, vehicle.auditMetadata);
     const imported = raw !== null && typeof raw === "object" && !Array.isArray(raw) ? raw as Record<string, unknown> : null;
     const specifications = vehicle.websiteDescription ? { ...(imported?.specifications as Record<string, unknown> ?? {}), description: publishedDescription(vehicle.websiteDescription, vehicle) } : imported?.specifications;

@@ -542,6 +542,8 @@ it('updates only the known original forecourt artwork and keeps a later staff-se
   config.presentation = { ...config.presentation, heroImageUrl: 'https://multichoicemotors.co.uk/api/website-assets/12f86896-51f9-4e38-be24-b8ab5d243c9c' };
   const view = render(<Harness config={config} />);
   expect(screen.getByRole('img', { name: 'Our Range Rover and Ford Mondeo' })).toHaveAttribute('src', '/brand/multi-choice-motors/hero-cars-1200.webp');
+  view.rerender(<Harness config={{ ...config, presentation: { ...config.presentation, heroImageUrl: 'https://multichoicemotors.co.uk/brand/multi-choice-motors/showroom-plates-m.jpg' } }} />);
+  expect(screen.getByRole('img', { name: 'Our Range Rover and Ford Mondeo' })).toHaveAttribute('src', '/brand/multi-choice-motors/hero-cars-1200.webp');
   const custom = 'https://multichoicemotors.co.uk/photos/our-new-forecourt.webp?version=2';
   view.rerender(<Harness config={{ ...config, presentation: { ...config.presentation, heroImageUrl: custom } }} />);
   expect(screen.getByRole('img', { name: 'Our Range Rover and Ford Mondeo' })).toHaveAttribute('src', custom);

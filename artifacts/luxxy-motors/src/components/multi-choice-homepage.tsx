@@ -291,7 +291,10 @@ export function DealershipHomepage({ settings, cars: suppliedCars, isLoading, er
   const [exploreType, setExploreType] = useState('');
   const configuredPhoto = settings.presentation?.heroImageUrl;
   // Replace only the existing Multi-Choice forecourt artwork; later staff-selected photos stay authoritative.
-  const cutout = multiChoice && Boolean(configuredPhoto?.includes('/api/website-assets/12f86896-51f9-4e38-be24-b8ab5d243c9c'));
+  const cutout = multiChoice && (
+    configuredPhoto === 'https://multichoicemotors.co.uk/brand/multi-choice-motors/showroom-plates-m.jpg' ||
+    Boolean(configuredPhoto?.includes('/api/website-assets/12f86896-51f9-4e38-be24-b8ab5d243c9c'))
+  );
   const shoreDrivePhoto = isShoreDriveWebsite() && [shoreDriveForecourtPhoto, `https://shoredrive.uk${shoreDriveForecourtPhoto}`, `https://www.shoredrive.uk${shoreDriveForecourtPhoto}`].includes(configuredPhoto ?? '');
   const photo = cutout ? '/brand/multi-choice-motors/hero-cars-1200.webp' : configuredPhoto || getThumbnailUrl(featured.find(car => getThumbnailUrl(car)) || cars.find(car => getThumbnailUrl(car)));
   const types = stockBodyTypes(cars), makes = [...new Set(cars.map(car => car.make).filter((make): make is string => Boolean(make)))].sort((a, b) => a.localeCompare(b));

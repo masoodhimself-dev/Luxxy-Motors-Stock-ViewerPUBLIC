@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { runWithTenant, type TenantContext } from './lib/tenant-context';
-import { publishedWebsiteBranding, retiredWebsiteAsset, websiteStockPhoto } from './lib/multi-choice-website-media';
+import { publishedWebsiteBranding, retiredWebsiteAsset, refreshedStockPhotos, websiteStockPhoto } from './lib/multi-choice-website-media';
 import { permittedBrochureImage } from './lib/vehicle-brochure-images';
 
 const tenant: TenantContext = { dealerId: 'multi-choice-motors', canonicalOrigin: 'https://multichoicemotors.co.uk', platform: 'cazoo', sourceUrl: '', retailerId: '' };
@@ -38,4 +38,15 @@ test('another dealer keeps its own settings, uploads and supplier photographs', 
   assert.equal(publishedWebsiteBranding(settings), settings);
   assert.equal(retiredWebsiteAsset(oldHeader), undefined);
   assert.equal(websiteStockPhoto(supplierPhoto), supplierPhoto);
+}));
+
+test('an import can renew a photo URL without bringing back the retired wall sign', async () => runWithTenant(tenant, async () => {
+  const refreshed = supplierPhoto.replace('20261201125826', '20261209100000');
+  const copy = websiteStockPhoto(supplierPhoto);
+  let reads = 0;
+  const photos = await refreshedStockPhotos([supplierPhoto, refreshed, refreshed, 'https://example.com/other.jpg', null], async () => { reads++; return '0112e3a25c1ff378010238f99a7d58358583eb2ef8d251ce599740a4e7f6f54a'; });
+  assert.equal(reads, 1);
+  assert.equal(photos.get(refreshed), copy);
+  assert.equal((await refreshedStockPhotos([refreshed], async () => 'different image')).get(refreshed), refreshed);
+  assert.equal((await refreshedStockPhotos([refreshed], async () => null)).get(refreshed), null);
 }));
