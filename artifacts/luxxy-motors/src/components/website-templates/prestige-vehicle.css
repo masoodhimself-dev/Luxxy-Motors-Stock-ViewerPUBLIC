@@ -1,0 +1,125 @@
+/* Vehicle advert styling from the supplied Prestige dealer template. */
+/* Font Awesome Free 6.7.2 by @fontawesome — font licensed under SIL OFL 1.1. */
+@font-face {
+  font-family: "Prestige Action Icons";
+  src: url("/brand/prestige/fonts/fa-solid-900.woff2") format("woff2");
+  font-weight: 900;
+  font-display: block;
+}
+.pre-glyph { font: 900 1em/1 "Prestige Action Icons"; }
+.pre-advert { background: #fff; color: #191919; font: 400 16px/1.5 "Prestige Poppins", sans-serif; }
+.pre-advert-wrap { width: min(100%, 1300px); margin: 0 auto; padding-inline: 15px; }
+.pre-advert .pre-crumb ol { max-width: 1300px; padding-inline: 15px; min-height: 46px; }
+.pre-advert-heading { display: grid; grid-template-columns: auto minmax(0,1fr) minmax(180px,28%); align-items: start; gap: 20px; padding-block: 45px 30px; }
+.pre-advert-heading:not(:has(.pre-advert-badge)) { grid-template-columns: minmax(0,1fr) minmax(180px,28%); }
+.pre-advert-badge { display: grid; place-items: center; width:100px; height:100px; border-radius:10px; background:#1e1e1e; }
+.pre-advert-badge img { width:80px; height:80px; object-fit:contain; }
+.pre-advert-badge img[data-local-mark] { filter:brightness(0) invert(1); }
+.website-template--prestige-autohaus .pre-advert-identity h1,
+.website-template--prestige-autohaus .pre-advert-price .luxxy-price { margin:0; color:#121212; font:700 clamp(1.8rem,2.3vw,2.25rem)/1.17 "Prestige Poppins",sans-serif; letter-spacing:-.025em; }
+.pre-advert-identity>p { font-size:1.25rem; font-weight:300; margin:4px 0 0; }
+.pre-advert-price { text-align:center; padding:12px 0; min-width:0; }
+.pre-advert-price p + p { margin-top:4px; }
+.pre-advert-facts { display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:0; margin:14px 0 0; }
+.pre-advert-facts>div { display:flex; gap:6px; align-items:center; padding:4px 8px; border-radius:5px; background:#f1f1f1; font-size:.875rem; font-weight:600; line-height:1.4; }
+.pre-advert-facts dt img { display:block; width:14px; height:14px; }
+.pre-advert-facts dd { margin:0; }
+.pre-advert .pre-advert-facts a { color:inherit; text-decoration:none; }
+.pre-advert-facts a:hover { text-decoration:underline; }
+.pre-advert-tool-line { display:flex; justify-content:flex-end; }
+.pre-advert-tools { display:flex; flex-wrap:wrap; justify-content:center; gap:2px 8px; background:#f1f1f1; border-radius:20px 20px 0 0; padding:2px 14px; color:#191919; }
+.pre-advert-tools :is(button,a) { display:inline-flex; align-items:center; gap:5px; padding:5px 7px; min-height:42px; background:transparent; border:0; border-radius:4px; font:600 .875rem "Prestige Poppins",sans-serif; color:inherit; box-shadow:none; text-decoration:none; }
+.pre-advert-tools :is(button,a):hover { text-decoration:underline; text-underline-offset:3px; }
+.pre-advert-tools [role=status] { flex-basis:100%; font-size:.875rem; }
+.pre-advert-media { background:#f1f1f1; padding-block:20px 40px; }
+.pre-advert .pre-gallery-grid { display:grid; gap:10px; align-items:stretch; }
+.pre-advert .pre-gallery-grid--rail { grid-template-columns:minmax(0,3.12fr) minmax(0,1fr); }
+.pre-advert .pre-gallery .vehicle-gallery-image-stage { border:0; width:100%; aspect-ratio:4/3; background:#d1d1d1; border-radius:10px; }
+.pre-advert .pre-gallery .vehicle-gallery-frame { min-width:0; padding:0; border:0; border-radius:10px; box-shadow:none; overflow:hidden; }
+.pre-advert .pre-gallery-thumbs { position:relative; display:grid; grid-auto-rows:calc((100% - 20px) / 3); gap:10px; overflow:auto; overscroll-behavior:contain; scrollbar-width:none; height:0; min-height:100%; scroll-snap-type:y proximity; }
+.pre-advert .pre-gallery-thumbs::-webkit-scrollbar { display:none; }
+.pre-advert .pre-gallery-thumbs button { display:block; width:100%; min-height:0; overflow:hidden; background:#e7e7e7; border-radius:9px; scroll-snap-align:start; }
+.pre-advert .pre-gallery-thumbs button[aria-current=true] { box-shadow:inset 0 0 0 2px #5e6d7c; }
+.pre-advert .pre-gallery-thumbs button:focus-visible { outline-offset:-4px; }
+.pre-advert .pre-gallery-thumbs img { width:100%; height:100%; object-fit:cover; }
+.pre-advert .pre-gallery .vehicle-gallery-inline-arrows { position:absolute; inset:50% 0 auto; padding:0; display:flex; justify-content:space-between; pointer-events:none; z-index:2; transform:translateY(-50%); }
+.pre-advert .pre-gallery .vehicle-gallery-inline-arrows button { flex:none; display:grid; place-items:center; pointer-events:auto; width:38px; min-height:50px; background:#1e1e1e; color:#fff; border:0; }
+.pre-advert .vehicle-gallery-inline-arrows button:first-child { border-radius:0 5px 5px 0; }
+.pre-advert .vehicle-gallery-inline-arrows button:last-child { border-radius:5px 0 0 5px; }
+.pre-advert .pre-gallery .vehicle-gallery-inline-arrows button .vehicle-gallery-arrow-face { display:grid; place-items:center; background:transparent; border:0; color:white; box-shadow:none; }
+.pre-advert .gallery-enlarge-icon { display:none; }
+.pre-advert-photo-count { position:absolute; bottom:12px; left:15px; z-index:2; padding:3px 8px; display:flex; align-items:center; gap:6px; color:white; background:#202020e8; border-radius:4px; font-size:.875rem; }
+.pre-advert-photo-count::after { content:""; position:absolute; inset:-10px -4px; }
+.pre-advert-ctas { display:flex; justify-content:center; gap:10px; margin:30px 0 0; }
+.pre-advert-ctas:empty { display:none; }
+.pre-advert .pre-advert-cta { display:flex; flex:1; flex-direction:column; align-items:center; justify-content:center; max-width:200px; gap:10px; min-height:100px; border:0; border-radius:5px; padding:10px; text-align:center; background:#1e1e1e; color:#fff; font:600 .9375rem/1.35 "Prestige Poppins",sans-serif; text-decoration:none; }
+.pre-advert-cta .pre-glyph { font-size:16px; }
+.pre-advert .pre-advert-cta-primary { max-width:300px; background:#5e6d7c; }
+.pre-advert .pre-advert-cta:hover, .pre-advert-photo-count:hover { background:#3e4e5d; }
+.pre-advert-information { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:30px; margin-block:clamp(35px,5vw,75px) 32px; align-items:start; }
+.pre-advert-information:has(.pre-advert-copy:empty) { grid-template-columns:1fr; }
+.pre-advert-copy:empty { display:none; }
+.pre-advert-copy .vehicle-description-section { margin:0; padding:0; border:0; }
+.website-template--prestige-autohaus .pre-advert .pre-advert-copy .section-heading, .pre-advert-form>h2, .pre-advert .pre-estimate>h2 { margin:0 0 18px; color:#171717; font-size:clamp(1.2rem,1.8vw,1.6rem); font-weight:700; line-height:1.3; letter-spacing:normal; }
+.pre-advert-copy .vehicle-description-copy { font-size:16px; line-height:1.55; }
+.pre-advert-copy .vehicle-included { margin-top:24px; }
+.pre-advert-copy .vehicle-included ul, .pre-advert-feature-list { list-style:none; padding:0; margin:0; }
+.pre-advert-copy .vehicle-included li, .pre-advert-feature-list li { padding-left:22px; background:url(/brand/prestige/icons/tick-black.svg) left .35em/14px auto no-repeat; }
+.pre-advert-accordions>details { border:0; padding:0; margin:0 0 3px; }
+.pre-advert-accordions>details>summary { display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:62px; padding:18px 24px; background:#5e6d7c; color:white; font-weight:600; cursor:pointer; list-style:none; }
+.pre-advert-accordions>details>summary::-webkit-details-marker { display:none; }
+.pre-advert-accordions>details>summary::after { content:"+"; }
+.pre-advert-accordions>details[open]>summary::after { content:"−"; }
+.pre-advert-accordions>details>div, .pre-advert-accordions>details>ul { margin:0; padding:22px 24px; background:#dde7f6; }
+.pre-advert-accordions h3 { font-size:1rem; font-weight:700; margin-bottom:14px; }
+.pre-advert-accordions>details>ul a { text-decoration:underline; display:inline-flex; align-items:center; min-height:40px; }
+.pre-advert-feature-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px 20px; }
+.pre-advert-ledger .vehicle-technical-row { display:block; }
+.pre-advert-ledger .vehicle-specification-section { padding:0; margin:0; border:0; }
+.website-template--prestige-autohaus .pre-advert-ledger .vehicle-specification-section > h2 { font-size:1.05rem; font-weight:700; margin-top:12px; }
+.pre-advert-ledger .vehicle-specification-ledger { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 20px; margin-top:8px; }
+.pre-advert .pre-estimate { margin:32px 0; }
+.pre-advert .pre-estimate-panel { padding:18px 22px; color:white; background:#1e1e1e; border-radius:3px; }
+.pre-estimate-panel p { margin:0 0 12px; font-size:.9rem; }
+.pre-estimate-panel form { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)) auto; gap:14px; align-items:end; }
+.pre-estimate-panel label { display:grid; gap:5px; font-size:.8rem; }
+.pre-advert .pre-estimate-panel input { width:100%; min-height:42px; padding:8px; background:white; color:#111; border-radius:4px; }
+.pre-estimate-panel output:not(:empty) { display:block; margin-top:12px; }
+.pre-advert-contact:not(:has(.pre-advert-form, .pre-advert-call, .pre-advert-chat>button)) { display:none; }
+.pre-advert-contact { padding:40px 0 24px; background:#5e6d7c; }
+.pre-advert-form { padding:clamp(18px,3vw,40px); background:#dde7f6; border-radius:4px; }
+.pre-advert .pre-advert-form .customer-enquiry-form .customer-enquiry-contact { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+.pre-advert-form .customer-enquiry-contact label:first-of-type { grid-column:1/-1; }
+.website-template--prestige-autohaus.customer-site .pre-advert .pre-advert-form :is(input:not([type=radio]),textarea,select) { background:white; color:#151515; border:1px solid #aebcc9; border-radius:4px; }
+.pre-advert-form .customer-enquiry-submit button { max-width:180px; background:#5e6d7c; color:#fff; }
+.pre-advert-contact-methods { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:18px; padding-top:20px; }
+.pre-advert-call { display:flex; justify-content:center; align-items:baseline; flex-wrap:wrap; gap:10px; margin:0; color:white; font-size:1.25rem; font-weight:600; }
+.pre-advert-call a { color:white; }
+.pre-advert-chat { position:fixed; z-index:28; bottom:calc(16px + env(safe-area-inset-bottom)); right:16px; }
+.website-template--prestige-autohaus.customer-site .pre-advert-chat .vehicle-contact-action-whatsapp { display:grid; place-items:center; width:52px; height:52px; padding:0; border-radius:50%; background:#158541; color:white; box-shadow:0 3px 12px #0004; }
+.website-template--prestige-autohaus.customer-site .pre-advert-chat .vehicle-contact-action-whatsapp svg { color:white; width:28px; height:28px; }
+.pre-advert-dialog[data-popup-surface] { display:block; width:min(700px,calc(100% - 24px)); max-width:700px; max-height:88dvh; overflow:auto; overscroll-behavior:contain; background:#edf2f8; color:#151515; padding:clamp(18px,3vw,32px); border-radius:6px; font-family:"Prestige Poppins",sans-serif; }
+.pre-advert-dialog>h2 { padding-right:36px; font-size:1.45rem; font-weight:700; }
+.pre-advert-dialog>p { margin:5px 0 16px; }
+.pre-advert-dialog .booking-page, .pre-advert-dialog .booking-panel { padding:0; background:transparent; border:0; }
+.pre-advert-dialog .booking-layout { display:block; }
+.pre-advert-dialog .booking-context { display:none; }
+@media(min-width:768px) { .pre-advert-chat { position:static; } }
+@media(max-width:767px) {
+  .pre-advert-heading, .pre-advert-heading:not(:has(.pre-advert-badge)) { grid-template-columns:minmax(0,1fr); padding-block:20px 5px; gap:9px; }
+  .pre-advert-price { padding:18px 0 12px; }
+  .pre-advert .pre-gallery-grid--rail { grid-template-columns:minmax(0,1fr); }
+  .pre-advert .pre-gallery-thumbs { grid-auto-flow:column; grid-auto-columns:31%; grid-auto-rows:auto; min-height:0; height:auto; scroll-snap-type:x proximity; }
+  .pre-advert .pre-gallery-thumbs button { aspect-ratio:4/3; }
+  .pre-advert .pre-gallery .vehicle-gallery-inline-arrows button { width:32px; }
+  .pre-advert-tool-line { justify-content:flex-start; }
+  .pre-advert-tools { padding-inline:8px; gap:2px; }
+  .pre-advert-media { padding-block:15px 30px; }
+  .pre-advert-ctas { flex-direction:column; margin-top:16px; }
+  .pre-advert .pre-advert-cta { position:relative; width:100%; max-width:none; min-height:40px; padding:8px 12px; flex-direction:row; }
+  .pre-advert .pre-advert-cta::after { position:absolute; content:""; inset:-2px 0; }
+  .pre-advert-information, .pre-advert-feature-list, .pre-estimate-panel form { grid-template-columns:1fr; }
+  .pre-advert .pre-advert-form .customer-enquiry-form .customer-enquiry-contact { grid-template-columns:1fr; }
+  .pre-advert-chat { right:12px; }
+  .pre-advert-call { font-size:1.05rem; }
+}

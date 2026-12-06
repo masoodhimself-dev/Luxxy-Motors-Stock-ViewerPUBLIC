@@ -185,6 +185,23 @@ describe('opt-in website template production flows', () => {
 });
 
 
+it('keeps Prestige vehicle actions with the photographs and only offers enabled services', () => {
+  featureState.data.features.publicEnquiries = true;
+  featureState.data.features.testDriveBookings = true;
+  const { container } = renderVehicle('with-plate', {
+    ...dealerConfig,
+    presentation: { ...dealerConfig.presentation, websiteTemplate: 'prestige-autohaus' },
+    testDriveBooking: { ...defaultBookingSettings, enabled: true },
+  });
+  const gallery = screen.getByRole('region', { name: 'Vehicle photographs and enquiries' });
+  expect(within(gallery).getByRole('link', { name: 'Vehicle Enquiry' })).toHaveAttribute('href', '#vehicle-enquiry');
+  expect(within(gallery).getByRole('button', { name: 'Book a Test Drive' })).toHaveAttribute('aria-haspopup', 'dialog');
+  expect(within(gallery).queryByRole('button', { name: 'Part Exchange' })).toBeNull();
+  expect(container.querySelector('#vehicle-enquiry form')).toBeInTheDocument();
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('2024 BMW 3 Series');
+});
+
+
 describe('default graphite vehicle page', () => {
   it.each([undefined, 'existing'] as const)('uses the live graphite composition for the default selection %s', template => {
     featureState.data.features.publicEnquiries = true;

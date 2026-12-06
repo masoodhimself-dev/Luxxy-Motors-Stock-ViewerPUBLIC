@@ -12,6 +12,7 @@ import { shortTrim, stockHighlights, stockRegistrationYear, stockVariant } from 
 import { customerRegistrationDetails } from '@/lib/customer-vehicle-meta';
 import { responsiveVehicleImage, retryOriginalImage } from "@/lib/responsive-vehicle-image";
 import { vehicleAvailability } from '@/lib/customer-convenience';
+import { websitePreviewBase } from '@/lib/private-website-preview';
 import { rememberStockPosition } from "@/lib/browse-session";
 import { usePhotoSwipe } from '@/hooks/use-photo-swipe';
 import { useEffect, useId, useMemo, useState } from 'react';
@@ -50,6 +51,7 @@ export function CarCard({
   summaryOnly = false,
   savedDetails = false,
   stockDetails = false,
+  prestigeListing = false,
   recommendationDetails = false,
   recommendationInclusions,
   compareAction,
@@ -67,6 +69,7 @@ export function CarCard({
   summaryOnly?: boolean;
   savedDetails?: boolean;
   stockDetails?: boolean;
+  prestigeListing?: boolean;
   recommendationDetails?: boolean;
   recommendationInclusions?: string[];
   compareAction?: { selected: boolean; disabled: boolean; onToggle: () => void };
@@ -117,7 +120,11 @@ export function CarCard({
   const registration = vehicleRegistration(car);
   const registrationYear = stockRegistrationYear(car);
   const detailSource = stockDetails ? 'stock' : savedDetails ? 'saved' : null;
-  const detailHref = vehicleDetailPath(car) + (detailSource ? `?from=${detailSource}` : '');
+  const detailQuery = new URLSearchParams(detailSource ? { from: detailSource } : undefined);
+  if (prestigeListing && stockDetails && websitePreviewBase() && window.location.search) {
+    detailQuery.set('stockQuery', window.location.search.slice(1));
+  }
+  const detailHref = vehicleDetailPath(car) + (detailQuery.size ? '?' + detailQuery.toString() : '');
   const recordVehicleOpen = () => {
     rememberStockPosition(car.id);
     trackEvent('vehicle_opened', {
@@ -165,6 +172,7 @@ export function CarCard({
         retailer && 'autodeal-listing',
         savedDetails && 'vehicle-card-saved-details',
         stockDetails && 'stock-details-card',
+        prestigeListing && 'pre-listing',
         recommendationDetails && 'vehicle-card-recommended',
         catalogue && 'vehicle-card-catalogue',
         catalogue && isCompact && 'vehicle-card-catalogue-compact',
@@ -179,7 +187,7 @@ export function CarCard({
       <div
         className={cn(
           'vehicle-card-photo relative shrink-0 overflow-hidden bg-muted',
-          stretchedLink && photoControls && 'z-20',
+          stretchedLink && (photoControls || prestigeListing) && 'z-20',
           isRow ? 'w-full md:w-[38%]' : isCompact ? 'w-full min-[480px]:w-[40%]' : 'w-full',
         )}
       >
@@ -252,15 +260,15 @@ export function CarCard({
             </button></HoverHelp>
           </div>
         )}
-        {photoControls && !retailer && <SaveCarButton
+        {(photoControls || prestigeListing) && !retailer && <SaveCarButton
           car={car}
           className="absolute right-3 top-3"
         />}
         {retailer && registrationYear && <span className="autodeal-listing-year" aria-label={`Year: ${registrationYear}`}>{registrationYear}</span>}
-        {photoControls && photoCount > 0 && (
+        {(photoControls || prestigeListing) && photoCount > 0 && (
           <span className={cn("pointer-events-none absolute bottom-3 left-3 flex items-center gap-1.5 rounded-sm bg-black/65 px-2 py-1 text-xs text-white", catalogue && "stock-photo-count")}>
             <Camera className="h-3.5 w-3.5" />
-            {galleryUrls.length > 1 ? `${activeIndex + 1} / ${galleryUrls.length}` : photoCount}
+            {!prestigeListing && galleryUrls.length > 1 ? `${activeIndex + 1} / ${galleryUrls.length}` : photoCount}
           </span>
         )}
         {stockDetails && <StockPhotoBadge car={car} />}
@@ -280,14 +288,14 @@ export function CarCard({
             )}
           >
             {retailer && car.bodyType && <p className="autodeal-listing-category">{car.bodyType}</p>}
-            <h3 className={cn("[overflow-wrap:anywhere] font-display text-lg font-semibold leading-snug tracking-tight text-primary", showMakeLogo && !retailer && 'make-logo-card-heading')}>
-              {showMakeLogo && !retailer && <MakeLogo make={car.make} size={24} />}
+            <h3 className={cn("[overflow-wrap:anywhere] font-display text-lg font-semibold leading-snug tracking-tight text-primary", showMakeLogo && !retailer && !prestigeListing && 'make-logo-card-heading')}>
+              {showMakeLogo && !retailer && !prestigeListing && <MakeLogo make={car.make} size={24} />}
               <Link
                 href={detailHref}
                 onClick={recordVehicleOpen}
                 className={cn("hover:underline underline-offset-4", stretchedLink && "after:absolute after:inset-0 after:z-10 focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-ring")}
               >
-                {vehicleLabel}
+                {prestigeListing && car.year ? car.year + ' ' : ''}{vehicleLabel}
               </Link>
             </h3>
             {!summaryOnly && variant && (
@@ -295,7 +303,7 @@ export function CarCard({
                 {variant}
               </p>
             )}
-            {registration && <p className={cn("mt-1 text-xs text-muted-foreground", retailer && 'autodeal-listing-registration')}>{retailer ? registration : summaryOnly ? customerRegistrationDetails(car) : <UKNumberPlate value={registration} size="sm" variant="front" showFlag={false} />}</p>}
+            {registration && !prestigeListing && <p className={cn("mt-1 text-xs text-muted-foreground", retailer && 'autodeal-listing-registration')}>{retailer ? registration : summaryOnly ? customerRegistrationDetails(car) : <UKNumberPlate value={registration} size="sm" variant="front" showFlag={false} />}</p>}
           </div>
         </div>
         <div className="vehicle-card-price mt-2 flex flex-wrap items-baseline gap-2">
@@ -318,7 +326,7 @@ export function CarCard({
             </div>}
             <div className={cn("vehicle-specs mb-3 mt-2", savedDetails && "saved-car-specs")} aria-label={savedDetails ? 'Vehicle specifications' : undefined}>
               {(retailer ? visibleSpecs.filter(({ label }) => ['Year', 'Mileage', 'Fuel', 'Gearbox'].includes(label)) : visibleSpecs).map((spec) => (
-                <VehicleTerm key={spec.label} label={spec.label} value={spec.value} className={cn("inline-flex min-w-0 items-center gap-1.5 [overflow-wrap:anywhere]", retailer && `autodeal-listing-fact--${spec.label.toLowerCase()}`)} ariaLabel={`${spec.label}: ${spec.value}`}>{savedDetails ? <span><span className="saved-spec-label">{spec.label}</span><span className="saved-spec-value">{spec.value}</span></span> : <>{abaza && <AbazaSpecIcon label={spec.label} />}{retailer && <VehicleFactIcon label={spec.label} value={spec.value} className="autodeal-listing-fact-icon" />}{spec.value}</>}</VehicleTerm>
+                <VehicleTerm key={spec.label} label={spec.label} value={spec.value} className={cn("inline-flex min-w-0 items-center gap-1.5 [overflow-wrap:anywhere]", retailer && `autodeal-listing-fact--${spec.label.toLowerCase()}`)} ariaLabel={`${spec.label}: ${spec.value}`}>{savedDetails ? <span><span className="saved-spec-label">{spec.label}</span><span className="saved-spec-value">{spec.value}</span></span> : <>{abaza && <AbazaSpecIcon label={spec.label} />}{prestigeListing && <VehicleFactIcon label={spec.label} value={spec.value} />}{retailer && <VehicleFactIcon label={spec.label} value={spec.value} className="autodeal-listing-fact-icon" />}{spec.value}</>}</VehicleTerm>
               ))}
             </div>
             {!retailer && <VehicleSellingPoints car={car} compact omitMileage />}
@@ -337,11 +345,11 @@ export function CarCard({
               data-testid={isCompact ? `compact-actions-${car.id}` : undefined}
             >
               <Link href={detailHref} onClick={recordVehicleOpen} className="vehicle-card-view text-link text-sm">
-                {stockDetails ? 'View car' : 'View vehicle'}
-                <ArrowRight className="h-4 w-4" />
+                {prestigeListing ? 'Read More' : stockDetails ? 'View car' : 'View vehicle'}
+                {prestigeListing ? <span aria-hidden="true">+</span> : <ArrowRight className="h-4 w-4" />}
               </Link>
               {(stockDetails || compareAction) && <div className="vehicle-card-shortlist">
-                {stockDetails && (!photoControls || retailer) && <SaveCarButton car={car} variant="inline" />}
+                {stockDetails && !prestigeListing && (!photoControls || retailer) && <SaveCarButton car={car} variant="inline" />}
                 {compareAction && <button type="button" className="vehicle-card-compare"
                   aria-label={`Compare ${vehicleLabel}`} aria-pressed={compareAction.selected}
                   disabled={compareAction.disabled} onClick={compareAction.onToggle}>

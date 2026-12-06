@@ -6,6 +6,7 @@ export type StockFilterPresentation = 'sidebar' | 'toolbar';
 export const LEGACY_STOCK_VIEW_KEY = 'luxxy.stock-view.v1';
 
 const templates = {
+  'prestige-autohaus': { cardLayout: 'card', filters: 'toolbar', imageSizes: '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 440px' },
   abaza: { cardLayout: 'row', filters: 'toolbar', imageSizes: '(max-width: 767px) 100vw, (max-width: 1100px) 44vw, 540px' },
   brierfield: { cardLayout: 'card', filters: 'toolbar', imageSizes: '(max-width: 680px) 100vw, (max-width: 1024px) 50vw, 420px' },
   autodeal: { cardLayout: 'row', filters: 'sidebar', imageSizes: '(max-width: 699px) calc(100vw - 36px), (max-width: 1023px) 35vw, 300px' },

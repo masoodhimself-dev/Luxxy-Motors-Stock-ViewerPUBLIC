@@ -21,7 +21,7 @@ export interface GalleryProps {
   customerView?: boolean;
   hideInlineThumbnails?: boolean;
   /** Quiet showroom layouts keep the full photo tools in the shared viewer. */
-  inlinePresentation?: 'standard' | 'showroom' | 'showroom-rail' | 'autodeal' | 'regent-lane-desktop' | 'abaza';
+  inlinePresentation?: 'standard' | 'showroom' | 'showroom-rail' | 'autodeal' | 'regent-lane-desktop' | 'abaza' | 'prestige';
   /** Select a starting photograph without changing the shared gallery order. */
   initialImageUrl?: string;
   customerActions?: { enquiryHref?: string; onEnquiry?: () => void };
@@ -37,7 +37,8 @@ export function Gallery({
   const reduceMotion = useReducedMotion();
   const regent = inlinePresentation === 'regent-lane-desktop';
   const abaza = inlinePresentation === 'abaza';
-  const showroom = inlinePresentation !== 'standard' && !regent && !abaza;
+  const prestige = inlinePresentation === 'prestige';
+  const showroom = inlinePresentation !== 'standard' && !regent && !abaza && !prestige;
   const rail = inlinePresentation === 'showroom-rail';
   const autoDeal = inlinePresentation === 'autodeal';
   const [open, setOpen] = useState(false);
@@ -69,6 +70,21 @@ export function Gallery({
   const allImages = useMemo(() => selectedGroup === 'All' ? availableImages : availableImages.filter(image => photoGroup(image) === selectedGroup), [availableImages, selectedGroup]);
   const index = Math.min(activeIndex, Math.max(0, allImages.length - 1));
   const [playingTour, setPlayingTour] = useState(false);
+  const prestigeRail = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!prestige) return;
+    const rail = prestigeRail.current;
+    const current = rail?.querySelector<HTMLButtonElement>('[aria-current="true"]');
+    if (!rail || !current) return;
+    const top = current.offsetTop - rail.scrollTop;
+    const left = current.offsetLeft - rail.scrollLeft;
+    const movement: ScrollToOptions = { behavior: reduceMotion ? 'instant' : 'smooth' };
+    if (rail.scrollHeight > rail.clientHeight + 1 && (top < 0 || top + current.offsetHeight > rail.clientHeight + 1))
+      movement.top = current.offsetTop - (rail.clientHeight - current.offsetHeight) / 2;
+    if (rail.scrollWidth > rail.clientWidth + 1 && (left < 0 || left + current.offsetWidth > rail.clientWidth + 1))
+      movement.left = current.offsetLeft - (rail.clientWidth - current.offsetWidth) / 2;
+    if (movement.top !== undefined || movement.left !== undefined) rail.scrollTo(movement);
+  }, [prestige, index, reduceMotion]);
   const [loadedUrl, setLoadedUrl] = useState('');
   const [photoRatio, setPhotoRatio] = useState<number>();
   const activeUrl = getSafeImageUrl(allImages[index]);
@@ -362,6 +378,9 @@ export function Gallery({
           </button>
         </DialogTrigger>}
         {rail ? viewAll : !autoDeal && !regent && photoArrows}
+        {prestige && <button type="button" className="pre-advert-photo-count" aria-label={`View all ${photoCountLabel}`} onClick={event => {
+          galleryReturnFocusRef.current = event.currentTarget; setOpen(true); showOverview();
+        }}><Camera size={15} aria-hidden="true" /><span>{allImages.length}</span></button>}
         {inlinePresentation === 'showroom' && inlineControls}
       </div>
     </div>
@@ -382,7 +401,7 @@ export function Gallery({
       if (value && abaza) setPlayingTour(false);
       if (!value) { setZoomed(false); setOverview(false); swiped.current = false; touchStart.current = null; pinch.current = null; pan.current = null; }
     }}>
-      <div className={cn("vehicle-photo-gallery min-w-0", customerView && "is-customer-gallery", showroom && "showroom-inline-gallery", regent && 'regent-gallery')}>
+      <div className={cn("vehicle-photo-gallery min-w-0", customerView && "is-customer-gallery", showroom && "showroom-inline-gallery", regent && 'regent-gallery', prestige && 'pre-gallery')}>
         {regent ? <>
           <div className="regent-gallery-board">
             <RegentGalleryTrack key={selectedGroup} lead={inlineFrame} activeIndex={index} reduceMotion={Boolean(reduceMotion)}
@@ -402,6 +421,19 @@ export function Gallery({
           {(groups.length > 0 || inlineShortcuts) && <div className="regent-gallery-tools">
             {groupNavigation()}{inlineShortcuts}
           </div>}
+        </> : prestige ? <>
+          <div className={cn("pre-gallery-grid", allImages.length > 1 && "pre-gallery-grid--rail")}>
+            {inlineFrame}
+            {allImages.length > 1 && <div ref={prestigeRail} className="pre-gallery-thumbs" role="group" aria-label="Choose photograph">
+              {allImages.map((image, photo) => {
+                return <button key={getSafeImageUrl(image)} type="button" aria-label={`Show photograph ${photo + 1} of ${allImages.length}`}
+                  aria-current={photo === index ? 'true' : undefined} onClick={() => selectPhoto(photo)}>
+                  {renderImage(photo, 'h-full w-full object-cover', false, '(min-width: 768px) 240px, 28vw')}
+                </button>;
+              })}
+            </div>}
+          </div>
+          {!open && <span id={counterId} className="sr-only" aria-live="polite">{index + 1} / {allImages.length}</span>}
         </> : autoDeal ? <div className="vehicle-gallery-media" style={{ '--gallery-photo-ratio': photoRatio } as CSSProperties}>
           {inlineFrame}
           {photoArrows}

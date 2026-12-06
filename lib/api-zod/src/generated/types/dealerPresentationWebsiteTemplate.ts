@@ -27,4 +27,5 @@ export const DealerPresentationWebsiteTemplate = {
   borz: 'borz',
   brierfield: 'brierfield',
   abaza: 'abaza',
+  'prestige-autohaus': 'prestige-autohaus',
 } as const;

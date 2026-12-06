@@ -60,6 +60,8 @@ function PreviewWebsite({ base, showcaseChooser }: PreviewWebsiteProps) {
     <div onClickCapture={keepWebsiteLinksInPreview} onSubmitCapture={event => {
       // The booking details form advances to a local review step. Final sends are disabled in the forms.
       if (previewEnquiries && location === '/enquire') return;
+      if (preview?.template === 'prestige-autohaus' && event.target instanceof HTMLFormElement &&
+        event.target.closest('[data-prestige-vehicle-dialog]')) return;
       if (!(event.target instanceof HTMLFormElement) || !event.target.querySelector('input[type="email"], input[type="tel"]')) return;
       event.preventDefault();
       event.stopPropagation();

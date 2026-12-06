@@ -24,4 +24,5 @@ export const WebsiteTemplateId = {
   borz: 'borz',
   brierfield: 'brierfield',
   abaza: 'abaza',
+  'prestige-autohaus': 'prestige-autohaus',
 } as const;

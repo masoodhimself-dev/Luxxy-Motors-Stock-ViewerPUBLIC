@@ -372,7 +372,11 @@ export function EnquiryForm({
   };
 
   if (type === 'viewing') return <Redirect to={testDrivePath} />;
-  if (isPartExchange) return <PartExchangeForm vehicle={vehicle} stockCars={stockCars} />;
+  if (isPartExchange) return <PartExchangeForm vehicle={vehicle} stockCars={stockCars}
+    readOnly={privateWebsitePreviewDetails()?.template === 'prestige-autohaus'}
+    initialRegistration={dealerConfig.presentation?.websiteTemplate === 'prestige-autohaus'
+      ? new URLSearchParams(window.location.search).get('reg') ?? undefined
+      : undefined} />;
 
   if (mutation.isSuccess) {
     const confirmation = submittedContact ?? { customerName: customerName.trim(), email: email.trim(), preferredContact, vehicleLabel, hasVehicle: Boolean(vehicle) };

@@ -1,4 +1,5 @@
 import { AiCarFinder } from '@/components/ai-car-finder';
+import { PrestigeHome } from '@/components/website-templates/prestige';
 import { DealershipHomepage } from '@/components/multi-choice-homepage';
 import { GrandTouringStockPage } from '@/components/website-templates/grand-touring-stock';
 import { GraphiteStockPage } from '@/components/graphite/graphite-stock';
@@ -424,6 +425,7 @@ export default function Home({ browseStock = false }: { browseStock?: boolean })
   ) : dealerConfig.trustItems?.length ? <ul className="divide-y divide-border">{dealerConfig.trustItems.map(item => <li key={item} className="py-3 text-sm">{item}</li>)}</ul> : null;
 
   const homeTemplate = selectedWebsiteTemplate(dealerConfig.presentation);
+  if (!browseStock && location === '/' && homeTemplate === 'prestige-autohaus') return <PrestigeHome settings={dealerConfig} cars={publicCars} isLoading={isLoading} error={error} enquiriesEnabled={publicEnquiriesEnabled} />;
   const Homepage = modernShowroom ? ModernShowroomHomepage : homeTemplate === null ? GraphiteHomepage : DealershipHomepage;
   if (!browseStock && location === '/') return <Homepage settings={dealerConfig} cars={publicCars} isLoading={isLoading} error={error} publicEnquiriesEnabled={publicEnquiriesEnabled} filters={filters} setFilters={setFilters} onSearch={next => {
     const queryKeys = homeTemplate === 'autodeal' ? ['make', 'model', 'maxPrice', 'bodyType', 'year'] as const : ['make', 'model', 'maxPrice'] as const;
@@ -591,9 +593,10 @@ export default function Home({ browseStock = false }: { browseStock?: boolean })
           {autoDealStock && <nav className="autodeal-stock-breadcrumb" aria-label="Breadcrumb"><Link href="/">Home</Link><span aria-hidden="true">/</span><span aria-current="page">Browse stock</span></nav>}
           <div className="stock-heading-row">
             <div className="stock-title-group">
-              <h1 id="vehicle-results-heading" tabIndex={-1}>{(autoDealStock || regentLaneStock) && stockHeading === 'Browse Stock' ? 'Browse stock' : stockHeading}</h1>
+              <h1 id="vehicle-results-heading" tabIndex={-1}>{stockTemplate === 'prestige-autohaus' && stockHeading === 'Browse Stock' ? 'Used Cars For Sale' : (autoDealStock || regentLaneStock) && stockHeading === 'Browse Stock' ? 'Browse stock' : stockHeading}</h1>
               {autoDealStock && showCatalogue && <span className="autodeal-stock-mobile-count" aria-hidden="true">{filteredCars.length} {filteredCars.length === 1 ? 'car' : 'cars'}</span>}
               {autoDealStock && showCatalogue && <p className="autodeal-stock-introduction">{customerDefaultCopy(websiteText(dealerConfig, "stockIntroduction"), `Browse used cars from ${dealerConfig.identity.name}.`, ['Find your next used car.'])}</p>}
+              {stockTemplate === 'prestige-autohaus' && <p className="pre-stock-introduction">Browse the current used cars at {dealerConfig.identity.name}. <Link href="/contact">Contact the showroom</Link> to ask about a car or arrange a viewing.</p>}
               {regentStockIntroduction && <p className="regent-stock-introduction">{regentStockIntroduction}</p>}
             </div>
             <div className="stock-heading-actions">
@@ -704,6 +707,7 @@ export default function Home({ browseStock = false }: { browseStock?: boolean })
                         car={car}
                         catalogue
                         stockDetails
+                        prestigeListing={stockTemplate === 'prestige-autohaus'}
                         photoControls={autoDealStock || stockPhotoControlsEnabled()}
                         priority={index < 2}
                         layout={stockPresentation.cardLayout}

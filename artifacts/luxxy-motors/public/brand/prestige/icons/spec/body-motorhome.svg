@@ -1,0 +1,21 @@
+<svg width="32" height="20" viewBox="0 0 32 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip0_2320_221)">
+<path d="M9.05702 16.0892C9.33671 17.791 7.88 19.2434 6.16981 18.9622C5.13263 18.794 4.29939 17.962 4.1275 16.93C3.84781 15.2282 5.30453 13.7758 7.01471 14.057C8.05189 14.2252 8.88513 15.0572 9.05702 16.0892Z" stroke="black" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M24.7983 19C26.1789 19 27.298 17.8864 27.298 16.5126C27.298 15.1389 26.1789 14.0253 24.7983 14.0253C23.4177 14.0253 22.2986 15.1389 22.2986 16.5126C22.2986 17.8864 23.4177 19 24.7983 19Z" stroke="black" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M9.19983 16.5126H22.2986" stroke="black" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M27.2981 16.5127H28.4664C29.5938 16.5127 30.5058 15.6053 30.5058 14.4833V12.4163C30.5058 11.3147 29.7337 10.3638 28.6528 10.1319L24.2302 9.05636L20.9497 5.83264" stroke="black" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M18.3616 6V8.19065C18.3616 8.63848 18.6232 9 18.9473 9H23.9472" stroke="black" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M1.61328 12.4164H4.09261" stroke="black" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M18.2606 5.83264V16.5127" stroke="black" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M18.2606 5.83268H23.9127C25.1334 5.83268 26.1444 4.64697 25.8763 3.20906C25.6083 1.77114 24.4284 1 21.9112 1H16.329C16.0464 1 15.7697 1.07537 15.5279 1.22033L12.5882 2.96264C12.3464 3.10759 12.0696 3.18297 11.787 3.18297L3.5187 3.22065C2.38829 3.22645 1.4793 4.14834 1.49096 5.27027L1.50552 6.71108V14.4312C1.50552 15.5821 2.44365 16.5127 3.59736 16.5127H3.90619" stroke="black" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M23.4639 10.4392H22.9473" stroke="black" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M16.262 16.5068V6.99799C16.262 6.3573 15.7405 5.83838 15.0966 5.83838H12.221C11.5772 5.83838 11.0557 6.3573 11.0557 6.99799V16.5068" stroke="black" stroke-width="1.2" stroke-linejoin="round"/>
+<circle cx="6.59229" cy="16.5127" r="0.810791" stroke="black"/>
+<circle cx="24.7983" cy="16.5127" r="0.810791" stroke="black"/>
+</g>
+<defs>
+<clipPath id="clip0_2320_221">
+<rect width="32" height="20" fill="white"/>
+</clipPath>
+</defs>
+</svg>

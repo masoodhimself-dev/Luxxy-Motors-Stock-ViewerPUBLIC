@@ -1,0 +1,271 @@
+@font-face{font-family:"Prestige Poppins";src:url(/brand/prestige/fonts/poppins-latin-300.woff2) format("woff2");font-weight:300;font-display:swap}
+@font-face{font-family:"Prestige Open Sans";src:url(/brand/prestige/fonts/open-sans-latin-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Prestige Open Sans";src:url(/brand/prestige/fonts/open-sans-latin-700.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Prestige Poppins";src:url(/brand/prestige/fonts/poppins-latin-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Prestige Poppins";src:url(/brand/prestige/fonts/poppins-latin-600.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Prestige Poppins";src:url(/brand/prestige/fonts/poppins-latin-700.woff2) format("woff2");font-weight:700;font-display:swap}
+
+.website-template--prestige-autohaus {
+  --pre-slate:#5e6d7c;
+  --pre-black:#1e1e1e;
+  --pre-panel:#dde7f6;
+  --pre-gutter:clamp(18px,4.2vw,64px);
+  color:#1e1e1e;
+}
+.pre-wrap{width:min(100%,1520px);padding-inline:var(--pre-gutter);margin-inline:auto}
+.pre-header{position:relative;z-index:35;background:#080a0b;color:#fff}
+.pre-header-grid{display:grid;grid-template-columns:25% minmax(0,1fr);align-items:stretch;gap:0}
+.pre-wordmark{display:flex;align-items:center;justify-content:center;min-height:clamp(112px,11.8vw,170px);padding:10px 15px;border-right:1px solid #303030;color:white}
+.pre-wordmark img{max-width:min(220px,100%);max-height:76px;object-fit:contain}
+.pre-header-links a:hover,.pre-header-links a:focus-visible{color:#bdcfe0;text-decoration:underline;text-underline-offset:6px}
+.pre-header-links nav,.pre-utility{display:flex;align-items:center;justify-content:flex-end;gap:clamp(14px,2.5vw,38px)}
+.pre-header-links{display:flex;flex-direction:column}
+.pre-header-links nav{flex:1;min-height:80px;padding:12px 15px}
+.pre-utility{padding-inline:15px}
+.pre-utility{min-height:36px;border-bottom:1px solid #303539;font-size:.75rem;color:#dce4ea}
+.pre-utility a,.pre-button,.pre-section-heading>a{display:inline-flex;align-items:center;gap:9px}
+.pre-mobile{display:none}
+.pre-hero{display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);min-height:clamp(410px,38vw,625px);background:var(--pre-slate) url(/brand/prestige/photo/pattern.png) left center/540px;color:white}
+.pre-hero-copy{align-self:center;padding:clamp(32px,5vw,76px) var(--pre-gutter)}
+.pre-hero h1{font-size:clamp(2.6rem,5.3vw,5rem);font-weight:700;max-width:10ch;line-height:1.04;letter-spacing:-.045em;margin:12px 0 18px}
+.pre-hero-copy p{max-width:32ch;font-weight:300}
+.pre-hero-copy p:first-child{font-weight:600;color:#edf3f9}
+.pre-hero-copy .pre-button{margin-top:25px}
+.pre-hero-image{width:100%;height:clamp(410px,38vw,625px);min-height:0;object-fit:cover;object-position:center;border-top-left-radius:clamp(30px,8vw,125px)}
+.pre-button{justify-content:center;min-height:50px;padding:12px 22px;background:var(--pre-slate);color:white;border-radius:5px;font-size:1rem;font-weight:600;text-align:center}
+.pre-hero .pre-button{min-height:58px;padding:16px 40px;font-size:1.25rem;font-weight:700}
+.pre-button-dark{background:var(--pre-black)}
+.pre-button:hover{background:#344653}
+.pre-finder{background:#1e1e1e;color:white}
+.pre-finder form{display:grid;grid-template-columns:auto repeat(4,minmax(0,1fr)) auto;gap:15px;align-items:end;padding-block:24px}
+.pre-finder h2{display:flex;gap:8px;align-items:center;align-self:center;font-weight:700;margin-right:8px}
+.pre-finder label{display:grid;gap:4px;font-size:.77rem}
+.pre-finder select{width:100%;min-height:46px;background:#353a3e;border:1px solid #79848d;border-radius:4px;padding:8px;color:white}
+.pre-featured{padding-block:clamp(36px,6vw,84px)}
+.pre-section-heading{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:24px}
+.pre-section-heading h2{font-size:clamp(1.55rem,3vw,2.85rem);font-weight:700;letter-spacing:-.035em}
+.pre-section-heading>a{font-size:.82rem;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.pre-featured-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.pre-card{position:relative;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);min-width:0;border:1px solid #d3dce5;border-radius:6px;overflow:hidden}
+.pre-card-photo{position:relative;display:grid;grid-template-rows:minmax(135px,1fr) auto;min-width:0;background:var(--pre-panel) url(/brand/prestige/img/site/placeholder.svg) center/cover}
+.pre-card-photo img{width:100%;height:100%;object-fit:cover}
+.pre-card-price{grid-row:2;background:#1e1e1e;color:white;text-align:center;padding:10px 8px;font-weight:700}
+.pre-card-copy{min-width:0;padding:clamp(12px,1.9vw,25px);overflow-wrap:anywhere}
+.pre-card h3 a::after{content:"";position:absolute;inset:0}
+.pre-card:focus-within{outline:2px solid var(--pre-slate);outline-offset:-3px}
+.pre-card:hover h3 a{text-decoration:underline}
+.pre-card-copy h3{font-size:clamp(1rem,1.7vw,1.55rem);font-weight:700;line-height:1.2}
+.pre-card-copy p{font-size:.76rem;color:#4c5966;margin-top:5px}
+.pre-card-copy ul{display:grid;gap:6px;padding:12px 0;list-style:none;font-size:.73rem}
+.pre-card-copy li{display:flex;align-items:center;gap:8px}
+.pre-card-copy li img{width:16px;height:16px;flex:none}
+.pre-explore{padding-block:34px;background:#22272b url(/brand/prestige/photo/pattern.png) right center/450px;color:white}
+.pre-switch{display:flex;gap:5px}
+.pre-switch button{padding:8px 13px;min-height:44px;border:1px solid #a9bfd0;border-radius:4px;font-size:.78rem}
+.pre-switch button[aria-pressed=true]{background:var(--pre-panel);color:#111416}
+.pre-browse-track{display:flex;gap:12px;overflow:auto;padding:3px 2px 13px}
+.pre-browse-track a{flex:none;min-width:100px;padding:18px 14px;border-radius:5px;background:white;color:#1e1e1e;text-align:center;font-weight:600;font-size:.85rem}
+.pre-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;padding-block:36px}
+.pre-links>a{position:relative;display:grid;align-items:end;min-height:clamp(150px,19vw,270px);overflow:hidden;background:#22272b;color:white;font-weight:600;border-radius:5px}
+.pre-links>a>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pre-links>a>span{position:relative;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;background:#111416;color:white}
+.pre-links>a:hover>span{background:var(--pre-slate)}
+.pre-browse-track a{display:grid;place-content:center;justify-items:center;gap:4px;min-height:82px}
+.pre-browse-track img{width:48px;height:35px;object-fit:contain}
+.website-template--prestige-autohaus .pre-wordmark img { width:min(100%,314px); max-width:100%; max-height:110px; }
+
+.website-template--prestige-autohaus .sr-footer{background:#1e1e1e;color:#fff;--ct-ink:#ffffff;--ct-muted:#cdd5dc;--ct-line:#505960}
+.website-template--prestige-autohaus .stock-page-intro{background:var(--pre-panel) url(/brand/prestige/photo/pattern.png) right center/450px;padding:clamp(18px,3vw,42px)}
+.website-template--prestige-autohaus :is(.enquiry-intro,.enquiry-form-panel,.warranty-enquiry-panel,.booking-layout-active){border-color:#c9d4e0}
+.website-template--prestige-autohaus :is(.enquiry-form-panel,.warranty-enquiry-panel){background:#eef3f9}
+.website-template--prestige-autohaus :is(a,button,summary,select):focus-visible{outline:2px solid currentColor;outline-offset:3px}
+
+@media(max-width:1199px){
+  .pre-header-grid{grid-template-columns:minmax(0,1fr) auto}
+  .pre-header-links{display:none}
+  .pre-mobile{display:flex;align-items:center;gap:12px}
+  .pre-mobile summary,.pre-mobile>a{display:grid;min-width:44px;min-height:44px;place-items:center;cursor:pointer}
+  .pre-mobile summary::-webkit-details-marker{display:none}
+  .pre-mobile nav{position:absolute;inset:100% 0 auto;background:#111416;border-top:1px solid #555;color:white;padding:10px var(--pre-gutter) 18px}
+  .pre-mobile nav a{display:block;padding:13px 0;border-bottom:1px solid #545b61}
+}
+@media(max-width:950px){
+  .pre-finder form{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .pre-finder h2,.pre-finder .pre-button{grid-column:1/-1}
+  .pre-card{grid-template-columns:1fr}
+}
+@media(max-width:640px){
+  .pre-wordmark{min-height:78px}
+  .pre-wordmark img{max-height:54px}
+  .pre-hero{grid-template-columns:1fr}
+  .pre-hero-copy{padding-block:35px}
+  .pre-hero h1{max-width:14ch}
+  .pre-hero-image{height:clamp(185px,61vw,340px);border-radius:42px 0 0}
+  .pre-finder form{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pre-featured-grid{grid-template-columns:none}
+  .pre-card{grid-template-columns:minmax(0,.9fr) minmax(0,1fr)}
+}
+
+/* Prestige's navigation stays in document flow. */
+.website-template--prestige-autohaus .pre-wordmark img { height: auto; }
+.website-template--prestige-autohaus .pre-wordmark { color: #fff; }
+.customer-site.website-template--prestige-autohaus #main-content { padding-top: 0; }
+.customer-site.website-template--prestige-autohaus .pre-finder h2,
+.customer-site.website-template--prestige-autohaus .pre-hero-copy h1 { color: #fff; }
+.customer-site.website-template--prestige-autohaus .pre-finder input,
+.customer-site.website-template--prestige-autohaus .pre-finder select {
+  background: #353a3e;
+  color: #fff;
+}
+.website-template--prestige-autohaus .pre-featured {
+  background: linear-gradient(90deg, rgba(255,255,255,.89), #fff 20%) left center / 100% 100% no-repeat,
+    url(/brand/prestige/photo/showroom-detail.jpg) no-repeat left center / min(18%,180px) auto;
+}
+.website-template--prestige-autohaus .pre-card { background: #fff; }
+.website-template--prestige-autohaus :is(.friendly-banner,.booking-intro) {
+  border-radius: 5px;
+  background: var(--pre-panel) url(/brand/prestige/photo/pattern.png) right center / 280px;
+  padding: clamp(18px,3vw,36px);
+}
+.website-template--prestige-autohaus .booking-panel { background: #eef3f9; border-color: #c9d4e0; }
+
+.website-template--prestige-autohaus .sr-footer-bottom { font-family:"Prestige Open Sans",sans-serif; }
+.website-template--prestige-autohaus .sr-footer-bottom a { font-weight:700; }
+
+.pre-finder-inner { display:grid; grid-template-columns:minmax(145px, .17fr) minmax(0,1fr); gap:16px; align-items:center; }
+.pre-finder-switch { display:grid; }
+.pre-finder-switch button { display:flex; align-items:center; justify-content:center; gap:8px; min-height:44px; padding:8px; font-size:.82rem; color:#fff; }
+.pre-finder-switch button[aria-pressed=true] { color:#15191c; background:var(--pre-panel); font-weight:700; }
+.pre-finder .pre-finder-inner form { grid-template-columns:repeat(4,minmax(0,1fr)) minmax(120px,auto); align-items:start; }
+.pre-finder-actions { display:grid; grid-template-columns:1fr; gap:3px; padding-top:21px; }
+.pre-finder-actions button[type=button] { min-height:34px; text-decoration:underline; text-underline-offset:4px; font-size:.78rem; color:#fff; }
+.pre-finder .pre-finder-inner .pre-sell-form { grid-template-columns:minmax(125px,260px) auto; justify-content:start; align-items:end; }
+.pre-sell-form input { margin-top:2px; width:100%; min-height:46px; padding:7px 10px; border:1px solid #79848d; border-radius:4px; }
+.pre-sell-form p { grid-column:1/-1; }
+.pre-featured-grid { grid-auto-flow:column; grid-template-columns:none; grid-auto-columns:calc((100% - 22px)/2); overflow:auto; scroll-snap-type:x mandatory; }
+.pre-featured-grid .pre-card { scroll-snap-align:start; }
+.pre-featured-controls { display:flex; justify-content:center; gap:10px; margin-top:15px; }
+.pre-featured-controls button { display:grid; place-items:center; width:46px; height:46px; background:var(--pre-slate); color:#fff; border-radius:4px; }
+.pre-featured-controls button:hover { background:#344653; }
+@media(max-width:1000px){
+  .pre-finder .pre-finder-inner form { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  .pre-finder-actions { grid-column:1/-1; grid-template-columns:1fr auto; padding-top:0; }
+}
+@media(max-width:700px){
+  .pre-finder-inner { grid-template-columns:minmax(0,1fr); gap:0; padding-block:12px; }
+  .pre-finder-switch { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .pre-finder .pre-finder-inner form { grid-template-columns:repeat(2,minmax(0,1fr)); padding-block:13px; }
+  .pre-finder .pre-finder-inner .pre-sell-form { grid-template-columns:minmax(0,1fr); }
+  .pre-featured-grid { grid-auto-columns:100%; }
+}
+
+
+/* Catalogue and service pages share the same masthead and page gutters. */
+.website-template--prestige-autohaus.customer-site .pre-header { background:#090b0d; color:white; }
+.website-template--prestige-autohaus.customer-site .pre-header a { color:inherit; }
+.pre-crumb { background:var(--pre-panel); color:#27343e; font-size:.85rem; }
+.pre-crumb ol { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; max-width:1440px; padding:10px var(--pre-gutter); margin:auto; list-style:none; }
+.pre-crumb li { display:inline-flex; align-items:center; gap:8px; }
+.pre-crumb li + li::before { content:'›'; color:#546675; }
+.pre-crumb a { text-decoration:underline; text-underline-offset:3px; }
+.website-template--prestige-autohaus .pre-page-title { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,45%); align-items:center; background:#536473 url(/brand/prestige/photo/pattern.png) center/480px; overflow:hidden; color:white; }
+.website-template--prestige-autohaus.customer-site .pre-page-title h1 { padding:24px clamp(18px,4vw,60px); margin:0; font-size:clamp(1.7rem,3.1vw,2.8rem); line-height:1.15; color:white; }
+.pre-page-title img { width:100%; height:clamp(150px,17vw,246px); object-fit:cover; border-radius:60px 0; }
+.website-template--prestige-autohaus :is(.friendly-contact,.friendly-warranty,.friendly-enquire):has(.pre-page-title) .friendly-banner {
+  background:none; border:0; max-width:none; padding:20px 0; margin:0;
+}
+.website-template--prestige-autohaus .friendly-contact .contact-talk-panel { padding:22px; background:#e8eef6; }
+.website-template--prestige-autohaus .friendly-contact [data-testid=contact-location]>div { background:#26313a; color:white; }
+.customer-site.website-template--prestige-autohaus .friendly-contact [data-testid=contact-location] .text-foreground { color:white; }
+.customer-site.website-template--prestige-autohaus .friendly-contact [data-testid=contact-location] :is(p,h2,address,a,button) { color:white; }
+.website-template--prestige-autohaus .friendly-contact [data-testid=contact-location] button { background:transparent; }
+.website-template--prestige-autohaus .pre-contact-form { grid-area:message; padding:clamp(16px,2.5vw,32px); min-width:0; background:var(--pre-panel); }
+.website-template--prestige-autohaus .pre-contact-form h2 { font-size:1.4rem; font-weight:700; margin-bottom:14px; }
+.website-template--prestige-autohaus .contact-overview:has(.pre-contact-form) { grid-template-areas:"location" "hours" "talk" "message"; }
+@media(min-width:850px) {
+  .website-template--prestige-autohaus .friendly-contact .contact-overview:has(.pre-contact-form) {
+    grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); grid-template-rows:auto auto 1fr;
+    grid-template-areas:"location message" "hours message" "talk message";
+  }
+}
+.website-template--prestige-autohaus .contact-overview:has(.pre-contact-form)>[data-testid=contact-location] { grid-area:location; }
+.website-template--prestige-autohaus .contact-overview:has(.pre-contact-form)>.contact-talk-panel { grid-area:talk; }
+.website-template--prestige-autohaus .contact-overview:has(.pre-contact-form)>.contact-hours { grid-area:hours; }
+.website-template--prestige-autohaus.customer-site .pre-home .pre-explore .pre-section-heading h2 { color:white; }
+@media(prefers-reduced-motion:reduce) { .pre-featured-controls .pre-carousel-play { display:none; } }
+.pre-delivery { padding-block:28px 48px; }
+.pre-delivery h2 { font-size:1.6rem; font-weight:700; }
+.pre-delivery p { margin:8px 0 15px; }
+.website-template--prestige-autohaus .sr-footer .sr-container { max-width:1440px; padding-inline:var(--pre-gutter); margin:auto; }
+.website-template--prestige-autohaus .sr-footer-main { display:grid; grid-template-columns:1fr .8fr 1.2fr; gap:32px; padding-block:44px; }
+.website-template--prestige-autohaus .sr-footer-main :is(nav,.sr-footer-brand,.sr-footer-visit) { display:flex; flex-direction:column; align-items:flex-start; gap:8px; min-width:0; }
+.website-template--prestige-autohaus .sr-footer-brand img { width:180px; max-width:100%; height:auto; }
+.website-template--prestige-autohaus .sr-footer { --dealer-heading:#fff; }
+.website-template--prestige-autohaus.customer-site .sr-footer .sr-footer-main h2 { color:white; font-size:1.1rem; font-weight:600; margin-bottom:6px; }
+.website-template--prestige-autohaus .sr-footer-main a, .website-template--prestige-autohaus .sr-footer-bottom a { display:inline-flex; align-items:center; gap:8px; color:white; min-height:32px; }
+.website-template--prestige-autohaus .sr-footer-main p { display:flex; align-items:baseline; gap:8px; color:#d5dce2; }
+.website-template--prestige-autohaus .sr-footer-brand p { display:block; }
+.website-template--prestige-autohaus .sr-footer-visit dl { width:100%; max-width:28rem; }
+.website-template--prestige-autohaus .sr-footer-visit dl div { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; border-top:1px solid #48515a; padding:8px 0; }
+.website-template--prestige-autohaus .sr-footer-bottom { display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; padding-block:18px; border-top:1px solid #48515a; }
+.website-template--prestige-autohaus .sr-footer-bottom>div { display:flex; flex-wrap:wrap; gap:12px; }
+.website-template--prestige-autohaus .sr-footer a:hover { text-decoration:underline; }
+
+.website-template--prestige-autohaus.customer-site .template-stock--prestige-autohaus.stock-redesign.stock-sidebar-layout #stock > .stock-catalogue-layout { display:block; max-width:1440px; padding-inline:var(--pre-gutter); }
+.website-template--prestige-autohaus.customer-site .template-stock--prestige-autohaus.stock-redesign.stock-refined .stock-page-intro { padding:22px 0; background:white; }
+.website-template--prestige-autohaus.customer-site .template-stock--prestige-autohaus .stock-page-intro>.container { max-width:1440px; padding-inline:var(--pre-gutter); }
+.website-template--prestige-autohaus.customer-site .template-stock--prestige-autohaus.stock-refined .stock-card-results .vehicle-card-price { order:2; justify-content:center; background:#212529; border-radius:3px; padding:8px; }
+.website-template--prestige-autohaus.customer-site .template-stock--prestige-autohaus.stock-refined .stock-card-results .vehicle-card-price { --st-ink:#fff; --ct-ink:#fff; --dealer-heading:#fff; --primary:0 0% 100%; }
+.website-template--prestige-autohaus.customer-site .stock-redesign.stock-sidebar-layout.template-stock--prestige-autohaus.stock-refined .stock-card-results .vehicle-card .vehicle-card-price :is(.luxxy-price,span) { color:white; }
+@media(min-width:1200px){
+  .website-template--prestige-autohaus.customer-site .template-stock--prestige-autohaus.stock-refined .stock-results-grid.stock-card-results { grid-template-columns:repeat(4,minmax(0,1fr)); }
+}
+
+@media (max-width:767px) {
+  .pre-page-title img { height:145px; border-radius:42px 0; }
+  .website-template--prestige-autohaus .pre-page-title { grid-template-columns:1fr; }
+  .website-template--prestige-autohaus .sr-footer-main { grid-template-columns:1fr; }
+  .website-template--prestige-autohaus .sr-footer a { min-height:44px; }
+  .pre-finder .pre-finder-inner form { grid-template-columns:1fr; }
+  .pre-finder-switch { grid-template-columns:1fr; }
+  .pre-finder-switch button { justify-content:flex-start; padding-inline:12px; }
+  .pre-finder .pre-finder-actions { grid-template-columns:minmax(0,1fr) auto; }
+}
+
+@media(max-width:1199px){
+  .pre-header-grid { grid-template-columns:minmax(0,1fr) max-content; }
+  .pre-wordmark { justify-content:flex-start; border:0; padding-left:0; }
+  .pre-mobile { align-self:stretch; border-left:1px solid #303030; gap:0; }
+  .pre-mobile>a,.pre-mobile summary { width:65px; }
+}
+@media(max-width:767px){
+  .pre-header-grid { grid-template-columns:minmax(0,3fr) minmax(56px,1fr); }
+  .pre-header .pre-wrap { padding:0; }
+  .pre-header .pre-wordmark { min-height:clamp(120px,38.75vw,151px); padding:12px 15px; justify-content:center; }
+  .website-template--prestige-autohaus .pre-wordmark img { width:clamp(160px,65vw,261px); }
+  .pre-mobile { display:grid; grid-template-rows:1fr 1fr; }
+  .pre-mobile details { grid-row:1; }
+  .pre-mobile>a { grid-row:2; border-top:1px solid #303030; }
+  .pre-mobile summary,.pre-mobile>a { width:100%; height:100%; }
+  .pre-hero .pre-button { min-height:44px; padding:12px 28px; font-size:1rem; }
+}
+
+@media(min-width:1200px) {
+  .pre-header .pre-utility { justify-content:flex-start; gap:0; padding:0; min-height:36px; color:white; }
+  .pre-utility>a { min-height:36px; padding-inline:16px; border-left:1px solid #303030; }
+  .pre-utility>a:first-child { margin-right:auto; border-left:0; }
+}
+.website-template--prestige-autohaus.customer-site :is(.warranty-enquiry-panel [data-testid=warranty-enquiry-link], .booking-panel [data-testid=button-continue-to-details], .customer-enquiry-submit button[type=submit], .part-exchange-actions button[type=submit]) {
+  min-height:44px; border-radius:5px; border-color:transparent; background:#5e6d7c; color:white; font-weight:600;
+}
+.website-template--prestige-autohaus.customer-site :is(.warranty-enquiry-panel [data-testid=warranty-enquiry-link], .booking-panel [data-testid=button-continue-to-details], .customer-enquiry-submit button[type=submit], .part-exchange-actions button[type=submit]):hover:not(:disabled) { background:#3e4e5d; }
+
+.pre-stock-introduction { max-width:75ch; margin:8px 0; }
+.pre-stock-introduction a { text-decoration:underline; }
+.website-template--prestige-autohaus.customer-site .template-stock--prestige-autohaus .stock-heading-row { align-items:flex-start; }
+.website-template--prestige-autohaus.customer-site .template-stock--prestige-autohaus.stock-redesign.stock-refined.stock-sidebar-layout .multi-stock-controls--toolbar .multi-stock-mobile-trigger { background:#5e6d7c; color:white; border-color:#5e6d7c; border-radius:5px; }
+.website-template--prestige-autohaus.customer-site .template-stock-page.stock-refined .pre-listing .vehicle-specs { display:flex; flex-wrap:wrap; justify-content:flex-start; gap:5px; }
+.website-template--prestige-autohaus.customer-site .template-stock-page.stock-refined .pre-listing .vehicle-specs>*, .website-template--prestige-autohaus.customer-site .template-stock-page.stock-refined .pre-listing .vehicle-specs .vehicle-term { display:inline-flex; align-items:center; gap:5px; padding:3px 6px; border:0; border-radius:4px; background:#f1f1f1; color:#1e1e1e; font-size:.8rem; line-height:1.45; }
+.pre-listing .vehicle-specs img { display:inline-block; width:14px; height:14px; }
+.website-template--prestige-autohaus.customer-site .template-stock-page.stock-refined .pre-listing .vehicle-card-view { display:inline-flex; align-items:center; gap:5px; background:transparent; color:#1e1e1e; border:0; padding:6px 0; font-weight:600; }
+.website-template--prestige-autohaus.customer-site .template-stock-page.stock-refined .pre-listing .vehicle-card-price { margin:8px -16px -16px; border-radius:0; }

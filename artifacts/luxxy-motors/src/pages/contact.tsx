@@ -1,6 +1,8 @@
+import { PrestigePageTitle, usePrestigeDesign } from '@/components/website-templates/prestige';
 import { websiteText } from "@/lib/website-content";
 import './customer-workflows.css';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { EnquiryForm } from '@/components/enquiry-form';
 import { Link, useSearch } from 'wouter';
 import { ArrowLeft, ArrowRight, Check, Copy, Mail, MapPin, MessageCircle, Phone } from '@/components/icons';
 import { Button } from '@/components/ui/button';
@@ -21,6 +23,7 @@ export default function Contact() {
   const vehicle = vehicleId ? { id: vehicleId } : undefined;
   const [copyStatus, setCopyStatus] = useState('');
   const location = dealershipLocation(settings.address);
+  const prestige = usePrestigeDesign();
   const phoneHref = getPhoneHref(settings);
   const whatsAppHref = getWhatsAppHref(`Hello ${settings.identity.name}, I’d like to ask about a car or arrange a visit.`, settings);
   const content = settings.presentation;
@@ -35,6 +38,18 @@ export default function Contact() {
     title: `Contact us & directions | ${settings.identity.name}`,
     description: `Contact ${settings.identity.name}${settings.address?.city ? ` in ${settings.address.city}` : ''}. Find our contact details, opening hours and information for your visit.`,
   });
+  useEffect(() => {
+    if (!prestige || isLoading) return;
+    function scrollToContactSection() {
+      const id = window.location.hash.slice(1);
+      if (['find-us-heading', 'contact-hours-heading', 'contact-message'].includes(id)) document.getElementById(id)?.scrollIntoView({ block: 'start' });
+    }
+    const frame = requestAnimationFrame(scrollToContactSection);
+    window.addEventListener('hashchange', scrollToContactSection);
+    return () => { cancelAnimationFrame(frame); window.removeEventListener('hashchange', scrollToContactSection); };
+  }, [prestige, isLoading]);
+
+  const inlineEnquiry = prestige && publicEnquiriesEnabled && !vehicle;
   const copyAddress = async () => {
     try {
       await navigator.clipboard.writeText(location.lines.join(', '));
@@ -50,12 +65,13 @@ export default function Contact() {
   return <div className="friendly-page friendly-contact luxxy-shell bg-background pb-14 sm:pb-20">
     <div className="container mx-auto px-4 pt-5 sm:px-6 sm:pt-8 lg:px-8">
       <Link href="/" className="inline-flex min-h-11 items-center gap-2 text-xs font-medium text-muted-foreground hover:text-primary"><ArrowLeft className="h-4 w-4" aria-hidden="true" />Back to showroom</Link>
+      {prestige && <PrestigePageTitle title={websiteText(settings, "contactTitle")} photo="contact-banner.webp" />}
       <header className="friendly-banner mt-4 max-w-3xl pb-7 sm:pb-10">
-        <h1 className="mt-3 font-display text-3xl font-semibold tracking-tight sm:text-4xl">{websiteText(settings, "contactTitle")}</h1>
+        {!prestige && <h1 className="mt-3 font-display text-3xl font-semibold tracking-tight sm:text-4xl">{websiteText(settings, "contactTitle")}</h1>}
         <p className="mt-4 max-w-xl text-base leading-7 text-muted-foreground">{websiteText(settings, "contactIntroduction")}</p>
         {(publicEnquiriesEnabled || canBook) && (
           <div className="contact-primary-actions mt-5 flex flex-wrap gap-3">
-            {publicEnquiriesEnabled && (
+            {publicEnquiriesEnabled && !inlineEnquiry && (
               <Button asChild className="min-h-12">
                 <Link id="contact-message" href={getEnquiryHref('general', vehicle)}>Send an enquiry<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
               </Button>
@@ -89,6 +105,10 @@ export default function Contact() {
 
         </section>
 
+        {inlineEnquiry && <section className="pre-contact-form" aria-labelledby="contact-message">
+          <h2 id="contact-message">Get in touch</h2>
+          <EnquiryForm initialType="general" embedded presentation="contact" />
+        </section>}
         <section aria-labelledby="talk-heading" className="contact-talk-panel min-w-0">
           <h2 id="talk-heading" className="font-display text-2xl font-semibold tracking-tight">{websiteText(settings, "contactTalkHeading")}</h2>
           <div className="mt-5 divide-y divide-border border-y border-border">

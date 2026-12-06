@@ -14,13 +14,14 @@ export const WEBSITE_TEMPLATES = [
   { id: 'borz', name: 'Borz', description: 'A charcoal and red showroom with the supplied Borz layouts, a photographic homepage and a full vehicle catalogue.', legacy: false },
   { id: 'brierfield', name: 'Brierfield', description: 'A charcoal showroom with lime accents, a photographic hero, a stock finder and cash vehicle prices.', legacy: false },
   { id: 'abaza', name: 'Abaza', description: 'A white and charcoal showroom with a photographic masthead, Sora lettering and red accents for cash prices and actions.', legacy: false },
+  { id: 'prestige-autohaus', name: 'Prestige Autohaus', description: 'A slate and charcoal showroom with Poppins typography, a split photographic hero and a stock finder.', legacy: false },
 ] as const;
 
 export type WebsiteTemplateId = typeof WEBSITE_TEMPLATES[number]['id'];
 export type WebsiteTemplateDefinition = typeof WEBSITE_TEMPLATES[number];
 
 export function supportsPrivateEnquiryPreview(template: unknown) {
-  return template === 'brierfield' || template === 'abaza';
+  return template === 'brierfield' || template === 'abaza' || template === 'prestige-autohaus';
 }
 
 export function isWebsiteTemplateId(value: unknown): value is WebsiteTemplateId {

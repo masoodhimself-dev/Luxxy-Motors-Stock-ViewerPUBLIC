@@ -167,3 +167,9 @@
 .website-template-drawing--abaza .website-template-drawing-copy { background: #2c2e31; }
 .website-template-drawing--abaza .website-template-drawing-copy b { background: white; }
 .website-template-drawing--abaza .website-template-drawing-copy em { background: #c81c27; }
+
+.website-template-drawing--prestige-autohaus { background: #dfe8f3; color: #1e1e1e; }
+.website-template-drawing--prestige-autohaus .website-template-drawing-nav { background: #111416; }
+.website-template-drawing--prestige-autohaus .website-template-drawing-copy { background: #526372 url(/brand/prestige/photo/pattern.png) center / 75px; }
+.website-template-drawing--prestige-autohaus .website-template-drawing-copy b { background: #fff; }
+.website-template-drawing--prestige-autohaus .website-template-drawing-copy em { background: #111416; }

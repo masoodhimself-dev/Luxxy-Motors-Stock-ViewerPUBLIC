@@ -7,7 +7,7 @@ import { getSafeImageUrl } from '@/lib/utils';
 import { orderVehiclePhotos } from '@/lib/vehicle-photography';
 import './regent-lane-vehicle.css';
 
-type Props = { template: CustomerWebsiteTemplate; car: Car; identity: ReactNode; gallery: ReactNode; price: ReactNode; registration: ReactNode; facts: ReactNode; mot: ReactNode; actions: ReactNode; highlights: ReactNode; reservation: ReactNode; photoRequest: ReactNode; onEnquiry?: () => void };
+type Props = { template: Exclude<CustomerWebsiteTemplate, 'prestige-autohaus'>; car: Car; identity: ReactNode; gallery: ReactNode; price: ReactNode; registration: ReactNode; facts: ReactNode; mot: ReactNode; actions: ReactNode; highlights: ReactNode; reservation: ReactNode; photoRequest: ReactNode; onEnquiry?: () => void };
 
 /** Every slot comes from CarDetail's existing production components and gates. */
 export function CustomerTemplateVehicle({ template, car, identity, gallery, price, registration, facts, mot, actions, highlights, reservation, photoRequest, onEnquiry }: Props) {
