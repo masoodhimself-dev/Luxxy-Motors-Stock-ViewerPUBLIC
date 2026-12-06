@@ -37,10 +37,20 @@ function PreviewWebsite({ base, showcaseChooser }: PreviewWebsiteProps) {
     <a className="inline-flex min-h-11 items-center gap-2 underline" href={showcaseChooser || adminPath}><ArrowLeft size={16} aria-hidden="true"/> Back to website designs</a>
   </main>;
 
+  // Source-rendered Prestige pages have their own document, stylesheets and scripts.
+  // A hard navigation also keeps the original document behaviour when leaving a React page.
   function keepWebsiteLinksInPreview(event: MouseEvent<HTMLDivElement>) {
     const target = event.target instanceof Element ? event.target.closest('a[href]') : null;
     if (!target) return;
     const href = target.getAttribute('href') ?? '';
+    const path = href.startsWith(base + '/') ? href.slice(base.length) : href;
+    if ((preview?.template === 'prestige-autohaus' || base.endsWith('/design/prestige-autohaus')) &&
+      /^\/(?:stock|(?:vehicle|cars|s)\/[a-z0-9-]+)?\/?(?:[?#].*)?$/i.test(path)) {
+      event.preventDefault();
+      event.stopPropagation();
+      window.location.assign(base + path);
+      return;
+    }
     if (/^(?:tel:|mailto:|whatsapp:|https:\/\/(?:api\.whatsapp\.com|wa\.me)\/)/i.test(href)) {
       event.preventDefault();
       setLocation('/enquire');

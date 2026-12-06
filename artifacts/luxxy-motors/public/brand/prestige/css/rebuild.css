@@ -1,0 +1,31 @@
+/* rebuild.css: small additions for the static copy (things the original did with Foundation JS, jQuery plugins, React or third-party widgets). */
+/* Foundation / jQuery set these inline from JS */
+@media screen and (min-width: 75em) { .title-bar { display: none !important; } }
+@media screen and (max-width: 74.99875em) { #main-menu { display: none; } #main-menu.is-open { display: block; } }
+.reveal-overlay { display: none; }
+.reveal { display: none; }
+.is-accordion-submenu { display: none; }
+#cookie-consent-backdrop { display: none; }
+.animate { visibility: visible; }
+
+/* map placeholder (the original uses Leaflet + LocationIQ tiles) */
+.map-placeholder { position: relative; min-height: 300px; height: 100%; width: 100%;
+  background: repeating-linear-gradient(45deg, #eceef1 0 22px, #e3e6ea 22px 44px); display: flex; align-items: center; justify-content: center; }
+.map-placeholder__inner { display: flex; flex-direction: column; align-items: center; gap: 4px; color: #333; font-size: 14px; text-align: center; }
+.map-placeholder__inner i { font-size: 36px; color: var(--color-primary); }
+
+/* searchbox dropdown list (the original renders these with React) */
+.searchbox__field { position: relative; }
+.sb-list { position: absolute; z-index: 30; left: 0; right: 0; top: 100%; margin: 4px 0 0; padding: 6px 0; list-style: none; background: #fff; color: #1e1e1e;
+  border-radius: 6px; box-shadow: 0 8px 24px rgba(0,0,0,.25); max-height: 280px; overflow: auto; font-size: 14px; text-align: left; }
+.sb-list li { padding: 8px 14px; cursor: pointer; display: flex; justify-content: space-between; gap: 10px; }
+.sb-list li:hover, .sb-list li[aria-selected="true"] { background: var(--color-tertiary); }
+.sb-list li small { opacity: .6; }
+
+/* placeholder form message */
+.demo-form-msg { margin-top: 12px; padding: 10px 14px; background: #fff3cd; color: #5c4400; font-size: 14px; border-radius: 4px; }
+.running-cost-results { padding: 15px 0; } .rcc-note { font-size: 12px; opacity: .7; }
+
+/* Font Awesome Free: keep icon weights on the faces Free ships (the original Pro kit also had light/300) */
+i.fas, i.fa-solid, span.fas, span.fa-solid { font-weight: 900 !important; }
+i.far, i.fa-regular, span.far, span.fa-regular { font-weight: 400 !important; }

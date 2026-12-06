@@ -1,0 +1,36 @@
+/* design-tokens.css: written by src/build.py from src/siteconf.py. Edit the colours there, not here.
+   Values are the original dealer theme (Spidersnet platform), measured from its CSS and computed styles. */
+:root {
+  /* colours */
+  --color-primary: #5e6d7c;        /* buttons, page-title band, enquiry-form panels, filter button, slider arrows */
+  --color-secondary: #1e1e1e;    /* price bars, home search panel, promo band, footer */
+  --color-tertiary: #dde7f6;      /* breadcrumb bar, forms, active tabs, "We work with" squares */
+  --color-header-bg: #000000;    /* header, top bar, dropdowns' parent bar, mobile drawer */
+  --color-header-text: #ffffff;
+  --color-body-bg: #ffffff;
+  --color-text: #000000;
+  --color-footer-bg: #1e1e1e;
+  --color-footer-text: #ffffff;
+  --color-on-primary: #ffffff;
+  --color-on-secondary: #ffffff;
+  --color-dropdown-bg: #1e1e1e;         /* desktop "Showroom" dropdown */
+  --color-whatsapp: #25d366;
+  /* typography */
+  --font-body: 'Poppins', sans-serif;    /* everything: 300 / 400 / 600 / 700 */
+  --font-cookie: 'Open Sans', sans-serif;/* cookie-consent dialog only */
+  --font-size-root: 16px;
+  --font-size-nav: 16px;                 /* main menu items: desktop bar (line-height 30px, padding 0 16px) and mobile drawer (50px rows) */
+  --font-size-topbar: 14px;              /* Compare / Opening Hours / Get in Touch strip, weight 500 */
+  /* layout */
+  --container-max: 1440px;
+  --header-pad-x-desktop: 50px;          /* .l-header__inner padding at >= 75em */
+  --header-height-1440: 177.47px;        /* logo column 23.26% wide (335px) + 10px padding */
+  --header-height-1024: 137.84px;        /* logo column 25% (256px) */
+  --header-height-768: 105.75px;         /* logo column 25% (192px) */
+  --header-height-390: 151.14px;         /* logo column 75% (292.5px), 10px 15px padding */
+  --topbar-height: 30px;                 /* black utility strip above the menu (>= 75em) */
+  --nav-height: 80px;                    /* menu row, 25px top/bottom padding (>= 75em) */
+  --logo-intrinsic-w: 2000px;            /* logo file 2000x1003, scaled by CSS to the logo column */
+  --logo-intrinsic-h: 1003px;
+  /* breakpoints (Foundation 6): small < 48em (768px) | medium 48em | large 75em (1200px) | xlarge 90em (1440px) | xxlarge 120em */
+}

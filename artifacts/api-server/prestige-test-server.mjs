@@ -79,7 +79,8 @@ app.get('/', (_req, res) => res.redirect(302, showroom + '/'));
 const page = /^\/(?:stock|contact|warranty|enquire|saved|(?:cars|vehicle|s)\/[a-z0-9-]+)?\/?$/i;
 app.use(showroom, (req, res, next) => {
   if (!page.test(req.path)) return next();
-  res.sendFile(indexFile, { cacheControl: false });
+  const nativePage = /^\/(?:stock|(?:cars|s|vehicle)\/[a-z0-9-]+)?\/?$/i.test(req.path);
+  res.sendFile(nativePage ? publicRoot + 'brand/prestige/showroom.html' : indexFile, { cacheControl: false });
 });
 for (const directory of ['assets', 'brand', 'fonts', 'licences']) {
   app.use('/' + directory, express.static(publicRoot + directory, { index: false, redirect: false, cacheControl: false }));

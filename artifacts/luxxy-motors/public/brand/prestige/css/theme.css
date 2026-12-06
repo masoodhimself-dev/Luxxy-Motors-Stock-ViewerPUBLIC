@@ -1,0 +1,454 @@
+/* theme.css: the original Spidersnet theme colour sheet (styles.css), with every colour swapped for a CSS variable from design-tokens.css,
+   plus self-hosted Poppins (site font) and Open Sans (cookie banner). Original file: original-assets/css/styles.css */
+@font-face { font-family: 'Poppins'; font-style: normal; font-weight: 300; font-display: swap; src: url('../fonts/poppins-latin-300.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Poppins'; font-style: normal; font-weight: 400; font-display: swap; src: url('../fonts/poppins-latin-400.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Poppins'; font-style: normal; font-weight: 600; font-display: swap; src: url('../fonts/poppins-latin-600.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Poppins'; font-style: normal; font-weight: 700; font-display: swap; src: url('../fonts/poppins-latin-700.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Open Sans'; font-style: normal; font-weight: 400; font-display: swap; src: url('../fonts/open-sans-latin-400.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Open Sans'; font-style: normal; font-weight: 700; font-display: swap; src: url('../fonts/open-sans-latin-700.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+/*
+* Color Variable Styles
+*/
+
+/* Body Background Colour */
+body,
+.reveal,
+.l-node-page--full__contact--directions-inner {
+  background-color: var(--color-body-bg);
+}
+.node-frontpage .field-name-body--frontpage .fr-view.more-hidden:before {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, var(--color-body-bg) 75%, var(--color-body-bg) 100%);
+}
+
+
+/* Body Text Colour */
+body,
+label,
+.tabs-content,
+.search-pager li a,
+.search-filters select,
+.social.footer i {
+  color: var(--color-text);
+}
+.node-used-vehicle.view-mode-full .optional-extras-total:before {
+  background-color: var(--color-text);
+}
+
+
+
+/* Header Background Colour */
+.l-header,
+.l-header__contact-details:after,
+.top-bar, .top-bar ul,
+.title-bar {
+  background-color: var(--color-header-bg);
+}
+
+
+
+/* Header Text Colour */
+.l-header,
+.top-bar .main-menu a,
+.title-bar .menu-icon,
+.top-bar .menu-contact,
+.top-bar .menu-contact .social.footer i {
+  color: var(--color-header-text);
+}
+.title-bar .menu-icon::after {
+  background: var(--color-header-text);
+  color: var(--color-header-text);
+  box-shadow: 0 7px 0 var(--color-header-text), 0 14px 0 var(--color-header-text);
+}
+
+
+
+/* Primary Colour */
+.additional-style.additional-style-2,
+.additional-style.additional-style-3 .additional-style-inner .additional-style-text:after,
+.additional-style.additional-style-6 .additional-style-inner .additional-style-review-icon:after,
+.additional-style.additional-style-7,
+.additional-style.additional-style-7 .additional-style-inner .additional-style-review-icon img,
+.additional-style.additional-style-18 .additional-style-inner .additional-style-reviews .additional-style-review .additional-style-review-icon:after,
+.additional-style .additional-style-cargurus-top, 
+.additional-style .additional-style-cargurus-bottom,
+.additional-style.additional-style-23 .additional-style-inner .additional-style-reviews .additional-style-review:after,
+.button, button, input[type="submit"],
+.button:hover, button:hover, input[type="submit"]:hover,
+.button:focus, button:focus, input[type="submit"]:focus,
+button:disabled, button[disabled], .button:disabled, .button[disabled],
+.l-node-frontpage--full__hero:before,
+.block-search-block #used-search-block .used-search-block-facets__vehicle-type .form-radios input[type="radio"]:checked + label,
+.searchbox .searchbox__field--vehicle-type .searchbox__radio-input:checked + .searchbox__radio-label,
+.l-node-frontpage--full__search-logos--title .search-logo-radio .form-radios input[type="radio"]:checked + label,
+.node-frontpage #home-tabs .tabs-title.is-active,
+.slick--latest-vehicles-slider-home .slick-prev::before, 
+.slick--latest-vehicles-slider-home .slick-next::before, 
+.slick--similar-vehicles-slider .slick-prev::before, 
+.slick--similar-vehicles-slider .slick-next::before,
+.l-node-used-vehicle--latest-vehicles__monthly-price,
+.l-node-used-vehicle--compare-vehicle__monthly-payment, 
+.l-node-used-vehicle--search-result__monthly-payment,
+.l-node-used-vehicle--sold-gallery__monthly-payment,
+.l-node-frontpage--full__search-logos:before,
+.block-promotional-block:hover .field-name-title,
+.l-node-frontpage--full__reviews--outer:before,
+.l-search__tabs .tabs .tabs-title.is-active,
+.layout-options .layout-option.selected i,
+.node-used-vehicle .field-name-field-sash,
+.l-node-used-vehicle--full__enquire a,
+.l-node-used-vehicle--full__enquire a:hover, 
+.l-node-used-vehicle--full__enquire a:focus, 
+.l-node-used-vehicle--full__enquire a:active,
+.l-node-used-vehicle--full__form--outer,
+.node-used-vehicle.view-mode-full .accordion .accordion-item,
+.l-title__outer,
+.l-node-page--full__contact,
+.l-node-page--full__contact--address,
+.l-footer__blocks,
+.finance-slider-form .noUi-handle, .finance-slider-form .noUi-horizontal .noUi-handle,
+.finance-slider-form .noUi-connect,
+.node-used-vehicle.view-mode-full .field-name-field-sash,
+.node-used-vehicle.view-mode-search_result .field-name-field-sash,
+.search-pager li.current a, .search-pager li a:hover,
+.l-node-used-vehicle--full__blocks--finance .button:hover,
+.primary-colour-background,
+.rows .l-node-used-vehicle--compare-vehicle:hover .l-node-used-vehicle--compare-vehicle__more-info a, 
+.rows .l-node-used-vehicle--search-result:hover .l-node-used-vehicle--search-result__more-info a, 
+.rows .l-node-used-vehicle--sold-gallery:hover .l-node-used-vehicle--sold-gallery__more-info a,
+.l-node-used-vehicle--latest-vehicles .field-name-sash, 
+.l-node-used-vehicle--latest-vehicles .field-name-field-sash,
+.node-used-vehicle.view-mode-full .vehicle-ctas .enquiry-button .button,
+.l-node-used-vehicle--full__blocks--icon,
+.node-used-vehicle.view-mode-full .accordion .accordion-item .accordion-title,
+.l-node-used-vehicle--full__finance-wrap,
+.l-search h3,
+.node-used-vehicle.view-mode-full .feature-price {
+  background-color: var(--color-primary);
+}
+.additional-style.additional-style-2 .button,
+.additional-style.additional-style-7 .button,
+.additional-style.additional-style-11 .additional-style-inner h3,
+.additional-style .additional-style-cargurus-bottom .button,
+.used-vehicles-compare .field-results .details-button a,
+.used-vehicles-compare .field-results .remove-button a,
+.l-node-used-vehicle--latest-vehicles .field-name-branch i,
+.node-frontpage .field-name-title--frontpage h1,
+.node-frontpage .read-more-button, 
+.node-frontpage .read-less-button,
+.node-used-vehicle.view-mode-search_result .field-name-branch i,
+.node-used-vehicle.view-mode-full .field-name-branch i,
+.additional-style.additional-style-20 .additional-style-inner .additional-style-20__title h2:after,
+.node-used-vehicle.view-mode-full .field-name-fmg-quoteware-api-payment,
+.primary-colour-text,
+.node-frontpage .field-name-body--frontpage .fr-view .read-more-link,
+.vehicle-makes li a:hover:before,
+.quick-links li a:hover,
+.l-node-used-vehicle--search-result__social .social-share {
+  color: var(--color-primary);
+}
+@media screen and (min-width: 75em) {
+  .top-bar .main-menu > li a:before {
+    color: var(--color-primary);
+  }
+}
+.additional-style.additional-style-8 .additional-style-inner,
+.used-vehicles-compare .field-results .details-button a,
+.block-search-block #used-search-block .form-radios,
+.block-search-block #used-search-block .used-search-block-facets__vehicle-type .form-radios,
+.searchbox .searchbox__field--vehicle-type.searchbox__radios,
+.l-node-frontpage--full__search-logos--title .search-logo-radio,
+.l-footer__makes,
+.l-node-used-vehicle--full__monthly-payment {
+  border-color: var(--color-primary);
+}
+@media screen and (min-width: 48em) {
+  .node-frontpage #home-tabs .tabs-title:after,
+  .l-search__tabs .tabs .tabs-title:after {
+    border-left: 20px solid var(--color-primary);
+  }
+  .l-node-frontpage--full__hero.straight .l-node-frontpage--full__slideshow .slide-caption .button {
+    background-color: var(--color-primary);
+  }
+}
+#quoteFill {
+  fill: var(--color-primary);
+}
+@media screen and (min-width: 75em) {
+  .top-bar .main-menu > li ul.submenu {
+    border-color: var(--color-primary);
+  }
+}
+/* searchbox: selections, ticks, counts and switches */
+.searchbox {
+  --searchbox-accent: var(--color-primary);
+  --searchbox-on-accent: #ffffff;
+}
+
+
+
+/* Text on Primary Colour */
+.additional-style.additional-style-2 h2,
+.additional-style.additional-style-2 p,
+.additional-style.additional-style-7 h2,
+.additional-style.additional-style-7 p,
+.additional-style .additional-style-cargurus-top p, 
+.additional-style .additional-style-cargurus-bottom h3,
+.additional-style .additional-style-cargurus-bottom p,
+.additional-style.additional-style-23 .additional-style-inner .additional-style-reviews .additional-style-review:after,
+.button, button, input[type="submit"],
+.button:hover, button:hover, input[type="submit"]:hover,
+button:disabled, button[disabled], .button:disabled, .button[disabled],
+.l-node-frontpage--full__slideshow .slide-caption h2, 
+.l-node-frontpage--full__slideshow .slide-caption p,
+.block-search-block #used-search-block .form-radios input[type="radio"]:checked + label,
+.l-node-frontpage--full__search-logos--title .search-logo-radio .form-radios input[type="radio"]:checked + label,
+.node-frontpage #home-tabs .tabs-title.is-active a,
+.slick--latest-vehicles-slider-home .slick-prev::before, 
+.slick--latest-vehicles-slider-home .slick-next::before, 
+.slick--similar-vehicles-slider .slick-prev::before, 
+.slick--similar-vehicles-slider .slick-next::before,
+.l-node-used-vehicle--latest-vehicles__monthly-price,
+.l-node-used-vehicle--compare-vehicle__monthly-payment, 
+.l-node-used-vehicle--search-result__monthly-payment,
+.l-node-used-vehicle--sold-gallery__monthly-payment,
+.block-promotional-block:hover .field-name-title,
+.l-search__tabs .tabs .tabs-title.is-active a,
+.layout-options .layout-option.selected i,
+.node-used-vehicle .field-name-field-sash,
+.l-node-used-vehicle--full__enquire a,
+.l-node-used-vehicle--full__enquire a:hover, 
+.l-node-used-vehicle--full__enquire a:focus, 
+.l-node-used-vehicle--full__enquire a:active,
+.l-node-used-vehicle--full__dealer-details,
+.node-used-vehicle.view-mode-full .accordion .accordion-item .accordion-title,
+.node-used-vehicle.view-mode-full .accordion .accordion-item.is-active .accordion-title,
+.l-title h1, .l-title p,
+.l-node-page--full__contact--address,
+.node-used-vehicle.view-mode-full .field-name-field-sash,
+.node-used-vehicle.view-mode-search_result .field-name-field-sash,
+.search-pager li.current a, .search-pager li a:hover,
+.l-node-used-vehicle--full__blocks--finance .button:hover,
+.rows .l-node-used-vehicle--compare-vehicle:hover .l-node-used-vehicle--compare-vehicle__more-info a, 
+.rows .l-node-used-vehicle--search-result:hover .l-node-used-vehicle--search-result__more-info a, 
+.rows .l-node-used-vehicle--sold-gallery:hover .l-node-used-vehicle--sold-gallery__more-info a,
+.l-node-used-vehicle--latest-vehicles .field-name-sash, 
+.l-node-used-vehicle--latest-vehicles .field-name-field-sash,
+.block-search-block #used-search-block .used-search-block-facets__vehicle-type .form-radios input[type="radio"]:checked + label,
+.searchbox .searchbox__field--vehicle-type .searchbox__radio-input:checked + .searchbox__radio-label,
+.node-used-vehicle.view-mode-full .vehicle-ctas .enquiry-button .button,
+.l-search h3,
+.node-used-vehicle.view-mode-full .feature-price {
+  color: var(--color-on-primary);
+}
+/* searchbox: on the homepage, clear all sits over the search button */
+@media screen and (min-width: 48em) {
+  .l-node-frontpage--full__search .searchbox .searchbox__actions .searchbox__clear-all,
+  .l-node-frontpage--full__search .searchbox .searchbox__actions .searchbox__clear-all:disabled {
+    color: #ffffff;
+  }
+}
+.additional-style.additional-style-2 .button,
+.additional-style.additional-style-7 .button,
+.additional-style.additional-style-7 .additional-style-inner .additional-style-review-icon:after,
+.additional-style .additional-style-cargurus-bottom .button {
+  background-color: #ffffff;
+}
+@media screen and (min-width: 48em) {
+  .l-node-frontpage--full__hero.straight .l-node-frontpage--full__slideshow .slide-caption .button {
+    color: #ffffff;
+  }
+}
+
+
+
+/* Secondary Colour */
+#headerHours,
+.l-node-frontpage--full__slideshow .slide-caption .button,
+.l-node-frontpage--full__tabs--wrap,
+.l-node-used-vehicle--latest-vehicles__price,
+.l-node-used-vehicle--compare-vehicle__price, 
+.l-node-used-vehicle--search-result__price,
+.l-node-used-vehicle--sold-gallery__price,
+.l-node-frontpage--full__search-logos--outer,
+.l-search__inner,
+.slick--vehicle-gallery-thumbs .slick-prev:before, 
+.slick--vehicle-gallery-thumbs .slick-next:before,
+.node-used-vehicle.view-mode-full .vehicle-ctas .button,
+.l-node-page--full__contact--location,
+.l-node-page--full__contact--branches,
+.l-node-used-vehicle--full__blocks--finance-inner,
+.l-title__image:after,
+.l-footer__blocks:before,
+.l-node-frontpage--full__rep-example--outer,
+.l-node-used-vehicle--full__finance-wrap:before {
+  background-color: var(--color-secondary);
+}
+@media screen and (min-width: 75em) {
+  .top-bar .main-menu > li ul.submenu {
+    background-color: var(--color-secondary);
+  }
+}
+@media screen and (max-width: 47.9988em) {
+  .l-block-promotional-block--default, 
+  .l-block-promotional-block--sidebar {
+    background-color: var(--color-secondary);
+  }
+}
+
+
+/* Text on Secondary Colour */
+#headerHours h2, #headerHours .close-button,
+.l-node-frontpage--full__slideshow .slide-caption .button,
+.l-node-frontpage--full__search--content p,
+.l-node-frontpage--full__search--content select,
+.l-node-frontpage--full__search--content label,
+.block-search-block #used-search-block select,
+#used-search-block .form-radios label,
+.l-node-used-vehicle--latest-vehicles__price,
+.l-node-used-vehicle--compare-vehicle__price, 
+.l-node-used-vehicle--search-result__price,
+.l-node-used-vehicle--sold-gallery__price,
+.l-node-frontpage--full__search-logos--title h2,
+.l-node-frontpage--full__search-logos--title .search-logo-radio .form-radios label,
+.slick--logo-search .slick-prev:before, .slick--logo-search .slick-next:before, 
+.slick--body-search .slick-prev:before, .slick--body-search .slick-next:before,
+.slick--logo-search .slick-prev:before, .slick--logo-search .slick-next:before, 
+.slick--body-search .slick-prev:before, .slick--body-search .slick-next:before,
+.slick--vehicle-gallery-thumbs .slick-prev:before, 
+.slick--vehicle-gallery-thumbs .slick-next:before,
+.node-used-vehicle.view-mode-full .vehicle-ctas .button,
+.l-node-page--full__contact--branches select,
+.l-node-page--full__contact--branches .tabs-content,
+.node-branch.hours .tabs .tabs-title > a,
+.node-branch.hours .tabs .tabs-title > a:focus, 
+.node-branch.hours .tabs .tabs-title > a[aria-selected='true'],
+.l-node-page--full__contact .node-branch.hours .field-name-opening-hours .day-wrap,
+.l-node-used-vehicle--full__blocks--finance h3, .l-node-used-vehicle--full__blocks--finance p,
+.l-node-frontpage--full__rep-example--outer,
+.finance-search-filters #financeSearchFilters label,
+.finance-search-filters #financeSearchFilters select, 
+.finance-search-filters #financeSearchFilters input[type="number"],
+.l-node-page--full__contact--dropdown label,
+.block-search-block #used-search-block .used-search-block-facets .ulez-compliant label.inline,
+.l-search__inner > .block-searchbox-react .searchbox__title,
+.l-search__inner > .block-searchbox-react .searchbox__summary,
+.searchbox .searchbox__radio .searchbox__radio-label,
+.searchbox .searchbox__dropdown--used .searchbox__dropdown-field-label,
+.searchbox .searchbox__clear-all,
+.searchbox .searchbox__clear-all:disabled {
+  color: var(--color-on-secondary);
+}
+/* searchbox: field text (the dropdown menus keep their own colours) and the ULEZ card */
+.searchbox__dropdown-button,
+.searchbox__toggle {
+  --searchbox-ink: #ffffff;
+  --searchbox-ink-2: #ffffff;
+  --searchbox-muted: color-mix(in srgb, #ffffff 70%, transparent);
+}
+.searchbox__dropdown--open:not(.searchbox__dropdown--used) {
+  --searchbox-field-border: #ffffff;
+  --searchbox-field-hover-border: #ffffff;
+}
+.l-node-page--full__contact--branches select,
+.l-node-page--full__contact .node-branch.hours .field-name-opening-hours .day-wrap {
+  border-color: #ffffff;
+}
+@media screen and (min-width: 75em) {
+  .top-bar .main-menu > li ul.submenu a,
+  .top-bar .main-menu > li ul.submenu a:before {
+    color: #ffffff;
+  }
+}
+
+
+
+/* Tertiary Colour */
+.l-node-frontpage--full__tabs,
+.l-node-frontpage--full__reviews--outer,
+.l-node-frontpage--full__title:before,
+.not-front .l-main .l-breadcrumb,
+.l-search__tabs .tabs,
+.layout-options .layout-option i,
+.l-node-used-vehicle--full__blocks--partex-inner,
+.contact-form, .vehicle-enquiry-form,
+.l-node-page--full__contact--form,
+.block-search-block #used-search-block .used-search-block-expand .button,
+.searchbox .searchbox__advanced-toggle,
+.searchbox .searchbox__advanced-toggle:hover,
+.searchbox .searchbox__advanced-toggle:focus,
+.searchbox .searchbox__advanced-toggle:active,
+.finance-slider-form .noUi-target,
+.l-footer__images--inner:before,
+.l-footer__images:after,
+.l-node-used-vehicle--full__blocks--finance .button,
+.node-used-vehicle.view-mode-full .accordion .accordion-item {
+  background-color: var(--color-tertiary);
+}
+@media screen and (min-width: 48em) {
+  .rows .l-node-used-vehicle--compare-vehicle__more-info a, 
+  .rows .l-node-used-vehicle--search-result__more-info a, 
+  .rows .l-node-used-vehicle--sold-gallery__more-info a {
+    background-color: var(--color-tertiary);
+    color: var(--color-secondary);
+  }
+}
+
+
+/* Text on Tertiary Colour */
+.node-frontpage #home-tabs .tabs-title a,
+.l-node-frontpage--full__reviews--text h2, 
+.l-node-frontpage--full__reviews--text p,
+.breadcrumbs a,
+.breadcrumbs,
+.breadcrumbs li,
+.breadcrumbs li:not(:last-child)::after,
+.l-search__tabs .tabs .tabs-title a,
+.layout-options .layout-option i,
+.l-node-used-vehicle--full__blocks--partex-inner h3,
+.l-node-used-vehicle--full__blocks--partex-inner p,
+.node-used-vehicle.view-mode-full .accordion .accordion-item .accordion-content,
+.contact-form h2, .vehicle-enquiry-form h2,
+.contact-form label, .vehicle-enquiry-form label,
+.block-search-block #used-search-block .used-search-block-expand .button,
+.searchbox .searchbox__advanced-toggle,
+.searchbox .searchbox__advanced-toggle:hover,
+.searchbox .searchbox__advanced-toggle:focus,
+.searchbox .searchbox__advanced-toggle:active,
+.l-node-used-vehicle--full__blocks--finance .button {
+  color: var(--color-secondary);
+}
+
+
+
+@media screen and (min-width: 48em) {
+  .l-node-frontpage--full__promotional-blocks--outer {
+      background-image: linear-gradient(to bottom, var(--color-secondary) 50%, var(--color-tertiary) 50%);
+  }
+}
+
+
+/* Footer Background Colour */
+.l-footer__main,
+.l-footer__makes {
+  background-color: var(--color-footer-bg);
+}
+
+
+/* Footer Text Colour */
+.l-footer__main,
+.l-footer__main a, .l-footer__main p, .l-footer__main h3,
+.l-footer__makes,
+.l-footer__makes a, .l-footer__makes p, .l-footer__makes h3,
+.l-footer__branch select,
+.l-footer .node-branch.hours .tabs .tabs-title > a, 
+.l-footer .node-branch.hours .tabs .tabs-title > a[aria-selected='true'], 
+.l-footer .tabs-content,
+.node-branch.hours .field-name-opening-hours .day-wrap,
+.l-footer .social.footer i,
+.l-footer__branch label {
+  color: var(--color-footer-text);
+}
+.l-footer__branch select,
+.node-branch.hours .field-name-opening-hours .day-wrap {
+  border-color: var(--color-footer-text);
+}

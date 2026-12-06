@@ -44,6 +44,11 @@ export function serveFrontend(app: Express, directory: string, options: Frontend
       const privatePreview = res.locals.privateWebsitePreview === true;
       const previewBorz = privatePreview && res.locals.previewWebsiteTemplate === 'borz' &&
         typeof res.locals.websitePreviewBase === 'string' && typeof res.locals.websitePreviewPath === 'string';
+      if (privatePreview && res.locals.previewWebsiteTemplate === 'prestige-autohaus' &&
+        /^\/(?:stock|(?:cars|s|vehicle)\/[a-z0-9-]+)?\/?$/i.test(res.locals.websitePreviewPath)) {
+        res.set('Cache-Control', 'private, no-store').sendFile(path.join(root, 'brand/prestige/showroom.html'));
+        return;
+      }
       if (privatePreview && !previewBorz) {
         const showcaseName: string | undefined = res.locals.showcaseDealerName;
         const seo = buildPublicPageSeo({ pathname: '/platform', canonicalOrigin: tenant?.canonicalOrigin, demo: true,
