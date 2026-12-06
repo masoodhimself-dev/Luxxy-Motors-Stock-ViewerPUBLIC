@@ -1,4 +1,5 @@
 // Bind the supplied Prestige HTML templates to the stock feed for this preview.
+import { vehicleEquipment } from './equipment.js';
 const assets = '/brand/prestige/';
 const route = location.pathname.replace(/\/$/, '');
 const base = route.match(/^(.*\/(?:template\/prestige-autohaus\/\d+|design\/prestige-autohaus))(?=\/|$)/)?.[1];
@@ -48,7 +49,6 @@ function carValues(c) {
   const make = slug(c.make);
   const spec = c.specifications || {};
   const description = spec.description || c.sourceExtras?.advertDescription || '';
-  const features = Array.isArray(spec.features) ? spec.features.filter(v => typeof v === 'string') : [];
   const fields = [['Engine size', c.engineSize], ['Engine capacity', c.engineCC && number(c.engineCC) + ' cc'], ['Fuel type', c.fuel],
     ['Transmission', c.transmission], ['Body type', c.bodyType], ['Seats', c.seats], ['Doors', c.doors], ['Colour', c.colour]];
   const detailPath = c.sourceExtras?.publicVehicleCode ? '/cars/' + slug(c.make + ' ' + c.model) + '-' + encodeURIComponent(code) : '/vehicle/' + encodeURIComponent(c.id);
@@ -62,7 +62,6 @@ function carValues(c) {
     car_img: pics[0] || assets + 'img/site/placeholder.svg', make_logo: logos.has(make) ? assets + 'photo/' + make + '-dark.png' : make ? '/brand/car-makes/'+make+'.svg' : '' };
   return { ...Object.fromEntries(Object.entries(vals).map(([k,v]) => [k, esc(v ?? '—')])),
     summary: description.split(/\n+/).filter(Boolean).map(line => '<p>' + esc(line) + '</p>').join(''),
-    'list:features': features.map(f => '<li>' + esc(f) + '</li>').join('') || '<li>Ask the dealership for the full equipment list.</li>',
     'list:technical': '<li><h3>Vehicle specification</h3>' + fields.filter(([,v]) => v != null && v !== '').map(([k,v]) => '<div class="spec"><div class="label-inline">' + k + ':</div><div class="field-value">' + esc(v) + '</div></div>').join('') + '</li>' };
 }
 async function render() {
@@ -94,8 +93,11 @@ async function render() {
   days.forEach((day,i) => {ctx['hours_'+(i+1)] = esc(settings.hours?.find(h=>h.days === day)?.times || 'Contact us');});
   ctx['partial:nav'] = part('nav',ctx);
   const page = car ? 'vehicle' : path === '/stock' ? 'used-cars' : 'index';
+  let equipment;
   if (car) {
     Object.assign(ctx, carValues(car));
+    equipment = vehicleEquipment(car);
+    ctx['list:features'] = equipment.items.map(item => '<li>' + esc(item) + '</li>').join('');
     for (const [key, file] of [['gallery','gallery-slide'], ['thumbs','gallery-thumb']]) {
       ctx['list:'+key] = pictures(car).map(img=>part(file,{photo:esc(img),title_full:ctx.title_full})).join('');
     }
@@ -124,6 +126,17 @@ async function render() {
   });
   if (!ctx.make_logo) fragment.content.querySelector('img[alt][src=""]')?.remove();
   if (!settings.social?.instagram) fragment.content.querySelectorAll('a.ga-footer').forEach(a=>a.remove());
+  const equipmentList = fragment.content.querySelector('#features .vehicle-features');
+  if (equipmentList && !equipment.items.length) {
+    const message = document.createElement('p');
+    message.textContent = 'An equipment list has not been supplied for this vehicle.';
+    equipmentList.replaceWith(message);
+  } else if (equipmentList && equipment.recordedAt) {
+    const note = document.createElement('p');
+    const date = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'Europe/London' });
+    note.textContent = 'Includes equipment listed in the dealer’s advert checked on ' + date.format(new Date(equipment.recordedAt)) + '.';
+    equipmentList.after(note);
+  }
   const results = fragment.content.querySelector('#searchResults');
   if (page === 'used-cars' && state.compare) {
     let ids = [];

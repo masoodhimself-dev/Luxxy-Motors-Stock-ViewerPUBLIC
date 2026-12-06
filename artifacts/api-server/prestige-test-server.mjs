@@ -1,6 +1,7 @@
 // Standalone test showroom. Its only upstream is MultiChoice's public website.
 import express from 'express';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const publicRoot = fileURLToPath(new URL('../luxxy-motors/dist/prestige-test/public/', import.meta.url));
@@ -8,6 +9,25 @@ const indexFile = publicRoot + 'preview/prestige-showroom.html';
 if (!existsSync(indexFile)) throw new Error('Build the Prestige test storefront before starting it.');
 const upstream = 'https://multichoicemotors.co.uk';
 const showroom = '/platform/preview/multi-choice-motors/template/prestige-autohaus/0';
+
+// Supplement only this dealer's test vehicle detail. The official feed remains
+// authoritative for inventory, and a description edit invalidates its reviewed excerpts.
+const equipmentRecords = JSON.parse(readFileSync(new URL('./prestige-test-equipment.json', import.meta.url), 'utf8'));
+function addTestEquipment(car) {
+  const record = equipmentRecords[car.advertId];
+  const extras = car.sourceExtras;
+  if (!record || extras?.officialCazooVehicleId !== car.advertId || extras.publicVehicleCode !== record.vehicleCode ||
+      car.make !== record.make || car.model !== record.model || car.year !== record.year) return;
+  const text = car.specifications?.description ?? extras.advertDescription;
+  const matchesDescription = record.description && typeof text === 'string' &&
+    createHash('sha256').update(text).digest('hex') === record.description.sha256;
+  if (record.advert || matchesDescription) {
+    extras.prestigeTestEquipment = {
+      ...(record.advert && { advert: record.advert }),
+      ...(matchesDescription && { sellerDescriptionItems: record.description.items }),
+    };
+  }
+}
 
 const app = express();
 app.disable('x-powered-by');
@@ -68,6 +88,7 @@ app.use(showroom + '/api', async (req, res) => {
       return;
     }
     const data = await response.json();
+    if (vehicle.test(path)) addTestEquipment(data);
     if (path === '/dealer-settings') data.presentation = { ...data.presentation, websiteTemplate: 'prestige-autohaus' };
     res.json(data);
   } catch {
