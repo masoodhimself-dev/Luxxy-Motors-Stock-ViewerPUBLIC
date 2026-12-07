@@ -136,9 +136,6 @@
         ? 'Mon–Sat ' + commonHours + ' · Sun ' + dayHours.get('Sunday')
         : 'See opening hours on the contact page';
     }
-    for (const count of all('[data-borz-days-open]')) {
-      count.textContent = hours.length === 7 ? String(hours.filter(([, time]) => !/closed|by appointment/i.test(time)).length) : '–';
-    }
   }
 
   const status = document.querySelector('[data-borz-status]');
