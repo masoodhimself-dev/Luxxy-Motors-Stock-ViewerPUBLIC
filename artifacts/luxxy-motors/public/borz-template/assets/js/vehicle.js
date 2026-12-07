@@ -1,6 +1,6 @@
 /* Vehicle detail using the selected dealership’s public vehicle endpoint. */
 window.BORZ_READY.then(function ({ vehicle, settings, publicFeatures }) {
-  const { STOCK, card, price, html, title, route, I, updateCounts, gbp, monthlyPayment, keepTabInside } = window.SITE;
+  const { STOCK, card, price, html, title, route, I, updateCounts, vehicleHref, keepTabInside } = window.SITE;
   const $ = (selector) => document.querySelector(selector);
   if (!vehicle) {
     const main = $('main') || $('[data-gallery]')?.closest('section');
@@ -26,14 +26,43 @@ window.BORZ_READY.then(function ({ vehicle, settings, publicFeatures }) {
   set('title', name);
   set('deriv', v.deriv);
   set('price', price(v));
-  data('monthly')?.closest('span')?.remove();
-  if (v.price > 0 && v.currency === 'GBP' && !/poa|price on application|no price/i.test(v.priceType)) {
-    set('price2', price(v));
-    set('dep', gbp(v.price / 10));
-    set('monthly2', gbp(monthlyPayment(v.price - v.price / 10, 48, 12.9)));
-  } else {
-    $('.mini-calc')?.remove();
+  // Reuse only positive facts supplied for this particular vehicle. Keep anything
+  // ambiguous in the full description with its original context.
+  const uncertain = /\b(no|not|without|missing|needs?|requires?|faulty|fault|broken|intermittent|optional|unconfirmed|unverified|unknown|unavailable|inoperative|if fitted|doesn['’]?t|isn['’]?t|previously|advertised in error)\b/i;
+  const clauses = v.description.split(/[.!?\n]+/).filter(sentence => !uncertain.test(sentence))
+    .flatMap(sentence => sentence.split(/[,;]|\s+and\s+/i))
+    .map(clause => clause.trim().replace(/^.*?\b(?:comes with|equipped with|fitted with)\s+/i, ''));
+  const evidence = [v.serviceHistory, ...v.features, ...clauses].filter(value => value && !uncertain.test(value));
+  const highlights = new Set();
+  const months = 'January|February|March|April|May|June|July|August|September|October|November|December';
+  const mot = new RegExp('\\bMOT (?:until |expires? |expiry |valid until )?((?:' + months + ') 20\\d{2})$', 'i');
+  for (const item of evidence) {
+    const date = item.match(mot)?.[1];
+    if (date) {
+      const expiry = new Date('1 ' + date + ' 12:00:00 UTC');
+      expiry.setUTCMonth(expiry.getUTCMonth() + 1, 1);
+      if (expiry > new Date()) { highlights.add('MOT until ' + date); break; }
+    }
   }
+  const service = evidence.find(value => /^(?:full|partial|part|main dealer|manufacturer) service history(?: \([^()]+\))?$/i.test(value));
+  if (service) highlights.add(service.charAt(0).toUpperCase() + service.slice(1));
+  const keys = evidence.find(value => /^(?:[1-3]|one|two|three) (?:remote )?keys?$/i.test(value));
+  if (keys) highlights.add(keys.charAt(0).toUpperCase() + keys.slice(1));
+  const usefulEquipment = /^(?:(?:front (?:and|&) rear |front |rear )?parking sensors?|(?:rear.view|reversing|360.degree) camera|heated (?:leather |front )?seats?|panoramic (?:glass )?roof|apple carplay|android auto|adaptive cruise control)$/i;
+  for (const item of evidence.filter(value => usefulEquipment.test(value))) {
+    highlights.add(item.charAt(0).toUpperCase() + item.slice(1));
+  }
+  if (v.owners > 0) highlights.add(v.owners + (v.owners === 1 ? ' owner' : ' owners'));
+  if (v.seats > 0) highlights.add(v.seats + ' seats');
+  if (v.doors > 0) highlights.add(v.doors + ' doors');
+  if (v.engine) highlights.add(v.engine + ' engine');
+  const list = data('highlights');
+  for (const fact of [...highlights].slice(0, 4)) {
+    const item = document.createElement('li');
+    item.textContent = fact;
+    list.append(item);
+  }
+  list.hidden = !list.childElementCount;
 
   const facts = [[I.cal, v.year], [I.gauge, mileage], [I.fuel, v.fuel], [I.gear, v.gear]];
   setMarkup('quick', facts.filter(([, value]) => value !== null && value !== '').map(([icon, value]) => `<li>${icon}${html(value)}</li>`).join(''));
@@ -63,15 +92,32 @@ window.BORZ_READY.then(function ({ vehicle, settings, publicFeatures }) {
   const canEnquire = readOnly || features.publicEnquiries === true;
   const canExchange = canEnquire && (readOnly || features.partExchange === true) && settings?.partExchange?.enabled !== false;
   const enquiryHref = type => route((readOnly ? '/contact?' : '/enquire?') + new URLSearchParams({ type, vehicleId: v.id }).toString());
-  document.querySelectorAll('.vd-panel [data-borz-enquiry]').forEach(anchor => {
+  document.querySelectorAll('[data-borz-enquiry]').forEach(anchor => {
     const type = anchor.dataset.borzEnquiry;
     if (type === 'viewing' && (v.tag === 'Reserved' || settings?.testDriveBooking?.enabled === false || !canEnquire)) {
-      anchor.remove();
+      if (anchor.closest('.vd-mobile-bar')) {
+        anchor.textContent = canEnquire ? 'Ask about availability' : 'Contact us';
+        anchor.href = canEnquire ? enquiryHref('general') : route('/contact');
+        anchor.hidden = false;
+      } else anchor.remove();
     } else {
+      anchor.hidden = false;
       if (type === 'general' && v.tag === 'Reserved') anchor.textContent = 'Ask about availability';
       anchor.href = canEnquire ? enquiryHref(type) : route('/contact');
     }
   });
+  if (!readOnly) {
+    const listing = new URL(vehicleHref(v), window.BORZ_CONFIG.canonicalOrigin || location.origin);
+    const advertisedPrice = price(v);
+    const subject = advertisedPrice === 'Ask for price' ? name : advertisedPrice + ' ' + name;
+    const message = 'Hi, is the ' + subject + ' still available?\n' + listing.href;
+    for (const link of document.querySelectorAll('[data-borz-href="whatsapp"][href]')) {
+      const chat = new URL(link.href);
+      if (chat.origin !== 'https://wa.me') continue;
+      chat.searchParams.set('text', message);
+      link.href = chat.href;
+    }
+  }
   const plateForm = $('.vd-body form.plate-form');
   if (plateForm) {
     if (!canExchange) {

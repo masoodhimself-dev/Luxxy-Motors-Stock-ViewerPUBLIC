@@ -31,11 +31,6 @@ window.BORZ_READY.then(function (data) {
     return route('/cars/' + slug + '-' + v.publicCode);
   }
   const stockHref = make => route('/stock?' + new URLSearchParams({ make }).toString());
-  const monthlyPayment = (amount, term, apr) => {
-    if (amount <= 0) return 0;
-    const rate = (1 + apr / 100) ** (1 / 12) - 1;
-    return rate ? amount * rate / (1 - (1 + rate) ** -term) : amount / term;
-  };
   // Lucide icons (lucide.dev, ISC), the same set the original site uses via lucide-react
   const svg = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
   const I = {
@@ -115,7 +110,7 @@ window.BORZ_READY.then(function (data) {
       (event.shiftKey ? last : first)?.focus();
     }
   }
-  window.SITE = { STOCK, gbp, card, store, toggle, updateCounts, I, html, price, title, vehicleHref, route, monthlyPayment, keepTabInside };
+  window.SITE = { STOCK, gbp, card, store, toggle, updateCounts, I, html, price, title, vehicleHref, route, keepTabInside };
 
   document.addEventListener('click', e => {
     const s = e.target.closest('[data-save-id]'), c = e.target.closest('[data-cmp-id]');

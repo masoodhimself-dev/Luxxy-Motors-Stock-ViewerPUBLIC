@@ -10,7 +10,6 @@ const pageFiles = new Map([
   ['/categories', 'categories.html'],
   ['/compare', 'compare.html'],
   ['/saved', 'wishlist.html'],
-  ['/finance', 'finance.html'],
   ['/sell-your-car', 'sell-your-car.html'],
   ['/sourcing', 'sourcing.html'],
   ['/about', 'about.html'],

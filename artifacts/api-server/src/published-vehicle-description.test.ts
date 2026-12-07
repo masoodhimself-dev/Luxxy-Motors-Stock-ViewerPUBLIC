@@ -39,3 +39,14 @@ test("previous published body stays readable and disclosure wording is not repea
   const body = "Category N. Scratch on rear bumper.";
   assert.equal(publishedDescription(body, car), body);
 });
+
+test('public adverts omit finance offers and retain condition and provenance', async () => {
+  const { publicVehicleCopy } = await import('./lib/published-vehicle-description');
+  const description = 'Dent on door. Finance and nationwide delivery service is available. Finance outstanding.';
+  const fields = { description, advertDescription: description, features: ['Car finance available', 'Parking sensors'] };
+  const copy = publicVehicleCopy(fields);
+  assert.equal(copy?.description, 'Dent on door. Nationwide delivery service is available. Finance outstanding.');
+  assert.equal(copy?.advertDescription, copy?.description);
+  assert.deepEqual(copy?.features, ['Parking sensors']);
+  assert.equal(fields.description, description);
+});

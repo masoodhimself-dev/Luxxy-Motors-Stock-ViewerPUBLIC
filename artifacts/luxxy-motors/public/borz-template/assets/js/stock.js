@@ -22,7 +22,7 @@
     if (hiddenStatuses.has(status)) return null;
     const extras = car.sourceExtras || {};
     const specs = car.specifications || {};
-    const features = [extras.features, extras.equipment, specs.features, specs.equipment]
+    const features = [car.features, extras.features, extras.featureList, extras.equipment, specs.features, specs.equipment]
       .filter(Array.isArray).flat().map(text).filter(Boolean);
     const images = [...new Set([car.heroImage, ...(Array.isArray(car.images) ? car.images : [])].map(safePhoto).filter(Boolean))];
     const registration = text(car.registration || car.plate || car.vrm).toUpperCase();
@@ -52,6 +52,7 @@
       writeOffCategory: text(car.writeOffCategory),
       description: text(car.description || specs.description || extras.description || extras.advertDescription || extras.dealerDescription),
       features: [...new Set(features)],
+      serviceHistory: text(specs.serviceHistory || extras.serviceHistory),
       listedAt: text(car.listedAt),
       publicCode: /^[a-z0-9]{8}$/.test(extras.publicVehicleCode) ? extras.publicVehicleCode : '',
     };

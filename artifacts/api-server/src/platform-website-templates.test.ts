@@ -44,7 +44,7 @@ test('per-dealer template previews and publications are private, scoped and revi
   await writeFile(join(directory, 'index.html'), '<html><head><title>Website</title></head><body><div id="root"></div></body></html>');
   await mkdir(join(directory, 'borz-template', 'assets', 'css'), { recursive: true });
   const borzShell = '<html><head><title>Borz shell</title><link rel="stylesheet" href="assets/css/styles.css"></head><body><div data-borz-fixture></div><a href="used-cars.html?make=Lexus#results">Stock</a><a href="contact.html">Enquire</a></body></html>';
-  for (const name of ['index', 'used-cars', 'vehicle', 'finance', 'contact']) {
+  for (const name of ['index', 'used-cars', 'vehicle', 'contact']) {
     await writeFile(join(directory, 'borz-template', name + '.html'), borzShell);
   }
   await writeFile(join(directory, 'borz-template', 'sell-your-car.html'), '<html><head></head><body><main><h1>Sell your car</h1><div data-borz-valuation></div></main></body></html>');
@@ -206,7 +206,7 @@ test('per-dealer template previews and publications are private, scoped and revi
       assert.ok(markup.includes(`href="${base}/stock?make=Lexus#results"`));
       assert.ok(markup.includes('href="/borz-template/assets/css/styles.css"'));
       assert.ok(markup.includes('"readOnly":true'));
-      assert.equal((await request(base + '/finance')).status, 200);
+      assert.equal((await request(base + '/finance')).status, 404);
       assert.equal((await request(base + '/api/enquiries', { method: 'POST', body: {} })).status, 405);
       assert.equal((await request(base + '/stock', { user: '' })).status, 403);
       assert.deepEqual(GetStockResponse.parse(await (await request(base + '/api/stock')).json()).cars.map(car => car.id), [carIds[0]]);

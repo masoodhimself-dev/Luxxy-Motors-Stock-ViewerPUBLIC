@@ -161,3 +161,31 @@ export function publishedDescription(
     .filter(Boolean)
     .join("\n\n");
 }
+
+// Only remove advertising language. A check such as "finance outstanding" is
+// a vehicle-history disclosure and must remain visible in the published advert.
+export function withoutFinanceOffers(value: string): string {
+  if (!/financ|\b(?:APR|PCP|HP)\b|monthly payments/i.test(value)) return value;
+  return value
+    .replace(/\bfinance\s+(?:and|&)\s+(nationwide delivery|part[ -]exchange)\b/gi,
+      (_, service: string) => service.charAt(0).toUpperCase() + service.slice(1))
+    .replace(/\b(?:(?:low[- ]rate|competitive|flexible|affordable|car)\s+)?financ(?:e|ing)\s+(?:(?:options|deals|packages)\s+)?(?:is\s+|are\s+)?(?:available|offered|arranged)(?:\s+(?:here|on request|subject to status))?\b[.!]?/gi, '')
+    .replace(/\b(?:we offer|we arrange|apply for|ask (?:us )?about)\s+(?:(?:car|competitive|flexible)\s+)?financ(?:e|ing)(?:\s+(?:options|deals|packages))?\b[.!]?/gi, '')
+    .replace(/\b(?:representative|example)\s+(?:APR\s*[: ]?\s*\d+(?:\.\d+)?%|\d+(?:\.\d+)?%\s+APR)\s*[.!]?/gi, '')
+    .replace(/\b(?:PCP|HP|finance)\s+(?:from\s+)?£[\d,.]+\s*(?:per\s+month|\/mo(?:nth)?|a month)\b[.!]?/gi, '')
+    .replace(/[ \t]{2,}/g, ' ').trim();
+}
+
+export function publicVehicleCopy(fields: unknown): Record<string, unknown> | null {
+  if (!fields || typeof fields !== 'object' || Array.isArray(fields)) return null;
+  const copy = { ...fields } as Record<string, unknown>;
+  for (const key of ['description', 'advertDescription', 'dealerDescription', 'vehicleDescriptionBody',
+    'originalAdvertDescriptions', 'vehicleDescriptionDisclosures', 'features', 'featureList', 'equipment']) {
+    const value = copy[key];
+    if (typeof value === 'string') copy[key] = withoutFinanceOffers(value);
+    else if (Array.isArray(value)) {
+      copy[key] = value.map(item => typeof item === 'string' ? withoutFinanceOffers(item) : item).filter(item => item !== '');
+    }
+  }
+  return copy;
+}
