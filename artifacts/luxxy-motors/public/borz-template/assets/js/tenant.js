@@ -150,8 +150,12 @@
       }
       const header = document.querySelector('.nav-call');
       if (header && profile.phone) {
-        header.textContent = profile.phone;
-        header.href = profile.base + '/contact';
+        const phone = document.createElement('a');
+        phone.className = 'showcase-header-phone';
+        phone.textContent = profile.phone;
+        phone.href = profile.base + '/contact';
+        document.querySelector('[data-header]')?.prepend(phone);
+        header.href = phone.href;
         header.hidden = false;
       }
       if (profile.reviews) {

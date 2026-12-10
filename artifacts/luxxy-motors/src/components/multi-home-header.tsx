@@ -83,7 +83,8 @@ export const MultiHomeHeader = forwardRef<
     setServicesOpen(false);
   }
   return (
-    <header ref={ref} data-site-header className="multi-home-header">
+    <header ref={ref} data-site-header className="multi-home-header" data-showcase-phone={business?.phone ? true : undefined}>
+      {business?.phone && <div className="showcase-header-phone"><a href={business.base+'/contact'}>{business.phone}</a></div>}
       <div className="multi-home-header__inner">
         <LogoLink
           href={isHomepage ? "#top" : "/"}
@@ -158,13 +159,13 @@ export const MultiHomeHeader = forwardRef<
           <a href={sectionHref("about")} onClick={close}>
             About us
           </a>
-          {sections.reviews && (
-            <a href={sectionHref("reviews")} onClick={close}>
+          {(business ? business.reviews : sections.reviews) && (
+            <a href={business ? business.base + "/reviews" : sectionHref("reviews")} onClick={close}>
               Reviews
             </a>
           )}
           <ContactLink
-            href={isHomepage ? "#contact" : contactHref}
+            href={business ? business.base + "/contact" : isHomepage ? "#contact" : contactHref}
             onClick={close}
           >
             Contact us
@@ -181,7 +182,6 @@ export const MultiHomeHeader = forwardRef<
             {abaza ? <AbazaSymbol name="heart" /> : <Heart aria-hidden="true" />}
             {savedCount > 0 && <span aria-hidden="true">{savedCount}</span>}
           </Link>
-          {business?.reviews && <a className="multi-home-header__link" href={business.base+'/reviews'}>Reviews</a>}
           {business?.phone && !phoneHref && <a href={business.base+'/contact'}>{business.phone}</a>}
           {phoneHref && (
             <a
@@ -230,13 +230,13 @@ export const MultiHomeHeader = forwardRef<
                     Delivery
                   </a>
                 )}
-                {sections.reviews && (
-                  <a href={sectionHref("reviews")} onClick={close}>
+                {(business ? business.reviews : sections.reviews) && (
+                  <a href={business ? business.base + "/reviews" : sectionHref("reviews")} onClick={close}>
                     Reviews
                   </a>
                 )}
                 <ContactLink
-                  href={isHomepage ? "#contact" : contactHref}
+                  href={business ? business.base + "/contact" : isHomepage ? "#contact" : contactHref}
                   onClick={close}
                 >
                   Contact us

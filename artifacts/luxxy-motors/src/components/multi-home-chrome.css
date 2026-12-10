@@ -415,3 +415,12 @@
   background: var(--mh-primary);
   color: white;
 }
+
+/* The unlisted showroom must display a number even when its design uses a phone icon. */
+.showcase-header-phone { display:none; }
+.website-template--abaza .showcase-header-phone { display:block; }
+.showcase-header-phone a { display:block; padding:5px 20px; text-align:right; background:#17202a; color:white; font:600 14px/1.4 system-ui,sans-serif; text-decoration:none; }
+@media (max-width:1099px) {
+  header[data-showcase-phone] .showcase-header-phone { display:block; }
+  header[data-showcase-phone] { height:auto; }
+}
