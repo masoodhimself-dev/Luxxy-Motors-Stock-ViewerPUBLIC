@@ -1,3 +1,4 @@
+import { showcaseBusiness } from './showcase-visit';
 import { AbazaSymbol } from '@/components/website-templates/abaza-assets';
 import { forwardRef, useEffect, useState, type MouseEvent } from "react";
 import { Link } from "wouter";
@@ -52,6 +53,7 @@ export const MultiHomeHeader = forwardRef<
   const sections = multiChoiceHomeSections(settings),
     phoneHref = getPhoneHref(settings),
     phone = formatPhoneDisplay(settings.contact.phone ?? "");
+  const business = showcaseBusiness();
   const abaza = settings.presentation?.websiteTemplate === "abaza";
   const brierfield = settings.presentation?.websiteTemplate === "brierfield";
   const canBook = Boolean(settings.testDriveBooking?.enabled);
@@ -179,6 +181,8 @@ export const MultiHomeHeader = forwardRef<
             {abaza ? <AbazaSymbol name="heart" /> : <Heart aria-hidden="true" />}
             {savedCount > 0 && <span aria-hidden="true">{savedCount}</span>}
           </Link>
+          {business?.reviews && <a className="multi-home-header__link" href={business.base+'/reviews'}>Reviews</a>}
+          {business?.phone && !phoneHref && <a href={business.base+'/contact'}>{business.phone}</a>}
           {phoneHref && (
             <a
               href={phoneHref}

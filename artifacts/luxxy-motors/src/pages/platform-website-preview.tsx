@@ -1,3 +1,4 @@
+import { showcaseBusiness } from '@/components/showcase-visit';
 import { lazy, Suspense, useState, type MouseEvent } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ArrowLeft } from 'lucide-react';
@@ -41,6 +42,14 @@ function PreviewWebsite({ base, showcaseChooser }: PreviewWebsiteProps) {
     const target = event.target instanceof Element ? event.target.closest('a[href]') : null;
     if (!target) return;
     const href = target.getAttribute('href') ?? '';
+    const business = showcaseBusiness();
+    const path = href.startsWith(base+'/') ? href.slice(base.length) : href;
+    if (business && (/^\/(contact|enquire|reviews)(?:[/?#]|$)/.test(path) || /^(tel:|mailto:|whatsapp:)/i.test(href))) {
+      event.preventDefault();
+      event.stopPropagation();
+      window.location.assign(business.base + (path.startsWith('/reviews') ? '/reviews' : '/contact'));
+      return;
+    }
     if (/^(?:tel:|mailto:|whatsapp:|https:\/\/(?:api\.whatsapp\.com|wa\.me)\/)/i.test(href)) {
       event.preventDefault();
       setLocation('/enquire');

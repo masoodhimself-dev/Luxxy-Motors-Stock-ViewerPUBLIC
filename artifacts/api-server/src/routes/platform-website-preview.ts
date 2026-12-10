@@ -12,6 +12,8 @@ import { withWebsiteTemplate } from '../lib/website-template-settings';
 import { borzPage } from '../lib/borz-frontend';
 import { demoShowcaseTarget, readDemoShowcaseToken } from '../lib/demo-showcase';
 
+import { showcaseProfile, showcaseBusinessPage, publicProfileSummary, type ShowcaseProfile } from '../lib/showcase-profile';
+
 const router = Router({ mergeParams: true });
 const websiteRouter = Router();
 const websitePages = /^(?:\/|\/(?:stock|contact|warranty|saved|enquire)\/?|\/(?:vehicle|cars|s)\/[a-z0-9-]+\/?)$/i;
@@ -102,7 +104,14 @@ websiteRouter.use('/api', async (req, res, next) => {
       return;
     }
     res.set({ 'x-settings-revision': String(snapshot.revision), ETag: `"${snapshot.revision}"` });
-    res.json(GetDealerSettingsResponse.parse(withWebsiteTemplate(snapshot.config, res.locals.previewWebsiteTemplate)));
+    const config = withWebsiteTemplate(snapshot.config, res.locals.previewWebsiteTemplate);
+    const profile = res.locals.showcaseProfile as ShowcaseProfile | undefined;
+    if (profile) {
+      config.contact = { ...(config.contact as object), phone:profile.phone };
+      config.address = { ...(config.address as object), street:profile.townOnly ? '' : profile.address, city:profile.townOnly ? profile.address : '', region:'', postcode:'', mapsUrl:'' };
+      config.hours = [{days:'Opening hours', times:profile.hours}];
+    }
+    res.json(GetDealerSettingsResponse.parse(config));
     return;
   }
   if (req.path === '/demo-logo' && res.locals.previewDemo === true) {
@@ -193,6 +202,10 @@ sharedWebsiteRouter.use(async (req, res, next) => {
   }
   res.locals.showcaseTemplates = link.templates;
   res.locals.showcaseDealerName = demo.name;
+  if (demo.profile) {
+    const parsed = showcaseProfile.safeParse(demo.profile);
+    if (parsed.success) res.locals.showcaseProfile = parsed.data;
+  }
   res.locals.previewDemo = true;
   runWithTenant({
     dealerId: demo.dealerId, canonicalOrigin: demo.canonicalOrigin,
@@ -221,6 +234,20 @@ sharedWebsiteRouter.use('/design/:templateId', (req, res, next) => {
   if (!isWebsiteTemplateId(candidate) || !ids.includes(candidate)) {
     unavailableShowcase(req, res);
     return;
+  }
+  const profile = res.locals.showcaseProfile as ShowcaseProfile | undefined;
+  if (profile) {
+    const path = req.path.replace(/\/$/, '') || '/';
+    const base = req.baseUrl;
+    const chooser = base.slice(0, base.lastIndexOf('/design/'));
+    if (profile.homepageOnly && path !== '/' && !path.startsWith('/api/')) { unavailableShowcase(req,res); return; }
+    if (path === '/reviews' && profile.rating === null) { unavailableShowcase(req,res); return; }
+    if ((profile.homepageOnly && path === '/') || path === '/reviews' || path === '/contact' || path === '/enquire') {
+      res.type('html').send(showcaseBusinessPage(profile, res.locals.showcaseDealerName, candidate, base,
+        path === '/reviews' ? 'reviews' : path === '/' ? 'home' : 'contact', chooser));
+      return;
+    }
+    res.locals.showcaseBusinessSummary = publicProfileSummary(profile,base);
   }
   res.locals.previewWebsiteTemplate = candidate;
   res.locals.privateWebsitePreview = true;

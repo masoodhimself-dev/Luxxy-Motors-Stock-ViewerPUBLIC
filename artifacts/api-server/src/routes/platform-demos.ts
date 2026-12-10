@@ -6,7 +6,29 @@ import { eq } from 'drizzle-orm';
 import { demoProvisioning } from '../lib/demo-policy';
 import { validatedDemoInput,insertDemo,DemoSetupError } from '../lib/demo-creation';
 import { demoStockCollectorConfig } from '../lib/demo-stock-collector';
+import { showcaseProfileBatch } from '../lib/showcase-profile';
 const router=Router();
+router.post('/demos/showcase-profiles', async (req, res) => {
+  const parsed = showcaseProfileBatch.safeParse(req.body);
+  if (!parsed.success) { res.status(422).json({error:'Invalid dealer profile file.'}); return; }
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    for (const {dealerId, retailerId, profile} of [...parsed.data].sort((a,b)=>a.dealerId.localeCompare(b.dealerId))) {
+      const match = await client.query(`SELECT 1 FROM dealer_demos m JOIN dealerships d ON d.id=m.dealer_id
+        WHERE m.dealer_id=$1 AND d.retailer_id=$2 AND d.status='draft' AND d.stock_platform='autotrader'
+        AND m.converted_at IS NULL AND m.expires_at>now() FOR UPDATE OF d,m`, [dealerId, retailerId]);
+      if (!match.rowCount) {
+        await client.query('ROLLBACK'); res.status(409).json({error:'Private demo or retailer mismatch: '+dealerId}); return;
+      }
+      await client.query(`UPDATE dealer_demos SET business_details=jsonb_set(coalesce(business_details,'{}'::jsonb),'{showcaseProfile}',$2::jsonb,true)
+        WHERE dealer_id=$1`, [dealerId, JSON.stringify(profile)]);
+    }
+    await client.query('COMMIT');
+    res.json({updated:parsed.data.length});
+  } catch (error) { await client.query('ROLLBACK'); throw error; }
+  finally { client.release(); }
+});
 // Mounted ONLY behind platform-dealers' host, administrator and origin checks.
 router.get('/demo-config', (_req,res) => {
   const p=demoProvisioning();res.json({...p,emailReady:p.emailReady && Boolean(p.emailDomain), configured:Boolean(p.domain && p.domainsReady), linkImportReady:Boolean(demoStockCollectorConfig()), note:'Wildcard DNS/TLS and Clerk domain support must be configured once. Creating a demo does not start Grok or verify Resend.'});

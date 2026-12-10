@@ -149,6 +149,23 @@ export function PlatformDemos({ dealerId, onCreated, onOpenStock }: { dealerId?:
    </>}
    <div className="platform-demo-actions"><article><h3>Extend demo</h3><p>Keep this demonstration available for another 14 days.</p><Button variant="outline" disabled={busy || confirmation !== dealerId} onClick={() => void action('extend')}>Extend for 14 days</Button></article></div>
   </> : <>
+   <details className="platform-demo-manual"><summary>Update private showcase profiles</summary>
+    <form onSubmit={async event => {
+      event.preventDefault();
+      const input = event.currentTarget.elements.namedItem('profiles') as HTMLInputElement;
+      const file = input.files?.[0];
+      if (!file || busy) return;
+      setBusy(true); setError(''); setNotice('');
+      try {
+        const {updated} = await api<{updated:number}>('/demos/showcase-profiles', JSON.parse(await file.text()));
+        setNotice('Updated '+updated+' private showcase profiles.'); input.value='';
+      } catch (cause) {setError(cause instanceof Error ? cause.message : 'Could not update profiles.');}
+      finally {setBusy(false);}
+    }}>
+      <label>Private dealer profile file<Input name="profiles" type="file" accept=".json,application/json" required disabled={busy}/></label>
+      <Button type="submit" disabled={busy}>Update showcase profiles</Button>
+    </form>
+   </details>
    <PlatformDemoFromLink autoTraderReady={Boolean(provision?.linkImportReady)} busy={busy} onBusyChange={setBusy} onManage={onCreated}/>
    <details className="platform-demo-manual">
    <summary>Set up manually and upload stock JSON</summary>

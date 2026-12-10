@@ -1,7 +1,7 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { db, dealerDemosTable, dealerSettingsTable, dealershipsTable } from '@workspace/db';
 import { isWebsiteTemplateId, type WebsiteTemplateId } from '@workspace/vehicle-meta/website-templates';
-import { and, eq, inArray, isNull } from 'drizzle-orm';
+import { and, eq, inArray, isNull, sql } from 'drizzle-orm';
 import { z } from 'zod/v4';
 import { normaliseTenantHost } from './tenant-context';
 
@@ -60,6 +60,7 @@ export async function demoShowcaseTarget(dealerId: string) {
     retailerId: dealershipsTable.retailerId,
     sourceUrl: dealershipsTable.sourceUrl,
     expiresAt: dealerDemosTable.expiresAt,
+    profile: sql<unknown>`${dealerDemosTable.businessDetails}->'showcaseProfile'`,
   }).from(dealershipsTable)
     .innerJoin(dealerDemosTable, and(eq(dealerDemosTable.dealerId, dealershipsTable.id), isNull(dealerDemosTable.convertedAt)))
     .innerJoin(dealerSettingsTable, eq(dealerSettingsTable.dealerId, dealershipsTable.id))

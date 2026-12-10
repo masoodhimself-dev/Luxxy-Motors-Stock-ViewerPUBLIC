@@ -6,7 +6,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { currentTenant, currentDealerId, type TenantContext } from './tenant-context';
 import { borzDirectoryAccess, borzPage, renderBorzPage, renderBorzWorkflow, isBorzWorkflowPath } from './borz-frontend';
 import { publishedWebsiteTemplate } from './website-template-settings';
-import { buildPublicPageSeo, renderPublicPageSeo, publicSeoOrigin, type PublicSeoVehicle } from './public-page-seo';
+import { serialisePublicJsonLd, buildPublicPageSeo, renderPublicPageSeo, publicSeoOrigin, type PublicSeoVehicle } from './public-page-seo';
 
 /** Serve the production SPA on the API origin, with no external path router. */
 export type FrontendPageData = { settings?: unknown; vehicle?: PublicSeoVehicle | null };
@@ -43,6 +43,9 @@ export function serveFrontend(app: Express, directory: string, options: Frontend
         res.set({ 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex, nofollow' }).type('html').send(markup);
         return;
       }
+      const summary = res.locals.showcaseBusinessSummary;
+      const profileMarkup = (markup: string) => summary ? markup.replace('</head>', () =>
+        '<script id="showcase-business" type="application/json">'+serialisePublicJsonLd(summary)+'</script></head>') : markup;
       const privatePreview = res.locals.privateWebsitePreview === true;
       const previewBorz = privatePreview && res.locals.previewWebsiteTemplate === 'borz' &&
         typeof res.locals.websitePreviewBase === 'string' && typeof res.locals.websitePreviewPath === 'string';
@@ -51,7 +54,7 @@ export function serveFrontend(app: Express, directory: string, options: Frontend
         const seo = buildPublicPageSeo({ pathname: '/platform', canonicalOrigin: tenant?.canonicalOrigin, demo: true,
           ...(showcaseName ? { settings: { identity: { name: showcaseName } } } : {}) });
         if (showcaseName) seo.title = res.locals.previewWebsiteTemplate ? seo.siteName : `Website designs | ${seo.siteName}`;
-        res.type('html').send(renderPublicPageSeo(html, seo));
+        res.type('html').send(profileMarkup(renderPublicPageSeo(html, seo)));
         return;
       }
       const pathname: string = previewBorz ? res.locals.websitePreviewPath : req.path;
@@ -102,7 +105,7 @@ export function serveFrontend(app: Express, directory: string, options: Frontend
           ...(vehicleId ? { vehicleId, vehicleUrl: basePath + '/api/vehicles/' + encodeURIComponent(vehicleId) } : {}),
         };
         const markup = workflowPath || borzFile === 'sell-your-car.html' ? renderBorzWorkflow(source, html, config) : renderBorzPage(source, config);
-        res.status(seo.status).type('html').send(renderPublicPageSeo(markup, seo));
+        res.status(seo.status).type('html').send(profileMarkup(renderPublicPageSeo(markup, seo)));
         return;
       }
       res.status(seo.status).type('html').send(renderPublicPageSeo(html, seo));

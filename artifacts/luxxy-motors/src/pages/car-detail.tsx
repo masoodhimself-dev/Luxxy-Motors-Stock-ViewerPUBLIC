@@ -1,3 +1,4 @@
+import { ShowcaseVisit } from '@/components/showcase-visit';
 import { VehicleAnswers } from '@/components/vehicle-answers';
 import { VehicleQualityChecks } from '@/components/vehicle-quality-checks';
 import { isMultiChoiceWebsite } from '@/lib/multi-home-scope';
@@ -406,6 +407,7 @@ export default function CarDetail() {
   </div>;
   const autoDealAddress = autoDeal ? dealershipLocation(dealerConfig.address) : undefined;
   const templateActions = <div className="vehicle-action-area" data-testid="desktop-purchase-panel">
+    <ShowcaseVisit />
             {autoDeal && <div className="ad-vehicle__seller">
               <h2>{dealerConfig.identity.name}</h2>
               {autoDealAddress && !autoDealAddress.isSample && autoDealAddress.lines.length > 0 && <p>{autoDealAddress.lines.join(', ')}</p>}

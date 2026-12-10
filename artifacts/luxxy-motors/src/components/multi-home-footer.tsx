@@ -1,3 +1,4 @@
+import { ShowcaseVisit } from './showcase-visit';
 import { Link } from "wouter";
 import { PrivacyNoticeLink } from '@/components/privacy-notice-link';
 import type { MultiHomeSettings } from "./multi-home-header";
@@ -60,6 +61,7 @@ export function MultiHomeFooter({
       className="multi-home-footer"
       aria-label={`${settings.identity.name} information`}
     >
+      <ShowcaseVisit reviews />
       <nav aria-label="Dealership links" className="multi-home-footer__links">
         <Link href="/stock">Search cars</Link>
         {sections.partExchange && (

@@ -136,6 +136,35 @@
         ? 'Mon–Sat ' + commonHours + ' · Sun ' + dayHours.get('Sunday')
         : 'See opening hours on the contact page';
     }
+    const profileNode = document.getElementById('showcase-business');
+    if (profileNode) {
+      const profile = JSON.parse(profileNode.textContent);
+      for (const element of all('[data-borz-hours], [data-borz-hours-summary]')) element.textContent = profile.hours;
+      for (const address of all('footer address')) address.textContent = profile.address;
+      const actions = document.querySelector('.vd-actions, .hero-cta');
+      if (actions && !actions.closest('.vd-mobile-bar')) {
+        const visit = document.createElement('p');
+        visit.className = 'showcase-visit';
+        visit.textContent = profile.address + ' · ' + profile.hours;
+        actions.after(visit);
+      }
+      const header = document.querySelector('.nav-call');
+      if (header && profile.phone) {
+        header.textContent = profile.phone;
+        header.href = profile.base + '/contact';
+        header.hidden = false;
+      }
+      if (profile.reviews) {
+        for (const nav of all('footer .f-col ul, .drawer .d-secondary, header nav.left')) {
+          if (nav.closest('footer') && nav !== document.querySelector('footer .f-col ul')) continue;
+          const link = document.createElement('a');
+          link.textContent = 'Reviews';
+          link.href = profile.base + '/reviews';
+          if (nav.tagName === 'UL') { const item = document.createElement('li'); item.append(link); nav.append(item); }
+          else { link.className = 'nav-link'; nav.append(link); }
+        }
+      }
+    }
   }
 
   const status = document.querySelector('[data-borz-status]');
